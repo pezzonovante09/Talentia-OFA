@@ -35,13 +35,45 @@ no text, children's picture-book applique look, palette: #3FC08A #2FA24E #0E8FBF
 
 | id файла | Первый рисунок | Промпт второго рисунка (перед общим хвостом) | Статус |
 |---|---|---|---|
-| `aba-obj-car-b.svg` | машинка, синяя, вид сбоку | a small toy car, red body #D93A1E, rounded roof with one large window, two dark wheels with cream hubcaps, side view | ждём |
-| `aba-obj-book-b.svg` | книга, зелёная, закрытая | a closed book, blue cover #0E8FBF, thicker than usual, cream page edge, a pink ribbon bookmark sticking out at the bottom, three-quarter view | ждём |
-| `aba-obj-hat-b.svg` | шапка вязаная, красная с белой полосой и помпоном | a knitted winter hat with a pompom, blue #0E8FBF with two cream stripes and a folded cream cuff, front view | ждём |
-| `aba-obj-cup-b.svg` | чашка, белая с синим | a tall cup with a handle, red #D93A1E with one wide cream band, handle of a different shape (squarer), side view | ждём |
-| `aba-obj-chair-b.svg` | стул, кремовый с красным сиденьем | a simple wooden chair, green #2FA24E, back made of three vertical slats, cream seat, three-quarter view | ждём |
+| `aba-obj-car-b.svg` | машинка, синяя, вид сбоку | a small chunky toy car, one solid red body #D93A1E in a single piece from bumper to bumper, rounded cabin on top as part of the same red body, one large cream window, two big dark wheels with cream hubcaps, no other colours, no separate roof arc, very thick outline of the same weight as a bold sticker, object fills most of the frame, side view — палитра `#D93A1E #FFE6C7 #2A1A12` | **принято 2026-11-20** (вторая попытка; ждёт открытия цели) |
+| `aba-obj-book-b.svg` | книга, зелёная, стоит обложкой к зрителю | a closed thick book standing upright, front cover facing the viewer, plain blue cover #0E8FBF in one flat colour, spine in the same blue, cream page edge visible along the right side, one thin pink ribbon bookmark hanging out at the bottom, no other colours, slight three-quarter view — палитра `#0E8FBF #FFE6C7 #E36A93 #2A1A12` | **принято 2026-11-20** с оговоркой: самый слабый силуэт партии, блок страниц тонкий — если что-то переделывать, её первой |
+| `aba-obj-hat-b.svg` | шапка вязаная, красная с белой полосой и помпоном | a knitted winter hat with a pompom, blue #0E8FBF with two cream stripes and a folded cream cuff, front view | **принято 2026-11-20** (ждёт партии) |
+| `aba-obj-cup-b.svg` | чашка, белая с синим | a tall straight-sided mug, red #D93A1E with one wide cream band around the middle, cream rim at the open top, one plain squarish C-shaped handle on the right in the same red made of a single piece, no other colours, object keeps a clear margin inside the frame, side view — палитра `#D93A1E #FFE6C7 #2A1A12` | **принято 2026-11-20** с оговоркой: прямой цилиндр ближе всех к ведёрку — сверить с наградой «шарик с ведёрком» в размере плитки |
+| `aba-obj-chair-b.svg` | стул, кремовый с красным сиденьем | a simple wooden chair, green #2FA24E, back made of three vertical slats, cream seat, three-quarter view | **принято 2026-11-20** с оговоркой: развёрнут зеркально к первому стулу — спросить методиста, отзеркалить ли (ждёт партии) |
 
 Где какой рисунок встретится: машина, книга, шапка — в обучении; чашка и стул — только в пробах переноса.
+
+
+## Приёмка первой попытки — 2026-11-20
+
+Файлы — `talentia-mobile/scripts/input/higgsfield-raw-5` (как пришли) и `higgsfield-clean-5` (после чистки), карта —
+`higgsfield-map-2026-11-19.json`. Вид смотрел `design-lead`. В проект и реестр рисунки пойдут одной партией, когда
+будут приняты все.
+
+**Общая причина переделок:** в хвосте промпта перечислена вся палитра из 9 цветов, и модель раскрашивает предмет
+цветными вставками. В повторных промптах палитра хвоста заменена на 2–3 цвета самого предмета, и добавлено «very thick
+outline» — у части рисунков контур вышел заметно тоньше принятой партии.
+
+**Хвост для повторных промптов** (палитру подставить из строки предмета):
+
+```
+single object, centered, flat vector cut-out style, thick uniform dark brown outline #2A1A12,
+flat fills with two or three hard-edged tone steps, no gradients, no texture, no shadow, no background,
+no text, children's picture-book applique look, palette: <цвета предмета>
+```
+
+
+## Приёмка второй попытки — 2026-11-20
+
+Файлы — `talentia-mobile/scripts/input/higgsfield-raw-6` и `higgsfield-clean-6`, карта —
+`higgsfield-map-2026-11-20.json`. Все восемь прошли `npm run assets:check`; вид принял `design-lead`.
+Скрипт чистки дополнен: «перевёрнутый» рисунок (тёмный прямоугольник во весь кадр и белое поле вокруг предмета — так
+пришла машина) приводится к прозрачному фону автоматически.
+
+**Все пять вторых рисунков приняты** и лежат в `higgsfield-clean-6` (машина, книга, чашка) и `higgsfield-clean-5`
+(шапка, стул). **В проект не подключены намеренно:** как только все пять встанут в реестр, цель «похожее» откроется, а
+до этого нужно (`ABA.md`, «Длина и разнообразие занятия»): поправить порядок в карточке «Где мы сейчас», решить
+с методистом, зеркалить ли стул, переписать тесты «цель закрыта» (`abaSimilarClosed.test.ts`).
 
 ## Что сделать владельцу
 

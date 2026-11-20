@@ -201,6 +201,14 @@ for (const { src, name, kind, snap: overrides } of map) {
     const precision = kind === 'panorama' ? '1' : kind === 'stimulus' ? '1' : '2';
     execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['svgo', '-q', '--config', svgoCfg, '-p', precision, '-i', tmp, '-o', outFile], { stdio: 'inherit', shell: process.platform === 'win32' });
     fs.unlinkSync(tmp);
+    // «Перевёрнутый» рисунок (партия 2026-11-20, машина): модель кладёт тёмный прямоугольник во весь кадр и поверх —
+    // белое поле вокруг предмета, так что фон непрозрачен. Тёмный силуэт предмета — это кадр минус белое поле: один
+    // путь с `evenodd` из рамки кадра и контуров белого поля; белое поле убирается, заливки предмета остаются сверху.
+    const inverted = /^(<svg[^>]*>)<path fill="#2A1A12" d="(M0 0h(\d+)v\3H0z)"\/><path fill="#FFFFFF" d="([^"]+)"\/>/;
+    const first = fs.readFileSync(outFile, 'utf8');
+    if (kind === 'stimulus' && inverted.test(first)) {
+      fs.writeFileSync(outFile, first.replace(inverted, (_, head, frame, _n, field) => `${head}<path fill="#2A1A12" fill-rule="evenodd" d="${frame}${field}"/>`));
+    }
     const out = fs.readFileSync(outFile, 'utf8');
     report.push({ name, kind, kb: Math.round(fs.statSync(outFile).size / 1024), paths: (out.match(/<path/g) || []).length, transform: /transform=/.test(out), holes, snap });
   } catch (e) {
