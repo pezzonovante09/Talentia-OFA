@@ -111,6 +111,7 @@ import AbaObjClock from '../../assets/images/aba/stimuli/aba-obj-clock.svg';
 import AbaObjBoot from '../../assets/images/aba/stimuli/aba-obj-boot.svg';
 import AbaObjBed from '../../assets/images/aba/stimuli/aba-obj-bed.svg';
 import AbaObjGlasses from '../../assets/images/aba/stimuli/aba-obj-glasses.svg';
+import AbaObjLamp from '../../assets/images/aba/stimuli/aba-obj-lamp.svg';
 
 type Svg = React.FC<SvgProps>;
 
@@ -275,12 +276,13 @@ export const ABA_OBJECT_ART: Record<string, Svg | null> = {
   'aba-obj-tree': AbaObjTree,
   'aba-obj-bus': AbaObjBus,
   'aba-obj-bell': AbaObjBell,
-  // новые предметы для решения методиста 41 («три новых набора»), партия 2026-11-20 (`docs/assets/aba-new-objects-and-hand.md`);
-  // лампа ещё не принята. В цели пока не входят: правило «три новых набора» в домене не написано
+  // новые предметы для решения методиста 41 («три новых набора»), партия 2026-11-20 (`docs/assets/aba-new-objects-and-hand.md`).
+  // В цели пока не входят: правило «три новых набора» в домене не написано
   'aba-obj-clock': AbaObjClock,
   'aba-obj-boot': AbaObjBoot,
   'aba-obj-bed': AbaObjBed,
   'aba-obj-glasses': AbaObjGlasses,
+  'aba-obj-lamp': AbaObjLamp,
   // вторые рисунки предметов для «похожее, но не такое же» (№206): файлов ещё нет — цель закрыта (`abaTargetReady`)
   'aba-obj-car-b': null,
   'aba-obj-cup-b': null,
