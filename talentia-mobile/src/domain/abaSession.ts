@@ -1152,7 +1152,11 @@ function withMatchField(state: AbaSessionState, planned: PlannedTrial, target: A
     const samples = before.filter((t) => t.exemplarId === exemplar.id).map((t) => t.sampleCardId!);
     // неидентичное сопоставление: верной бывает только карточка с парой — у экземпляра она одна
     const paired = target.samplePairs ? cards.filter((c) => target.samplePairs![c]) : [];
-    sample = leastUsed(paired.length ? paired : cards, samples, r.rng, samples.slice(-1));
+    const eligible = paired.length ? paired : cards;
+    // исправление ошибки — на том же образце, на котором ошиблись (`correctionFor`; аудит 2026-11-22): образец — часть
+    // SD, и «тот же SD» значит ту же карточку сверху. Соседей по-прежнему собирает `matchDistractors`
+    const kept = planned.sampleCardId !== undefined && eligible.includes(planned.sampleCardId) ? planned.sampleCardId : null;
+    sample = kept ?? leastUsed(eligible, samples, r.rng, samples.slice(-1));
     shown = target.samplePairs?.[sample];
     const positions = before.map((t) => t.field!.indexOf(t.sampleCardId!));
     let at: number;
@@ -2361,7 +2365,9 @@ const lastTrial = (state: AbaSessionState) => [...state.trials].reverse().find((
  *    цепочки — то звено), с просьбой к взрослому помочь (L4): полная модель без L4
  *    после трёх провалов на ней дала бы четвёртый и пятый;
  * 2. иначе — высоковероятная проба освоенной цели (не цепочки, не на поддержании);
- * 3. иначе — повтор последней успешной пробы сессии: та же цель, экземпляр, уровень.
+ * 3. иначе — повтор последней успешной пробы сессии: та же цель, экземпляр, уровень;
+ * 4. иначе, со взрослым, — полная модель цели, которой должны жетон за участие (оборванное измерение), на
+ *    экземпляре её провала: без этого занятие кончалось на ошибке и без подкрепления.
  *
  * Не больше `MAX_CLOSING_ATTEMPTS`; не удалось — спокойный конец без требования.
  */
@@ -2414,6 +2420,30 @@ function ensureSuccessfulEnd(state: AbaSessionState, now: number): AbaSessionSta
         ...(ok.stepId ? { stepId: ok.stepId } : {}),
         ...(ok.runIndex !== undefined ? { runIndex: ok.runIndex } : {}),
         fixedStart: clampToApp(ok.promptLevelUsed),
+      };
+    }
+  }
+  // закрыть нечем: высоковероятной нет (освоенные — на поддержании), успешных неизмерительных проб в занятии не было,
+  // а последняя ошибка — на другой цели, чем оборванное измерение (аудит 2026-11-22: проверка формы с ошибкой, затем
+  // провал пробы поддержания). Раньше занятие кончалось на ошибке, а долг участия обнулялся — занятие без единого
+  // подкрепления. Теперь закрывающая идёт на цели, которой должны участие, на экземпляре её провала, с полной
+  // моделью; после успеха долг платит верхняя ветка (решение методиста 2, необработанный край)
+  // Только первой попыткой, как ветка 1: полная модель, которая уже не удалась, второй раз не ставится. Экземпляр
+  // переноса не берём — его стимул повтором с моделью стал бы знакомым (рецензия методиста 2026-11-23)
+  const owedTarget = state.participationOwed ?? failedMeasuring;
+  if (!trial && state.closingAttempts === 0 && owedTarget && state.config === 'with_adult') {
+    const failed = [...state.trials]
+      .reverse()
+      .find((t) => t.targetId === owedTarget && t.kind !== 'generalization' && !SUCCESS.has(t.response) && t.response !== 'interrupted');
+    if (failed) {
+      trial = {
+        kind: 'closing',
+        targetId: owedTarget,
+        exemplarId: failed.exemplarId,
+        ...(failed.stepId ? { stepId: failed.stepId } : {}),
+        ...(failed.runIndex !== undefined ? { runIndex: failed.runIndex } : {}),
+        fixedStart: APP_MAX_PROMPT,
+        adultAssist: true,
       };
     }
   }
@@ -2727,7 +2757,12 @@ function setCorrection(state: AbaSessionState, failed: AbaTrial): QueueItem[] {
 
 function correctionFor(state: AbaSessionState, failed: AbaTrial): QueueItem[] {
   const r = seeded(state.seed);
-  const same = { targetId: failed.targetId, exemplarId: failed.exemplarId };
+  const failedTarget = state.targets[failed.targetId];
+  // `match` с образцом: проба с подсказкой и повтор идут на том же образце, что и ошибка (`ABA.md`, «Исправление
+  // ошибки» — «тот же SD»); без этого сессия выбирала образец заново и исключала как раз тот, на котором ошиблись.
+  // У сортировки образец — предмет экземпляра, он и так тот же
+  const keepSample = failedTarget.format === 'match' && failedTarget.matchMode !== 'sort' && failed.sampleCardId !== undefined;
+  const same = { targetId: failed.targetId, exemplarId: failed.exemplarId, ...(keepSample ? { sampleCardId: failed.sampleCardId } : {}) };
   const items: QueueItem[] = [];
   const withAdult = state.config === 'with_adult';
   const level = correctionLevel(state.states[failed.targetId], failed, state.targets[failed.targetId]);
