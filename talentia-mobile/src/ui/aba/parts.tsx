@@ -4,7 +4,7 @@
  * Цвета и размеры — только токены `design/abaTokens.ts`.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, useColorScheme, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, useColorScheme, View, type GestureResponderEvent, type Insets, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { abaColors, abaControlLip, abaControls, abaNonTrialRow, ABA_CONTROL_STROKE, abaTouchCommits, inactiveChoice, type AbaColors } from '../../design/abaTokens';
@@ -91,9 +91,13 @@ export function ChildPressable({
   style,
   testID,
   accessibilityLabel,
+  hitSlop,
 }: {
   frameShownAt: number;
-  onCommit: (at: number) => void;
+  /** `outside` — касание засчитано за краем элемента, в зоне `hitSlop` (касание у руки, №212). */
+  onCommit: (at: number, outside?: boolean) => void;
+  /** Зона касания за краем — только у образца шага «Коснись», пока показана рука L3 (№212). */
+  hitSlop?: Insets;
   /** Момент касания (для очереди панели взрослого и «активности» пробы) — даже если касание не засчитается. */
   onDownAt?: (at: number) => void;
   /** Палец снят — или цель ушла с экрана, пока он лежал (смена кадра ждёт касание, Ц4 огр. 1). */
@@ -108,6 +112,7 @@ export function ChildPressable({
 }) {
   const clock = useAbaClock();
   const down = useRef<{ at: number; x: number; y: number; id: number } | null>(null);
+  const box = useRef<{ w: number; h: number } | null>(null);
   const pressing = useRef(false);
   const onUpRef = useRef(onUpAt);
   onUpRef.current = onUpAt;
@@ -132,7 +137,15 @@ export function ChildPressable({
     const d = down.current ?? { at: clock.now(), x: 0, y: 0, id: 0 };
     down.current = null;
     const slop = Math.hypot((e.nativeEvent?.pageX ?? d.x) - d.x, (e.nativeEvent?.pageY ?? d.y) - d.y);
-    if (abaTouchCommits({ startedAt: d.at, frameShownAt, pointerIndex: d.id, endedInside: true, slopPt: slop }, sample ? 'sample' : 'choice')) onCommit(clock.now());
+    // за краем — только когда у элемента есть зона `hitSlop` и известен его размер
+    const lx = e.nativeEvent?.locationX;
+    const ly = e.nativeEvent?.locationY;
+    const b = box.current;
+    const outside = Boolean(hitSlop && b && typeof lx === 'number' && typeof ly === 'number' && (lx < 0 || ly < 0 || lx > b.w || ly > b.h));
+    if (abaTouchCommits({ startedAt: d.at, frameShownAt, pointerIndex: d.id, endedInside: true, slopPt: slop }, sample ? 'sample' : 'choice')) {
+      if (outside) onCommit(clock.now(), true);
+      else onCommit(clock.now());
+    }
   };
   return (
     // отклик на касание — сжатие 0.94 до отпускания у любой детской цели, и у неактивной (`inactiveChoice.tapPress`)
@@ -141,6 +154,9 @@ export function ChildPressable({
       onPressOut={onPressOut}
       onPress={onPress}
       disabled={disabled}
+      // размер — у образца всегда: зона руки появляется на L3 у уже стоящей плиты, нового `onLayout` тогда не будет
+      {...(sample || hitSlop ? { onLayout: (ev: LayoutChangeEvent) => (box.current = { w: ev.nativeEvent.layout.width, h: ev.nativeEvent.layout.height }) } : {})}
+      {...(hitSlop ? { hitSlop, pressRetentionOffset: hitSlop } : {})}
       style={({ pressed }) => [style, pressed ? { transform: [{ scale: inactiveChoice.tapPress.scale }] } : null]}
       testID={testID}
       accessibilityRole="button"

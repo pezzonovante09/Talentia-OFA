@@ -13,7 +13,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import type { ParentStage } from '../../domain/abaParentStage';
+import type { ParentStageView } from '../../domain/abaParentStage';
 import { parentFontScaleMax, parentStageStrip as S } from '../../design/parentTokens';
 import { fontFamilyFor } from '../fonts';
 import { ParentIcon } from './primitives';
@@ -25,17 +25,19 @@ export type StageStepState = 'done' | 'now' | 'next';
 
 /**
  * Колонка полосы для этапа плана: первые пробы (`baseline`) — тоже «Проверка» (без жетонов и подсказок), «всё освоено» —
- * «Повторяем». План не построился (`unknown`) — полосы нет.
+ * «Повторяем». План не построился (`unknown`) — полосы нет. Первые пробы новой цели рядом с обучением другой — «Учимся»
+ * (методист 2026-11-26): иначе полоса откатывалась бы назад, хотя ребёнок учится.
  */
-export function stageStepOf(kind: ParentStage['kind']): StageStep | null {
-  switch (kind) {
+export function stageStepOf(v: Pick<ParentStageView, 'stage' | 'alsoTeaching'>): StageStep | null {
+  switch (v.stage.kind) {
     case 'pairing':
       return 'pairing';
     // шаг «коснись картинки» — перед первыми заданиями, в колонке «Проверка»
     case 'sample_touch':
     case 'placement':
-    case 'baseline':
       return 'placement';
+    case 'baseline':
+      return v.alsoTeaching ? 'teaching' : 'placement';
     case 'teaching':
       return 'teaching';
     case 'maintenance':

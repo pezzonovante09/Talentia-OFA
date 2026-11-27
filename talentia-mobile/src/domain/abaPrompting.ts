@@ -231,7 +231,9 @@ const DELAYED_PROMPT_KINDS: ReadonlySet<AbaTrial['kind']> = new Set(['teaching',
  * Задержка до первой подсказки (D1, ABA.md «Протокол взрослого», блок 2). Есть только при
  * старте L0 в обучающих пробах и пробах переноса. Прогрессивная — `currentDelayMs` цели
  * или звена цепочки (у звена своя); постоянная — всегда `delayMs` цели с потолком по
- * полосе, её не сдвигает ничто. Не больше окна ответа. Иначе `null`:
+ * полосе, её не сдвигает ничто. Не больше окна ответа. **У `match` — всё окно ответа** (№209): L1 — метка над уже
+ * тронутым образцом, ответа не несёт, и ранняя L1 ошибку не предупреждает, а только отнимает время ответить самому;
+ * `currentDelayMs` и `delayMs` у него не читаются. Иначе `null`:
  * при старте L1+ подсказка идёт вместе с SD, а измерительные пробы, разогрев и закрывающая
  * ждут полное окно.
  *
@@ -248,6 +250,7 @@ export function promptDelayMs(
   stepId?: string,
 ): number | null {
   if (start !== 0 || !DELAYED_PROMPT_KINDS.has(kind)) return null;
+  if (target.format === 'match') return windowMs;
   const delay =
     target.delayMode === 'constant'
       ? Math.min(target.delayMs, MAX_DELAY_MS[target.band])
@@ -513,25 +516,24 @@ export function isPromptDependent(s: AbaTargetState, sessions: SessionTrials[]):
 }
 
 /**
- * Пробы окна детектора: последние `overSessions` сессий после флага, только обучающие со старта L0
- * (на подсказанном старте самостоятельный ответ невозможен по построению, и доли выполнялись бы
- * сами собой). `null` — окно ещё не набралось.
+ * Пробы окна детектора: последние `overSessions` сессий после флага, где такие пробы были, — только обучающие со
+ * старта L0 (на подсказанном старте самостоятельный ответ невозможен по построению, и доли выполнялись бы
+ * сами собой). Занятие без них (базовая линия, поддержание) в окно не входит: иначе флаг вставал после двух
+ * обучающих занятий вместо трёх (№209). `null` — окно ещё не набралось.
  */
 function dependenceTrials(s: AbaTargetState, sessions: SessionTrials[]): AbaTrial[] | null {
-  const fresh = sessions.filter(
-    (x) => s.dependenceFlaggedAtSession === null || x.index > s.dependenceFlaggedAtSession,
-  );
-  const window = fresh.slice(-PROMPT_DEPENDENCE.overSessions);
-  if (window.length < PROMPT_DEPENDENCE.overSessions) return null;
-  return (
-    window
-      .flatMap((x) => x.trials)
+  const counted = sessions
+    .filter((x) => s.dependenceFlaggedAtSession === null || x.index > s.dependenceFlaggedAtSession)
+    .map((x) =>
       // перенос не в счёт: выборка условная (только после ошибки) — решение методиста 2026-10-01;
       // подсказка взрослого вне процедуры — не данные о ребёнке
-      .filter(
+      x.trials.filter(
         (t) => t.kind === 'teaching' && t.startPromptLevel === 0 && t.response !== 'interrupted' && !t.adultUnplannedPrompt && !t.observingPrompted,
-      )
-  );
+      ),
+    )
+    .filter((trials) => trials.length > 0);
+  const window = counted.slice(-PROMPT_DEPENDENCE.overSessions);
+  return window.length < PROMPT_DEPENDENCE.overSessions ? null : window.flat();
 }
 
 /** Три условия детектора по пробам со старта L0 (без порога числа проб). */
@@ -702,10 +704,12 @@ export function trialInvariantErrors(t: AbaTrial): string[] {
   if (t.response === 'independent' && t.latencyMs !== null && t.latencyMs > (t.promptDelayMs ?? t.responseWindowMs)) {
     errors.push('самостоятельный ответ позже первой подсказки');
   }
-  // подсказка взрослого вне процедуры приходит, когда пришла, а не по задержке (№163)
+  // подсказка взрослого вне процедуры приходит, когда пришла, а не по задержке (№163); так же и метка над образцом,
+  // включённая нажатием на вариант до образца (решение методиста 1): задержки она не ждёт
   if (
     t.response === 'prompted' &&
     !t.adultUnplannedPrompt &&
+    t.observingCue !== 'bottom_tap' &&
     t.promptLevelUsed > t.startPromptLevel &&
     t.latencyMs !== null &&
     t.latencyFromFirstSdMs !== null &&

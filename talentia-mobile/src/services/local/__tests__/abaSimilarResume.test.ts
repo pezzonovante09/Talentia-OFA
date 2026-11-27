@@ -31,8 +31,9 @@ const bytes = (len: number) => Uint8Array.from({ length: len }, (_, i) => (i * 1
 const STATES = (): Record<string, AbaTargetState> => ({
   'match-same-2': masteredState(TGT('match-same-2'), 0),
   'match-same-3': masteredState(TGT('match-same-3'), 0),
-  'match-shape': masteredState(TGT('match-shape'), 0),
-  'match-color-3': acq(TGT('match-color-3'), 0),
+  // «похожее» открыто: форма и цвет освоены и прошли смешанный блок (№212)
+  'match-shape': { ...masteredState(TGT('match-shape'), 0), mixedCheck: { days: ['2026-11-17', '2026-11-18'], done: true } },
+  'match-color-3': { ...masteredState(TGT('match-color-3'), 0), mixedCheck: { days: ['2026-11-17', '2026-11-18'], done: true } },
   [SIMILAR]: acq(TGT(SIMILAR), 0),
 });
 

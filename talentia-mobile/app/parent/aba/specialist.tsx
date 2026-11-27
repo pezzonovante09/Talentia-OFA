@@ -335,7 +335,9 @@ export default function AbaSpecialistScreen() {
                 <View key={tg.id} testID={`spec-target-${tg.id}`}>
                   <ParentText role="body">{t('parent.aba.spec.targetLine', { target: goal(t, tg.id), phase: t(`parent.aba.spec.phase.${tg.phase}`) })}</ParentText>
                   <ParentText role="caption" color="textMuted">
-                    {t('parent.aba.spec.targetDetail', { level: tg.startPromptLevel, delay: Math.round((tg.currentDelayMs ?? 0) / 100) / 10 })}
+                    {tg.currentDelayMs === null
+                      ? t(tg.startPromptLevel === 0 ? 'parent.aba.spec.targetDetailWindow0' : 'parent.aba.spec.targetDetailWindow', { level: tg.startPromptLevel })
+                      : t('parent.aba.spec.targetDetail', { level: tg.startPromptLevel, delay: Math.round(tg.currentDelayMs / 100) / 10 })}
                   </ParentText>
                   {tg.flags.map((f) => (
                     <ParentText key={f} role="caption" testID={`spec-flag-${tg.id}-${f}`}>

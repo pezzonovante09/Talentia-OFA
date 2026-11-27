@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, Easing, Platform, Pressable, useColorScheme, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, useColorScheme, View, type Insets } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { useChildT } from '../../../i18n';
@@ -213,13 +213,15 @@ function Plate({
   testID,
   label,
   sample,
+  hitSlop,
 }: {
   stimulusId: string | null;
   size: number;
+  hitSlop?: Insets;
   selected: boolean;
   inactive: boolean;
   frameShownAt: number;
-  onTap: (at: number) => void;
+  onTap: (at: number, outside?: boolean) => void;
   testID: string;
   label: string;
   /** Плита образца: касание по правилу `abaSampleTap`, а не выбора. */
@@ -231,6 +233,7 @@ function Plate({
       frameShownAt={frameShownAt}
       onCommit={onTap}
       sample={sample}
+      hitSlop={hitSlop}
       testID={testID}
       accessibilityLabel={label}
       style={{
@@ -266,6 +269,7 @@ export function MatchField({
   empty,
   onSample,
   onOption,
+  sampleHitSlop,
 }: {
   sampleId: string;
   field: readonly string[];
@@ -277,8 +281,11 @@ export function MatchField({
   choiceSize: number;
   frameShownAt: number;
   empty: boolean;
-  onSample: (at: number) => void;
+  /** `nearHand` — касание засчитано в зоне руки за краем плиты (шаг «Коснись», №212). */
+  onSample: (at: number, nearHand?: boolean) => void;
   onOption: (id: string, at: number) => void;
+  /** Зона касания образца за его краем (шаг «Коснись», рука L3, №212); в пробах `match` её нет. */
+  sampleHitSlop?: Insets;
 }) {
   const { t } = useTranslation();
   const c = useAbaColors();
@@ -301,10 +308,12 @@ export function MatchField({
         frameShownAt={frameShownAt}
         onTap={onSample}
         sample
+        hitSlop={sampleHitSlop}
         testID="aba-sample"
         label={t('abaSession.sample')}
       />
-      <View style={{ flexDirection: 'row', gap: 24, marginTop: 24 }}>
+      {/* Android не доставляет касание за пределы родителя: под зоной руки (шаг «Коснись», №212) — место внизу */}
+      <View style={{ flexDirection: 'row', gap: 24, marginTop: Math.max(24, sampleHitSlop?.bottom ?? 0) }}>
         {field.map((id, i) => (
           <Plate
             key={`${i}-${id}`}

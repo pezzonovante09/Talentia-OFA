@@ -57,6 +57,7 @@ describe('реестр векторных ассетов', () => {
     ['assets/images/tali', 'tali'],
     [REGIONS_DIR, 'regions'],
     ['assets/icons', 'icons'],
+    ['assets/images/aba', 'aba'],
   ])('%s: реестр и папка совпадают', (dir, key) => {
     expect({ [key]: imported(dir.split('/').pop() as string) }).toEqual({ [key]: onDisk(dir) });
   });

@@ -590,10 +590,12 @@ describe('остановка и закрытие', () => {
     });
     const k = kinds(steps);
     const brk = k.indexOf('break');
-    // жетон за участие заполнил доску — обмен и доступ до перерыва (решение 16)
-    expect(k.slice(brk - 5, brk + 1)).toEqual(['correction', 'high_p', 'transfer', 'closing', 'access', 'break']);
-    const partAt = state.events.findIndex((e) => e.kind === 'participation');
-    expect(partAt).toBeGreaterThanOrEqual(0);
+    // блок кончился проваленным переносом — участие в долг, хоть закрывающая и успешна (№212, методист 1.1 сл. 2):
+    // доска не заполнилась, обмена и доступа до перерыва нет
+    expect(k.slice(brk - 5, brk + 1)).toEqual(['teaching', 'correction', 'high_p', 'transfer', 'closing', 'break']);
+    // жетона за участие до перерыва нет; после перерыва долг ждёт места «не за результат» на доске — здесь его не
+    // находится (жетоны B заполняют доску), и в конце долг снимается без жетона
+    expect(state.events.map((e) => e.kind)).toEqual(['break']);
   });
 
   it('по лимиту жетон за участие экран получает флагом, а не молча', () => {
@@ -631,8 +633,9 @@ describe('время и доска', () => {
     // обмен перед перерывом даёт доступ (№169); доступ в рабочее время не идёт, как и перерыв
     const access = nextStep(st, 5000);
     expect(access.step).toEqual({ kind: 'access', durationMs: EXCHANGE_ACCESS_MS[st.board.size] });
-    st = finishAccess(access.state, 45_000);
-    const brk = nextStep(st, 45_000);
+    // игра оборвана на 8-й секунде из 40 — перерыв остаётся (полная игра его сняла бы, №212)
+    st = finishAccess(access.state, 13_000);
+    const brk = nextStep(st, 13_000);
     expect(brk.step.kind).toBe('break');
     st = finishBreak(brk.state, 100_000).state;
     const next = nextStep(st, 101_000).step as TrialStep;
@@ -1686,11 +1689,11 @@ describe('ABA v1: автоподбор и параметры специалис�
 
   it('проверки сверху вниз и новые цели делят один бюджет: не больше двух, разных областей и форм ответа', () => {
     const E1 = tgt('E1');
-    const E2 = tgt('E2', { prerequisiteTargetIds: ['E1'] });
+    const E2 = tgt('E2', { prerequisiteTargetIds: ['E1'], includesTargetIds: ['E1'] }); // вершина проверки — только с includes (№212)
     const V1 = tgt('V1', { format: 'voice_volume' });
-    const V2 = tgt('V2', { format: 'voice_volume', prerequisiteTargetIds: ['V1'] });
+    const V2 = tgt('V2', { format: 'voice_volume', prerequisiteTargetIds: ['V1'], includesTargetIds: ['V1'] });
     const D1 = tgt('D1', { format: 'do_action' });
-    const D2 = tgt('D2', { format: 'do_action', prerequisiteTargetIds: ['D1'] });
+    const D2 = tgt('D2', { format: 'do_action', prerequisiteTargetIds: ['D1'], includesTargetIds: ['D1'] });
     const all = [E1, E2, V1, V2, D1, D2];
     const st = begin(all, {}, { autoPlacement: true });
     // эхоика и голос — одна форма ответа: из них одна
@@ -1888,8 +1891,9 @@ describe('ABA v1: правки по проверке методиста', () => 
 
 describe('ABA v1: вторая проверка методиста', () => {
   const A = tgt('A');
-  const B = tgt('B', { prerequisiteTargetIds: ['A'] });
-  const C = tgt('C', { prerequisiteTargetIds: ['B'] });
+  // вершина проверки — только с includes (№212)
+  const B = tgt('B', { prerequisiteTargetIds: ['A'], includesTargetIds: ['A'] });
+  const C = tgt('C', { prerequisiteTargetIds: ['B'], includesTargetIds: ['B'] });
   const M = tgt('M');
 
   it('после ошибки проверки сверху вниз — не больше двух высоковероятных проб взамен', () => {
@@ -1941,7 +1945,8 @@ describe('ABA v1: проверка сверху вниз в цепочке', () 
         { id: `${id}-2`, order: 1, sdKey: 'sd2', criterionKey: 'c2', modelKey: 'm2' },
         { id: `${id}-3`, order: 2, sdKey: 'sd3', criterionKey: 'c3', modelKey: 'm3' },
       ],
-      ...(pre ? { prerequisiteTargetIds: pre } : {}),
+      // вершина проверки — только с includes (№212)
+      ...(pre ? { prerequisiteTargetIds: pre, includesTargetIds: pre } : {}),
     });
   const A = chain('A');
   const B = chain('B', ['A']);
@@ -2067,7 +2072,8 @@ describe('решение методиста 2: долг участия за бл
         response: r.res.trial.response,
         participation: r.res.participation,
         exchanged: r.res.exchanged,
-        owed: r.state.participationOwed,
+        // долг — списком с №212; в этих маршрутах он не больше одного
+        owed: Array.isArray(r.state.participationOwed) ? (r.state.participationOwed[0] ?? null) : r.state.participationOwed,
       });
       st = r.state;
     }

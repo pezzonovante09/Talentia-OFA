@@ -1,13 +1,12 @@
 /**
  * Шаг «коснись картинки» и пятая цель «похожее» (№206): образцы шага — обучающие карточки целей `match` по кругу в
- * порядке от id сессии (`withTouchSample`, `abaSession.ts`). Пока цель закрыта (настоящий реестр), круг — карточки
- * лестницы; с открытой целью вторые рисунки (`aba-obj-*-b`) в круг не попадают: они не карточки поля, а её обучающие
+ * порядке от id сессии (`withTouchSample`, `abaSession.ts`). Цель закрыта (нет второго рисунка) — круг из карточек
+ * лестницы; с открытой целью (настоящий реестр) вторые рисунки (`aba-obj-*-b`) в круг не попадают: они не карточки поля, а её обучающие
  * карточки уже есть у «одинаковых» — круг и порядок те же.
  */
 import { ABA_OBJECT_ART } from '../../assets/registry';
 import { ABA_TARGETS, readyAbaTargets } from '../../content/aba';
 import { MATCH_LEVEL1 } from '../../content/aba/match-level1';
-import { DEV_PLACEHOLDER_ART } from '../../services/local/abaStart';
 import type { AbaTarget } from '../../types/aba';
 import { sampleTouchDueAt, sampleTouchInput, startSampleTouch, stepSampleTouch } from '../../ui/aba/model/sampleTouchRun';
 import { initialSampleTouch, SAMPLE_TOUCH_MAX_TRIALS } from '../abaSampleTouch';
@@ -18,8 +17,8 @@ import { initialTokenTraining } from '../abaTokenTraining';
 const T0 = Date.UTC(2026, 10, 19, 6);
 const band = (ts: readonly AbaTarget[]) => ts.map((t) => targetForBand(t, '5-6'));
 const LADDER = band(MATCH_LEVEL1);
-const CLOSED = band(readyAbaTargets(ABA_TARGETS, ABA_OBJECT_ART));
-const OPEN = band(readyAbaTargets(ABA_TARGETS, DEV_PLACEHOLDER_ART));
+const CLOSED = band(readyAbaTargets(ABA_TARGETS, { ...ABA_OBJECT_ART, 'aba-obj-hat-b': null }));
+const OPEN = band(readyAbaTargets(ABA_TARGETS, ABA_OBJECT_ART));
 const SESSIONS = ['s-a', 's-b', 's-c', 's-d', 's-e', 's-f'];
 const teachingCards = (ts: readonly AbaTarget[]) => new Set(ts.flatMap((t) => t.exemplars.filter((e) => e.role === 'teaching').flatMap((e) => e.cards ?? [])));
 
@@ -79,7 +78,7 @@ function touchSamples(targets: AbaTarget[], sessionId: string): string[] {
 }
 
 describe('образцы шага «коснись картинки» и пятая цель', () => {
-  it('предусловие: с настоящим реестром допущена лестница из четырёх, с заглушками — пять целей; шаг идёт 10 проб', () => {
+  it('предусловие: с настоящим реестром допущены пять целей, без одного второго рисунка — лестница из четырёх; шаг идёт 10 проб', () => {
     expect(CLOSED.map((t) => t.id)).toEqual(LADDER.map((t) => t.id));
     expect(OPEN.map((t) => t.id)).toEqual([...LADDER.map((t) => t.id), 'match-similar-3']);
     expect(touchSamples(CLOSED, 's-a')).toHaveLength(SAMPLE_TOUCH_MAX_TRIALS);
@@ -127,8 +126,8 @@ describe('варежка не бывает картинкой шага', () => {
   });
 
   it.each([
-    ['пять целей (заглушки)', OPEN],
-    ['лестница из четырёх (настоящий реестр)', CLOSED],
+    ['пять целей (настоящий реестр)', OPEN],
+    ['лестница из четырёх (цель закрыта)', CLOSED],
   ])('%s: за 60 проб шага на шести занятиях варежки образцом нет', (_name, targets) => {
     const samples = all(targets);
     expect(samples).toHaveLength(SESSIONS.length * SAMPLE_TOUCH_MAX_TRIALS);

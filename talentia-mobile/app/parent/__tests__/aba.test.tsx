@@ -709,26 +709,52 @@ describe('«Занятия ABA»: карточка «Цели» (этап G2, в
     await waitFor(() => expect(screen.getByTestId('aba-goals-summary').props.children).toBe('Занятие сегодня: без проб'));
   });
 
-  it('закрытая цель «похожее» (№206, вторых рисунков нет в реестре) в «Целях» не стоит и строкой «впереди»: лестница начата целиком', async () => {
-    // сборка для детей: `__DEV__` выключен — допуск целей по настоящему реестру, как на телефоне семьи
+  /** Сборка для детей: `__DEV__` выключен — допуск целей по настоящему реестру, как на телефоне семьи. */
+  async function inReleaseBuild(fn: () => Promise<void>): Promise<void> {
     const g = globalThis as unknown as { __DEV__: boolean };
     const was = g.__DEV__;
     g.__DEV__ = false;
     try {
-      expect(objectArt['aba-obj-car-b']).toBeNull();
-      await grant();
-      await pair();
-      const [same2, same3, shape, color] = ABA_TARGETS;
-      const own = (t: (typeof ABA_TARGETS)[number]) => markMastered(initialTargetState(t), 1, 'criterion', 'with_adult');
-      await setTargets({ [same2.id]: own(same2), [same3.id]: own(same3), [shape.id]: own(shape), [color.id]: { ...initialTargetState(color), phase: 'acquisition', lastSessionIndex: 2 } });
+      await fn();
+    } finally {
+      g.__DEV__ = was;
+    }
+  }
+  async function ladderStarted(): Promise<void> {
+    await grant();
+    await pair();
+    const [same2, same3, shape, color] = ABA_TARGETS;
+    const own = (t: (typeof ABA_TARGETS)[number]) => markMastered(initialTargetState(t), 1, 'criterion', 'with_adult');
+    await setTargets({ [same2.id]: own(same2), [same3.id]: own(same3), [shape.id]: own(shape), [color.id]: { ...initialTargetState(color), phase: 'acquisition', lastSessionIndex: 2 } });
+  }
+
+  it('открытая цель «похожее» (№206) в сборке для детей: лестница начата целиком — в «Целях» она «впереди»', async () => {
+    await inReleaseBuild(async () => {
+      expect(objectArt['aba-obj-car-b']).toBeTruthy();
+      await ladderStarted();
       await renderAba();
       await waitFor(() => expect(screen.getByTestId('aba-goals')).toBeTruthy());
       expect(goalStatus('match-color-3')).toBe('учим');
-      expect((await abaOverview(db, KID)).readyTargets).toBe(4);
-      expect(screen.queryByTestId('aba-goal-match-similar-3')).toBeNull();
-      expect(screen.queryByText(ru.parent.aba.goal['match-similar-3'])).toBeNull();
+      expect((await abaOverview(db, KID)).readyTargets).toBe(5);
+      expect(goalStatus('match-similar-3')).toBe('впереди');
+    });
+  });
+
+  it('нет второго рисунка — «похожее» закрыто: в «Целях» не стоит и строкой «впереди»', async () => {
+    const saved = objectArt['aba-obj-hat-b'];
+    objectArt['aba-obj-hat-b'] = null;
+    try {
+      await inReleaseBuild(async () => {
+        await ladderStarted();
+        await renderAba();
+        await waitFor(() => expect(screen.getByTestId('aba-goals')).toBeTruthy());
+        expect(goalStatus('match-color-3')).toBe('учим');
+        expect((await abaOverview(db, KID)).readyTargets).toBe(4);
+        expect(screen.queryByTestId('aba-goal-match-similar-3')).toBeNull();
+        expect(screen.queryByText(ru.parent.aba.goal['match-similar-3'])).toBeNull();
+      });
     } finally {
-      g.__DEV__ = was;
+      objectArt['aba-obj-hat-b'] = saved;
     }
   });
 

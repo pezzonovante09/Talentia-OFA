@@ -51,8 +51,16 @@ describe('решение 16: полная доска перед перерыво
     expect([again.step.kind, again.exchanged, exchanges(again.state).length]).toEqual(['access', 0, 1]);
   });
 
-  it('после доступа — перерыв без обмена; журнал: обмен, доступ, перерыв', () => {
+  it('игра отыграна полностью — плановый перерыв снят (№212): обмен, доступ asBreak, затем проба', () => {
     const accessed = finishAccess(nextStep(withHead(full(afterTrial()), SCHEDULE), T).state, T + 40_000);
+    expect(nextStep(accessed, T + 40_000).step.kind).toBe('trial');
+    expect(accessed.events.slice(-2)).toMatchObject([{ kind: 'exchange' }, { kind: 'access', asBreak: true }]);
+    expect(accessed.events.some((e) => e.kind === 'break')).toBe(false);
+  });
+
+  it('после короткой игры — перерыв без обмена; журнал: обмен, доступ, перерыв', () => {
+    // игра оборвана на 8-й секунде — перерыв остаётся (№212)
+    const accessed = finishAccess(nextStep(withHead(full(afterTrial()), SCHEDULE), T).state, T + 8_000);
     const brk = nextStep(accessed, T + 40_000);
     expect(brk.step).toMatchObject({ kind: 'break', canExchange: false });
     const done = finishBreak(brk.state, T + 70_000);

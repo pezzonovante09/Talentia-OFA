@@ -143,7 +143,8 @@ describe('экран «Для специалиста»', () => {
     expect(screen.getByTestId(`spec-flag-${tg.id}-no_progress`)).toHaveTextContent(spec.flag.no_progress);
     expect(screen.getByTestId(`spec-flag-${tg.id}-prompt_dependent`)).toHaveTextContent(spec.flag.prompt_dependent);
     expect(screen.getByTestId(`spec-target-${tg.id}`)).toHaveTextContent(/обучение/);
-    expect(screen.getByTestId(`spec-target-${tg.id}`)).toHaveTextContent(/задержка до подсказки 2.5 с/);
+    expect(screen.getByTestId(`spec-target-${tg.id}`)).toHaveTextContent(/Старт с подсказки уровня 3 из 4/); // у match своей задержки нет (№209)
+    expect(screen.getByTestId(`spec-target-${tg.id}`)).not.toHaveTextContent(/2.5 с/);
     expect(screen.getByTestId('spec-actions-caption')).toHaveTextContent(spec.noActions);
     expect(screen.getByTestId('spec-claimed')).toHaveTextContent(spec.claimed);
     expect(screen.getByTestId('spec-no-changes')).toBeTruthy();

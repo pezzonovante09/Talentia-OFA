@@ -1050,7 +1050,8 @@ export function specialistSummaries(o: {
             recentIndependentRates: st.recentIndependentRates ?? [],
             flags: st.flags ?? [],
             startPromptLevel: st.startPromptLevel ?? null,
-            currentDelayMs: st.currentDelayMs ?? null,
+            // у `match` задержка — всё окно ответа (№209), значение состояния не читается
+            currentDelayMs: target?.format === 'match' ? null : (st.currentDelayMs ?? null),
             lastSuccessfulPromptLevel: st.lastSuccessfulPromptLevel ?? null,
             maintenanceFailsInRow: st.maintenanceFailsInRow ?? 0,
           }

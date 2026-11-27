@@ -30,12 +30,14 @@ export type SampleTouchRun = {
    * и жетона — источник записи по-прежнему кнопка взрослого (методист 2026-11-19).
    */
   l4Touched?: boolean;
+  /** Касание засчитано в зоне руки за краем плиты (L3, №212): специалист видит, трогает ли ребёнок руку, а не картинку. */
+  nearHand?: true;
   outcome: SampleTouchOutcome | null;
   done: boolean;
 };
 
 export type SampleTouchEvent =
-  | { type: 'tap_sample'; at: number }
+  | { type: 'tap_sample'; at: number; nearHand?: true }
   | { type: 'adult'; button: PanelButton; at: number }
   | { type: 'due'; at: number };
 
@@ -77,7 +79,8 @@ export function stepSampleTouch(r: SampleTouchRun, e: SampleTouchEvent): SampleT
   if (r.done) return r;
   switch (e.type) {
     case 'tap_sample':
-      return r.awaitingL4 ? { ...r, l4Touched: true } : close(r, 'touched', e.at);
+      if (r.awaitingL4) return { ...r, l4Touched: true };
+      return e.nearHand ? { ...close(r, 'touched', e.at), nearHand: true } : close(r, 'touched', e.at);
     case 'adult':
       if (e.button === 'refusal') return close(r, 'refusal');
       if (e.button === 'l4_done' || e.button === 'l4_resisted' || e.button === 'l4_skipped') return r.awaitingL4 ? close(r, e.button) : r;
@@ -106,5 +109,6 @@ export function sampleTouchInput(r: SampleTouchRun): SampleTouchInput {
     outcome: r.outcome,
     adultPrompted: r.adultPrompted,
     latencyMs: r.touchedAt === null ? null : r.touchedAt - r.shownAt,
+    ...(r.nearHand ? { nearHand: true as const } : {}),
   };
 }

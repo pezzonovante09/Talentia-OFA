@@ -85,3 +85,12 @@ export function finishSession(
 
 /** Прогонов рутины до этого не было: вход `finishRoutineRun` для тестов, где история не важна. */
 export const NO_HISTORY: RoutineHistory = { runs: [] };
+
+/**
+ * Запись доски без схемы VR освоенных: с №212 схема (`tokenTraining.vr`) переходит между занятиями и пишется на каждом
+ * выходе, а ступень, её окно и флаги — нет. Тесты «ступень не двинулась» сравнивают запись без неё, строго.
+ */
+export function withoutVr<T extends { vr?: unknown }>(tt: T): Omit<T, 'vr'> {
+  const { vr: _vr, ...rest } = tt;
+  return rest;
+}

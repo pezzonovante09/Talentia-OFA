@@ -135,7 +135,8 @@ type Run = {
 type Policy = (step: TrialStep, n: number) => Act;
 
 /** Одно занятие до конца: пробы — по `policy`, высоковероятные — верно. Расписание снимается после каждого `nextStep`. */
-function runSession(c: Child, policy: Policy, seed = 1000 + c.index, nextDay?: string): Run {
+/** `accessMs` — сколько длится игра (по умолчанию весь шаг); короче — плановый перерыв за ней остаётся (№212). */
+function runSession(c: Child, policy: Policy, seed = 1000 + c.index, nextDay?: string, accessMs?: number): Run {
   let now = c.now + 3 * 3600_000;
   let st = startAbaSession(inputOf({ ...c, now }, seed));
   const planned = st;
@@ -157,7 +158,7 @@ function runSession(c: Child, policy: Policy, seed = 1000 + c.index, nextDay?: s
       st = fb.state;
     } else if (step.kind === 'access') {
       st = accessShown(st);
-      now += step.durationMs;
+      now += accessMs ?? step.durationMs;
       st = finishAccess(st, now);
     } else if (step.kind === 'end') {
       ended = true;
@@ -276,7 +277,9 @@ describe('43 × 41 × 39: поля проб смешанного блока фо
 
 describe('43 × 2 × 16: конец смешанного блока, полная доска, перерыв по плану', () => {
   // сессия 3, поддержание 1: «одинаковые» из 2 и 3 — на поддержании, за смешанным блоком — перерыв и пробы поддержания
-  const withBreak = (earned: number, seed: number) => runSession(masteredChild(3, 1, 5, { earned, nonContingent: 0 }), allCorrect, seed);
+  // игра 8 с из 40 — плановый перерыв за ней остаётся (полная игра его снимает, №212; проверка ниже)
+  const withBreak = (earned: number, seed: number, accessMs: number | null = 8_000) =>
+    runSession(masteredChild(3, 1, 5, { earned, nonContingent: 0 }), allCorrect, seed, undefined, accessMs ?? undefined);
 
   it('предусловие: смешанный блок, конец блока с участием, за ним перерыв по плану', () => {
     const r = withBreak(0, 11);
@@ -333,6 +336,13 @@ describe('43 × 2 × 16: конец смешанного блока, полна�
     const i = r.snaps.findIndex((x) => x.participation);
     expect(r.snaps.slice(i + 1, i + 3).map((x) => x.step.kind)).toEqual(['access', 'break']);
     expect(r.snaps[i + 2]).toMatchObject({ step: { canExchange: false }, finishBreakExchanged: 0 });
+  });
+
+  it('зерно 7000, игра отыграна полностью — она и есть перерыв (№212): журнал участие, обмен, доступ asBreak; перерыва нет', () => {
+    const r = withBreak(0, 7000, null);
+    const journal = r.result.session.events.filter((e) => ['participation', 'exchange', 'access', 'break'].includes(e.kind));
+    expect(journal.map((e) => e.kind)).toEqual(['participation', 'exchange', 'access']);
+    expect(journal[2]).toMatchObject({ kind: 'access', asBreak: true });
   });
 
   // Закреплено как есть 2026-11-18, вопрос методисту (решение 2 × 43). Пробы смешанного блока `verification` платят

@@ -26,10 +26,15 @@ describe('правила цели с парами «карточка → обр�
   const broken = (over: Partial<AbaTarget>) => targetErrors({ ...MATCH_SIMILAR_3, ...over });
   const withCards = (id: string, cards: string[]) => MATCH_SIMILAR_3.exemplars.map((e) => (e.id === id ? { ...e, cards } : e));
 
+  it('формулировка переноса одна: при двух перенос засчитывался бы двумя пробами на одном предмете (методист 2026-11-26)', () => {
+    expect(MATCH_SIMILAR_3.sdVariantKeys).toHaveLength(1);
+  });
+
   it('цель контента правила проходит; стоит в общем списке целей после лестницы', () => {
     expect(targetErrors(MATCH_SIMILAR_3)).toEqual([]);
     expect(ABA_TARGETS.map((t) => t.id)).toEqual(['match-same-2', 'match-same-3', 'match-shape', 'match-color-3', 'match-similar-3']);
-    expect(MATCH_SIMILAR_3.prerequisiteTargetIds).toEqual(['match-same-3']);
+    // «похожее» — после формы и цвета (№212, методист 2026-11-27)
+    expect(MATCH_SIMILAR_3.prerequisiteTargetIds).toEqual(['match-shape', 'match-color-3']);
     expect(MATCH_SIMILAR_3.mixWith).toBeUndefined();
     expect(MATCH_SIMILAR_3.includesTargetIds).toBeUndefined();
   });
@@ -55,16 +60,44 @@ describe('правила цели с парами «карточка → обр�
     expect(broken({ exemplars: withCards('g1', ['aba-obj-cup', 'aba-obj-spoon', 'aba-obj-tree']) }).join(' ')).toMatch(/перенос g1 на предметах обучения/);
   });
 
+  it('один экземпляр переноса (и лишней пары нет) — ошибка', () => {
+    const { 'aba-obj-chair': _chair, ...pairs } = MATCH_SIMILAR_3.samplePairs!;
+    const errors = broken({ samplePairs: pairs, exemplars: MATCH_SIMILAR_3.exemplars.filter((e) => e.id !== 'g2') });
+    expect(errors).toContain('у цели с парами экземпляров переноса 1, нужно не меньше двух');
+    expect(errors.join(' ')).not.toMatch(/нет экземпляра/);
+  });
+
+  it('парные карточки переноса нельзя показать вместе — ошибка у обоих экземпляров: поля с чужой парной нет', () => {
+    const errors = broken({ notTogether: [...(MATCH_SIMILAR_3.notTogether ?? []), ['aba-obj-cup', 'aba-obj-chair']] });
+    expect(errors).toEqual(expect.arrayContaining(['у экземпляра g1 нет поля с чужой парной карточкой', 'у экземпляра g2 нет поля с чужой парной карточкой']));
+  });
+
+  it('несовместим показанный рисунок пары с чужой парной — тоже ошибка: он на экране', () => {
+    const errors = broken({ notTogether: [...(MATCH_SIMILAR_3.notTogether ?? []), ['aba-obj-cup-b', 'aba-obj-chair']] });
+    expect(errors).toContain('у экземпляра g1 нет поля с чужой парной карточкой');
+  });
+
+  it('парные карточки обучения несовместимы все между собой — ошибка у каждого обучающего экземпляра', () => {
+    const errors = broken({ notTogether: [['aba-obj-car', 'aba-obj-book'], ['aba-obj-car', 'aba-obj-hat'], ['aba-obj-book', 'aba-obj-hat']] });
+    for (const id of ['e1', 'e2', 'e3']) expect(errors).toContain(`у экземпляра ${id} нет поля с чужой парной карточкой`);
+  });
+
   it('пара без экземпляра — ошибка', () => {
     expect(broken({ samplePairs: { ...MATCH_SIMILAR_3.samplePairs, 'aba-obj-apple': 'aba-obj-apple-b' } }).join(' ')).toMatch(/нет экземпляра/);
   });
 });
 
 describe('допуск к сессии: без вторых рисунков цель закрыта', () => {
-  it('в реестре вторых рисунков ещё нет — цель не допущена, лестница из четырёх допущена', () => {
-    expect(Object.values(PAIRS).every((id) => ABA_OBJECT_ART[id] === null)).toBe(true);
-    expect(abaTargetReady(MATCH_SIMILAR_3)).toBe(false);
-    expect(readyAbaTargets().map((t) => t.id)).toEqual(['match-same-2', 'match-same-3', 'match-shape', 'match-color-3']);
+  it('в настоящем реестре есть все вторые рисунки — допущены пять целей', () => {
+    expect(Object.values(PAIRS).filter((id) => !ABA_OBJECT_ART[id])).toEqual([]);
+    expect(abaTargetReady(MATCH_SIMILAR_3)).toBe(true);
+    expect(readyAbaTargets().map((t) => t.id)).toEqual(['match-same-2', 'match-same-3', 'match-shape', 'match-color-3', 'match-similar-3']);
+  });
+
+  it.each(Object.values(PAIRS))('в настоящем реестре нет %s — цель закрыта, лестница из четырёх допущена', (id) => {
+    const art = { ...ABA_OBJECT_ART, [id]: null };
+    expect(abaTargetReady(MATCH_SIMILAR_3, art)).toBe(false);
+    expect(readyAbaTargets(ABA_TARGETS, art).map((t) => t.id)).toEqual(['match-same-2', 'match-same-3', 'match-shape', 'match-color-3']);
   });
 
   it('нет хотя бы одного второго рисунка — закрыта; есть все — открыта', () => {
@@ -113,23 +146,27 @@ const inputOf = (states: Record<string, AbaTargetState>, seed: number): StartInp
 });
 
 /**
- * Форма освоена, цвет ещё в обучении — «похожее» занимает второй слот (условие методиста: слот — когда освоена первая
- * из формы и цвета). Обе освоены — их смешанный блок в свой день берёт оба слота, и «похожее» это занятие пропускает.
+ * Форма и цвет освоены и обе прошли смешанный блок — «похожее» открыто (№212, методист 2026-11-27: раньше — когда
+ * освоена первая из формы и цвета).
  */
+const MIXED_DONE = { days: ['2026-11-17', '2026-11-18'], done: true as const };
 const STATES = (): Record<string, AbaTargetState> => ({
   'match-same-2': masteredState(TGT('match-same-2'), 0),
   'match-same-3': masteredState(TGT('match-same-3'), 0),
-  'match-shape': masteredState(TGT('match-shape'), 0),
-  'match-color-3': acq(TGT('match-color-3'), 0),
+  'match-shape': { ...masteredState(TGT('match-shape'), 0), mixedCheck: MIXED_DONE },
+  'match-color-3': { ...masteredState(TGT('match-color-3'), 0), mixedCheck: MIXED_DONE },
   'match-similar-3': acq(SIMILAR, 0),
 });
+
+/** То же, но «похожее» держится на 80 % — в занятии есть проба переноса. */
+const STATES_GEN = (): Record<string, AbaTargetState> => ({ ...STATES(), 'match-similar-3': { ...acq(SIMILAR, 0), recentIndependentRates: [0.8] } });
 
 type Seen = { trial: AbaTrial; run: MatchTrialRun };
 
 /** Одно занятие до конца, все ответы верные; возвращает пробы «похожего» с прогоном модели экрана. */
-function runSession(seed: number): Seen[] {
+function runSession(seed: number, states = STATES()): Seen[] {
   let now = T0;
-  let st = startAbaSession(inputOf(STATES(), seed));
+  let st = startAbaSession(inputOf(states, seed));
   const seen: Seen[] = [];
   let seq = 0;
   for (let guard = 0; guard < 300; guard += 1) {
@@ -157,7 +194,7 @@ function runSession(seed: number): Seen[] {
 }
 
 describe('поле и проба «похожего» в сессии', () => {
-  const sessions = SEEDS.map(runSession);
+  const sessions = SEEDS.map((seed) => runSession(seed));
   const all = sessions.flat();
 
   it('цель идёт в обучении: в каждой сессии её пробы есть', () => {
@@ -199,14 +236,18 @@ describe('поле и проба «похожего» в сессии', () => {
     expect(expected).toBeLessThanOrEqual(0.5);
   });
 
-  it('в поле переноса соседи — как написано: чужих карточек с парой нет', () => {
-    for (const { trial } of all.filter((x) => x.trial.kind === 'generalization')) {
-      expect(trial.field!.filter((c) => c !== trial.sampleCardId && PAIRS[c] !== undefined)).toEqual([]);
-    }
-  });
-
   it('за блок образцом бывают минимум два разных предмета — критерий «два экземпляра» не проходит на одном', () => {
     for (const s of sessions) expect(new Set(s.filter((x) => x.trial.kind === 'teaching').map((x) => x.trial.sampleCardId)).size).toBeGreaterThanOrEqual(2);
+  });
+
+  it('в блоке 5 проб: у трёх экземпляров 2 + 2 + 1, трёх подряд нет, порядок — не круг (4-я проба не всегда та же, что 1-я)', () => {
+    const orders = sessions.map((s) => s.filter((x) => x.trial.kind === 'teaching').map((x) => x.trial.exemplarId));
+    for (const o of orders) {
+      expect(['e1', 'e2', 'e3'].map((e) => o.filter((x) => x === e).length).sort()).toEqual([1, 2, 2]);
+      expect(o.some((x, i) => i >= 2 && o[i - 1] === x && o[i - 2] === x)).toBe(false);
+    }
+    expect(orders.some((o) => o[3] !== o[0])).toBe(true);
+    expect(new Set(orders.map((o) => o.join())).size).toBeGreaterThan(SEEDS.length / 2);
   });
 
   it('касание верной карточки (не такой же, как образец) засчитано как самостоятельный ответ', () => {
@@ -264,5 +305,83 @@ describe('поле и проба «похожего» в сессии', () => {
     if (first.kind !== 'trial') throw new Error('ждали пробу разогрева');
     expect(first.targetId).not.toBe(SIMILAR.id);
     expect(first.sampleShownId).toBeUndefined();
+  });
+});
+
+describe('перенос «похожего»: поле из карточек переноса со второй парной (методист 2026-11-26)', () => {
+  const GEN_CARDS = ['cup', 'flower', 'tree', 'chair', 'bell', 'key'].map((n) => `aba-obj-${n}`);
+  const probes = Array.from({ length: 40 }, (_, i) => 5 + i * 97).flatMap((seed) => runSession(seed, STATES_GEN()).filter((x) => x.trial.kind === 'generalization'));
+  const samples = probes.map((p) => p.trial.sampleCardId);
+
+  it('предусловие: проба переноса есть в каждом из 40 занятий', () => {
+    expect(probes).toHaveLength(40);
+  });
+
+  it('в поле ровно две парные — чашка и стул — и третья из карточек переноса; карточек обучения и вторых рисунков нет', () => {
+    for (const { trial } of probes) {
+      expect(trial.field).toHaveLength(3);
+      expect(new Set(trial.field).size).toBe(3);
+      expect(trial.field!.filter((c) => PAIRS[c]).sort()).toEqual(['aba-obj-chair', 'aba-obj-cup']);
+      for (const c of trial.field!) expect(GEN_CARDS).toContain(c);
+      expect(trial.sampleShownId).toBe(PAIRS[trial.sampleCardId!]);
+      expect(trial.field!.filter((c) => c.endsWith('-b'))).toEqual([]);
+      expect(trial.response).toBe('independent');
+    }
+  });
+
+  it('чашка бывает и верной, и соседом; стул тоже', () => {
+    for (const c of ['aba-obj-cup', 'aba-obj-chair']) {
+      const right = samples.filter((x) => x === c).length;
+      expect(right).toBeGreaterThan(8);
+      expect(right).toBeLessThan(32);
+    }
+  });
+
+  it('третья карточка по зёрнам разная — и у чашки, и у стула', () => {
+    for (const c of ['aba-obj-cup', 'aba-obj-chair']) {
+      const third = probes.filter((p) => p.trial.sampleCardId === c).map((p) => p.trial.field!.find((x) => !PAIRS[x]));
+      expect(new Set(third).size).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('место верной — не одно и то же', () => {
+    expect(new Set(probes.map((p) => p.trial.field!.indexOf(p.trial.sampleCardId!))).size).toBe(3);
+  });
+});
+
+describe('перенос четырёх прежних целей не изменился: поле — карточки экземпляра как написаны', () => {
+  it.each(['match-same-2', 'match-same-3', 'match-shape', 'match-color-3'])('%s', (id) => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 8; i += 1) {
+      const states: Record<string, AbaTargetState> = Object.fromEntries(TARGETS.map((t) => [t.id, { ...masteredState(t, 0), mixedCheck: { days: ['2026-11-17', '2026-11-18'], done: true } }]));
+      states[id] = { ...acq(TGT(id), 0), recentIndependentRates: [0.8] };
+      // предпосылки и остальное освоено; «похожее» в этом занятии не учится
+      let now = T0;
+      let st = startAbaSession(inputOf(states, 17 + i * 59));
+      let seq = 0;
+      for (let guard = 0; guard < 300; guard += 1) {
+        const { state, step } = nextStep(st, now);
+        st = state;
+        if (step.kind === 'choose_reinforcer') st = chooseReinforcer(st, step.options[0], now, 'child');
+        else if (step.kind === 'break') st = finishBreak(st, (now += 60_000)).state;
+        else if (step.kind === 'access') st = finishAccess(accessShown(st), (now += step.durationMs));
+        else if (step.kind === 'end') break;
+        else if (step.kind !== 'trial') throw new Error(`неожиданный шаг ${step.kind}`);
+        else {
+          const run = startMatchTrial({ step, target: st.targets[step.targetId], config: 'with_adult', seed: st.seed, trialId: `t${(seq += 1)}`, sessionId: st.sessionId, index: st.trials.length, shownAt: now });
+          const done = runTrial(run, now);
+          const res = recordTrial(st, matchTrialInput(done.r), (now = done.at + 200));
+          if (!res.ok) throw new Error(res.errors.join('; '));
+          st = res.state;
+          now += 5000;
+          if (res.trial.kind === 'generalization') {
+            seen.add(res.trial.exemplarId);
+            expect([...res.trial.field!].sort()).toEqual([...TGT(id).exemplars.find((e) => e.id === res.trial.exemplarId)!.cards!].sort());
+            expect(res.trial.sampleShownId).toBeUndefined();
+          }
+        }
+      }
+    }
+    expect([...seen].sort()).toEqual(['g1', 'g2']);
   });
 });

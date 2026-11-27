@@ -94,6 +94,26 @@ function matchErrors(t: AbaTarget): string[] {
   return [...errors, ...samplePairErrors(t)];
 }
 
+/** Все сочетания по `k` из `items`, в исходном порядке. */
+function combinations<T>(items: readonly T[], k: number): T[][] {
+  if (k === 0) return [[]];
+  return items.flatMap((x, i) => combinations(items.slice(i + 1), k - 1).map((rest) => [x, ...rest]));
+}
+
+/**
+ * Допустимые наборы соседей образца `sample` у `match` (решение методиста 41): из карточек экземпляров `from`, без пар
+ * `notTogether` — ни между собой, ни с образцом, ни с показанным рисунком (`shown`, `samplePairs`). У цели с парами —
+ * только наборы с чужой парной карточкой; если таких нет — пусто (`lured: false` снимает это требование).
+ */
+export function matchNeighbourSets(target: AbaTarget, from: readonly AbaExemplar[], size: number, sample: string, shown?: string, lured = true): string[][] {
+  const pool = [...new Set(from.flatMap((e) => e.cards ?? []))].filter((c) => c !== sample);
+  const apart = target.notTogether ?? [];
+  const onScreen = shown ? [sample, shown] : [sample];
+  const fits = (set: readonly string[]) => !apart.some(([a, b]) => [...onScreen, ...set].includes(a) && [...onScreen, ...set].includes(b));
+  const pairs = target.samplePairs;
+  return combinations(pool, size).filter((d) => fits(d) && (!lured || !pairs || d.some((c) => pairs[c] !== undefined)));
+}
+
 /**
  * Неидентичное сопоставление (`samplePairs`; условия методиста 2026-11-19, №206):
  * - у каждого экземпляра ровно одна карточка с парой: образец выбирается внутри экземпляра, и общая парная карточка
@@ -101,6 +121,8 @@ function matchErrors(t: AbaTarget): string[] {
  * - образец — другой рисунок того же предмета (id образца начинается с id карточки), сам в поле не стоит: иначе в поле
  *   был бы идентичный вариант, и в поле не бывает двух карточек одного предмета;
  * - карточки переноса — предметы вне обучения этой цели, ни верными, ни соседями;
+ * - экземпляров переноса не меньше двух, и у каждого экземпляра есть поле с чужой парной карточкой своей роли: без неё
+ *   верная в поле одна, и ответ даёт само поле, а не образец (методист 2026-11-26);
  * - ничего лишнего: у каждой пары есть экземпляр.
  */
 function samplePairErrors(t: AbaTarget): string[] {
@@ -125,6 +147,14 @@ function samplePairErrors(t: AbaTarget): string[] {
   for (const e of t.exemplars.filter((x) => x.role === 'generalization')) {
     const shared = (e.cards ?? []).filter((c) => teaching.has(c));
     if (shared.length) errors.push(`перенос ${e.id} на предметах обучения: ${shared.join(', ')}`);
+  }
+  const generalization = t.exemplars.filter((e) => e.role === 'generalization');
+  if (generalization.length < 2) errors.push(`у цели с парами экземпляров переноса ${generalization.length}, нужно не меньше двух`);
+  for (const e of t.exemplars) {
+    const own = (e.cards ?? []).find((c) => pairs[c]);
+    if (!own) continue;
+    const sameRole = t.exemplars.filter((x) => x.role === e.role);
+    if (!matchNeighbourSets(t, sameRole, e.cards!.length - 1, own, pairs[own]).length) errors.push(`у экземпляра ${e.id} нет поля с чужой парной карточкой`);
   }
   return errors;
 }

@@ -92,7 +92,8 @@ export function placementCandidates(targets: readonly AbaTarget[], states: Reado
     // бралась снова каждую сессию (проверка методиста). При ветвлении — по первой предпосылке:
     // первой авторы ставят ближайшую к вершине. `visited` — защита от цикла предпосылок.
     const visited = new Set<string>();
-    while (cur && !visited.has(cur.id) && (states[cur.id]?.placementTriedAt !== undefined || !masterableByBaseline(cur))) {
+    // и цель без «включает»: её проверка ничего не выводит — вершиной не бывает (методист 2026-11-27, №212)
+    while (cur && !visited.has(cur.id) && (states[cur.id]?.placementTriedAt !== undefined || !masterableByBaseline(cur) || !cur.includesTargetIds?.length)) {
       visited.add(cur.id);
       cur = ladderPrerequisites(cur, byId)[0];
     }

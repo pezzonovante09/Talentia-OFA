@@ -5,7 +5,7 @@
 import { REFUSAL_CARD_OFFER_MS, REFUSAL_QUIET_MS } from '../../types/aba';
 import { finishAccess, finishBreak, nextStep, recordTrial, stopSession, withdrawAssent, type AbaSessionState } from '../abaSession';
 import { EXCHANGE_ACCESS_MS, type BoardStage } from '../abaTokenTraining';
-import { finishSession } from './abaFixtures';
+import { finishSession, withoutVr } from './abaFixtures';
 import { answerNext, BASE_MS, beginSession, correctInput, tgt, trained } from './abaSessionDriver';
 
 type QueueItem = AbaSessionState['queue'][number];
@@ -71,8 +71,16 @@ describe('обмен перед перерывом по расписанию д�
     expect(next.state.queue[0]).toEqual({ kind: 'access', durationMs: EXCHANGE_ACCESS_MS[stage] });
   });
 
-  it('в журнале по порядку обмен, доступ, перерыв; после перерыва обмена нет', () => {
+  it('игра отыграна полностью — она и есть перерыв (№212): журнал обмен, доступ asBreak; перерыва нет, дальше проба', () => {
     const accessed = finishAccess(beforeBreak(full(afterTrial())).state, T + 40_000);
+    expect(nextStep(accessed, T + 40_000).step.kind).toBe('trial');
+    expect(accessed.events.slice(-2)).toMatchObject([{ kind: 'exchange' }, { kind: 'access', asBreak: true }]);
+    expect(accessed.events.some((e) => e.kind === 'break')).toBe(false);
+  });
+
+  it('в журнале по порядку обмен, доступ, перерыв; после перерыва обмена нет', () => {
+    // игра оборвана на 8-й секунде из 40 — перерыв остаётся (№212)
+    const accessed = finishAccess(beforeBreak(full(afterTrial())).state, T + 8_000);
     const brk = nextStep(accessed, T + 40_000);
     expect(brk.step).toMatchObject({ kind: 'break', canExchange: false });
     const done = finishBreak(brk.state, T + 70_000);
@@ -82,14 +90,17 @@ describe('обмен перед перерывом по расписанию д�
 
   it('доступ после обмена перед перерывом — фактическое время в журнале', () => {
     const after = finishAccess(beforeBreak(full(afterTrial())).state, T + 40_000);
-    expect(after.events.at(-1)).toEqual({ kind: 'access', startedAt: iso(T), endedAt: iso(T + 40_000) });
+    // следом плановый перерыв, игра полная — событие помечено asBreak (№212)
+    expect(after.events.at(-1)).toEqual({ kind: 'access', startedAt: iso(T), endedAt: iso(T + 40_000), asBreak: true });
   });
 
   it('ни доступ, ни перерыв не съедают рабочее время: лимит не наступает', () => {
     // работа идёт с BASE_MS; к T отработано 2 с, лимит 10 с; доступ 40 с и перерыв 30 с — вне рабочего времени
     const access = beforeBreak({ ...full(afterTrial()), timeLimitMs: 10_000 });
     expect(access.step.kind).toBe('access');
-    const brk = nextStep(finishAccess(access.state, T + 40_000), T + 40_000);
+    // игра оборвана на 8-й секунде — перерыв остаётся (№212); полная игра его снимает, и тогда тем более не лимит
+    expect(nextStep(finishAccess(access.state, T + 40_000), T + 40_000).step.kind).toBe('trial');
+    const brk = nextStep(finishAccess(access.state, T + 8_000), T + 8_000);
     expect(brk.step.kind).toBe('break');
     expect(nextStep(finishBreak(brk.state, T + 70_000).state, T + 70_000).step.kind).toBe('trial');
   });
@@ -243,7 +254,8 @@ describe('конец по бездействию устройства (№169, �
 
   it('ступень доски не решает: отсутствие ребёнка — не «ноль обменов» (№170)', () => {
     const st = withdrawAssent(full(afterTrial({ tokenTraining: trained(3) })), T, 'device_inactivity');
-    expect(finishSession(st, T + 1000).tokenTraining).toEqual(st.tokenTraining);
+    // схема VR освоенных переходит между занятиями (№212) — ступень и окно сравниваем без неё
+    expect(withoutVr(finishSession(st, T + 1000).tokenTraining)).toEqual(withoutVr(st.tokenTraining));
     // для сравнения: отказ, замеченный взрослым, в ступень идёт
     const refused = withdrawAssent(full(afterTrial({ tokenTraining: trained(3) })), T, 'adult_observed');
     expect(finishSession(refused, T + 1000).tokenTraining.atStage).toHaveLength(refused.tokenTraining.atStage.length + 1);

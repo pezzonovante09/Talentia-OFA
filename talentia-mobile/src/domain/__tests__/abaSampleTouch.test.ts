@@ -42,6 +42,7 @@ import {
 } from '../abaSession';
 import { targetForBand } from '../abaTargetRules';
 import { initialTokenTraining, type TokenTrainingState } from '../abaTokenTraining';
+import { withoutVr } from './abaFixtures';
 
 const POOL = ['puzzle', 'bubbles', 'drum', 'paint_drop', 'kaleidoscope', 'pinwheel'];
 const T0 = Date.UTC(2026, 10, 18, 6);
@@ -263,7 +264,8 @@ describe('жетоны и ступень доски', () => {
     expect(ex.length).toBeGreaterThan(0);
     expect(ex.every((e) => e.kind === 'exchange' && e.sampleTouch === true)).toBe(true);
     expect(r.result.trials).toHaveLength(0);
-    expect(r.result.tokenTraining).toEqual(freshChild().tokenTraining);
+    // схема VR освоенных переходит между занятиями (№212) — ступень и окно сравниваем без неё
+    expect(withoutVr(r.result.tokenTraining)).toEqual(withoutVr(freshChild().tokenTraining));
   });
 
   it('L1 — «принято», без жетона; «Была подсказка» на L0 — тоже подсказанная', () => {
@@ -489,5 +491,51 @@ describe('согласие на шаге (финальная рецензия м
     // шаг оборван посреди (две пробы) — не в счёт и при обычном конце
     const two = recordSampleTouch(atTouch(), l1, T0 + 1000).state.events;
     expect(closeSampleTouchSession(initialSampleTouch(), two, ctx()).sessionsTried).toBe(0);
+  });
+});
+
+// №212, раздел 2: касание в зоне руки за краем плиты — признак `nearHand` в событии `sample_touch`, только при L3
+describe('касание у руки (`nearHand`)', () => {
+  /** Сессия, остановленная на шаге «Коснись» со стартовым уровнем `level`. */
+  function atTouchStep(level: 0 | 1 | 3) {
+    let st = startAbaSession(inputOf(freshChild({ ...initialSampleTouch(), startLevel: level }), 7));
+    let now = T0 + 1000;
+    for (let guard = 0; guard < 5; guard += 1) {
+      const next = nextStep(st, now);
+      st = next.state;
+      if (next.step.kind === 'sample_touch') return { st, step: next.step, now };
+      if (next.step.kind === 'choose_reinforcer') st = chooseReinforcer(st, next.step.options[0], now, 'child');
+      else throw new Error(`шаг ${next.step.kind}`);
+      now += 1000;
+    }
+    throw new Error('шага «Коснись» нет');
+  }
+  const lastTouch = (events: readonly AbaSessionEvent[]) => events.filter((e) => e.kind === 'sample_touch').at(-1)!;
+  /** Шаг идёт до показа `level`, затем касание — у руки (`nearHand`) или по плите. */
+  function touchAt(level: 0 | 1 | 3, nearHand: boolean) {
+    const { st, step, now } = atTouchStep(level);
+    let r = startSampleTouch(step, now);
+    const at = (sampleTouchDueAt(r) ?? now + 6000) - 100;
+    r = stepSampleTouch(r, { type: 'tap_sample', at, ...(nearHand ? { nearHand: true as const } : {}) });
+    expect(r.log.at(-1)!.level).toBe(level);
+    return { input: sampleTouchInput(r), event: lastTouch(recordSampleTouch(st, sampleTouchInput(r), at + 200).state.events) };
+  }
+
+  it('L3, касание в зоне руки — признак в модели шага и в событии', () => {
+    const { input, event } = touchAt(3, true);
+    expect(input).toMatchObject({ levelUsed: 3, outcome: 'touched', nearHand: true });
+    expect(event).toMatchObject({ kind: 'sample_touch', levelUsed: 3, nearHand: true });
+  });
+
+  it('L3, касание по плите — признака нет', () => {
+    const { input, event } = touchAt(3, false);
+    expect(input).not.toHaveProperty('nearHand');
+    expect(event).not.toHaveProperty('nearHand');
+  });
+
+  it.each([1, 0] as const)('L%i: признак, пришедший с экрана, в событие не попадает', (level) => {
+    const { event } = touchAt(level, true);
+    expect(event).toMatchObject({ levelUsed: level });
+    expect(event).not.toHaveProperty('nearHand');
   });
 });

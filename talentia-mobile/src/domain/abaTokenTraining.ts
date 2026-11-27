@@ -62,6 +62,12 @@ export type StageSession = {
    * ступень вверх они не растят, но и «ноль обменов» не дают — обмен был.
    */
   freeExchanges?: number;
+  /**
+   * Из «бесплатных» — нейтральные: доска заполнена только участием в измерении или шагом «коснись» (№211). Только такие
+   * делают занятие для ступени нейтральным; прочие бесплатные (участие в обучении, высоковероятные, перенесённые)
+   * ступень не растят и считаются нулём. Нет поля — все бесплатные нейтральны (прежние записи).
+   */
+  neutralFreeExchanges?: number;
   endReason: AbaSessionEndReason;
   /**
    * В окне сессии (старт → фиксация) был обмен рутины (методист, 2026-10-12). Рутинные обмены в
@@ -100,6 +106,11 @@ export type TokenTrainingState = {
   /** Сессии на текущей ступени, свежие в конце; при смене ступени начинаются заново. */
   atStage: StageSession[];
   flags: TokenTrainingFlag[];
+  /**
+   * Остаток прерывистой схемы жетонов освоенных целей (`TokenSchedule`): переходит в следующее занятие (№212). Нет поля
+   * или битое — новая схема.
+   */
+  vr?: { sinceLast: number; nextAt: number };
 };
 
 export function initialTokenTraining(): TokenTrainingState {
@@ -196,7 +207,7 @@ export function applyStageSession(t: TokenTrainingState, band: AgeBand, session:
   if (session.routineExchangeInWindow && session.exchanges === 0) return t;
   // все обмены — доска, заполненная не за ответы (участие в измерении): о доске сессия ничего не говорит — ни вверх,
   // ни вниз, ни флага, серия не рвётся (решение методиста 2, рецензия 2026-11-18)
-  if (session.freeExchanges && session.exchanges <= session.freeExchanges) return t;
+  if (session.freeExchanges && session.exchanges <= (session.neutralFreeExchanges ?? session.freeExchanges)) return t;
   const atStage = [...t.atStage, session].slice(-STAGE_WINDOW);
   if (atStage.length < STAGE_WINDOW) return { ...t, atStage };
 

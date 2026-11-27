@@ -118,6 +118,11 @@ export type AwardContext = {
   highPTokenPaid?: boolean;
   /** Источник оценки пробы имеет право на критерий. Нет — реакция «Tali послушал». */
   counts?: boolean;
+  /**
+   * Занятие повторения (только поддержание, №212): верный ответ освоенной цели — жетон каждый раз, схема VR не
+   * используется и не сдвигается. При 1–3 ответах за занятие прерывистая схема давала доступ раз в несколько дней.
+   */
+  continuous?: boolean;
 };
 
 const SUCCESS = new Set(['independent', 'prompted']);
@@ -158,6 +163,7 @@ export function awardForTrial(
   if (phase !== 'mastered' && phase !== 'maintenance') {
     return { tokens: 1, reason: 'at_start_level', feedback: 'token_praise', schedule };
   }
+  if (ctx.continuous) return { tokens: 1, reason: 'at_start_level', feedback: 'token_praise', schedule };
 
   const sinceLast = schedule.sinceLast + 1;
   if (sinceLast < schedule.nextAt) return { tokens: 0, feedback: 'praise', schedule: { ...schedule, sinceLast } };
@@ -176,9 +182,14 @@ export function awardForTrial(
  * `size − 1`: за ответ там жетона не бывает, и без участия ребёнок проходит проверку без единого подкрепления —
  * ценность жетона, созданная знакомством с доской, гаснет (решение методиста 2, 2026-11-18; вопрос 115). Такой
  * жетон может заполнить доску и при доске из одной ячейки.
+ *
+ * Второе исключение (`guarantee`, №211, методист 2026-11-26) — гарантия подкрепления в занятии: обучающий блок с хотя
+ * бы одним верным ответом любого уровня, в занятии ещё не выдано ни одного жетона; ступень доски значения не имеет.
+ * Ребёнок, который ждёт метку над образцом, иначе проходил занятие за занятием без жетона и игры. Жетона за подсказанный
+ * ответ нет; самостоятельный ответ даёт жетон сразу и за каждый ответ — дифференциальное подкрепление остаётся.
  */
-export function participationAward(board: TokenBoard, measuring = false): { tokens: 0 | 1; reason: 'participation' } {
-  return { tokens: (measuring || nonContingentRoom(board)) && !isBoardFull(board) ? 1 : 0, reason: 'participation' };
+export function participationAward(board: TokenBoard, measuring = false, guarantee = false): { tokens: 0 | 1; reason: 'participation' } {
+  return { tokens: (measuring || guarantee || nonContingentRoom(board)) && !isBoardFull(board) ? 1 : 0, reason: 'participation' };
 }
 
 export function addTokens(board: TokenBoard, n: number, nonContingent = false): TokenBoard {

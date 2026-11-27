@@ -76,6 +76,7 @@ import {
   formatUnlockedAlone,
   ladderBelow,
   ladderOf,
+  passedMaintenance,
   placementCandidates,
   placementPassed,
 } from './abaPlacement';
@@ -104,17 +105,19 @@ import {
   addTokens,
   awardForTrial,
   isBoardFull,
+  nonContingentRoom,
   newSchedule,
   participationAward,
   reinforcerChoices,
   tryExchange,
+  VARIABLE_RATIO,
   type Rng,
   type TokenAward,
   type TokenBoard,
   type TokenSchedule,
   withReturned,
 } from './abaTokens';
-import { programErrors, targetErrors, targetForBand } from './abaTargetRules';
+import { matchNeighbourSets, programErrors, targetErrors, targetForBand } from './abaTargetRules';
 import { pick, seeded, shuffle } from './abaRandom';
 import {
   buildTrialStep,
@@ -441,13 +444,20 @@ export type AbaSessionState = {
   highPTokenPaid: boolean;
   /** Обучающий блок, начатый и ещё не оплаченный жетоном за участие. */
   openBlockTargetId: string | null;
-  /** Остановка или лимит оборвали начатый блок: участие — после успешной закрывающей пробы. */
-  participationOwed: string | null;
+  /**
+   * Участие в долг: остановка или лимит оборвали начатый блок, или блок кончился неуспехом — жетон после успешной пробы.
+   * Список целей и блоков (№212); у снимков до №212 — строка (`owedOf`).
+   */
+  participationOwed: string | string[] | null;
+  /** Из долга — блоки, кончившиеся неуспехом обучения: успех «по построению» в конце занятия их не оплачивает (№212). */
+  owedAfterFailure?: string[];
   /** Цели, чью проверку сверху вниз в этой сессии оборвала настоящая ошибка: их участие — в долг. */
   placementStopped?: string[];
   endReason: AbaSessionEndReason | null;
   brokenTargetId: string | null;
   closingAttempts: number;
+  /** Ветка 5 закрывающей (№211): на чём была первая попытка — вторая идёт там же с полной моделью и взрослым. */
+  closingRetry?: { targetId: string; exemplarId: string };
   events: AbaSessionEvent[];
   seed: number;
   /** Шаг «коснись картинки» на ребёнке, как он идёт в сессии (прохождение, затухание); нет — шаг не применяется. */
@@ -543,10 +553,21 @@ function counts(target: AbaTarget, config: AbaConfig): boolean {
 
 const teachingExemplars = (t: AbaTarget): AbaExemplar[] => t.exemplars.filter((e) => e.role === 'teaching');
 
-/** Экземпляры по кругу в случайном порядке: критерий требует минимум двух разных. */
-function rotation(target: AbaTarget, rng: Rng): (i: number) => string {
+/**
+ * Экземпляры по кругу в случайном порядке: критерий требует минимум двух разных. У цели с `samplePairs` круга нет
+ * (методист 2026-11-26): у экземпляра один образец, и круг X, Y, Z, X, Y позволял бы набрать критерий по очереди, без
+ * взгляда на образец, — на `n` проб порядок случайный, экземпляров поровну (±1, лишние — случайно), не больше
+ * `MAX_SAME_POSITION` одинаковых подряд.
+ */
+function rotation(target: AbaTarget, rng: Rng, n?: number): (i: number) => string {
   const exemplars = shuffle(teachingExemplars(target), rng);
-  return (i) => exemplars[i % exemplars.length].id;
+  const byCircle = (i: number) => exemplars[i % exemplars.length].id;
+  if (!target.samplePairs || n === undefined) return byCircle;
+  const ids = Array.from({ length: n }, (_, i) => byCircle(i));
+  const runs = (xs: readonly string[]) => xs.some((x, i) => i >= MAX_SAME_POSITION && xs.slice(i - MAX_SAME_POSITION, i).every((y) => y === x));
+  let order = shuffle(ids, rng);
+  for (let guard = 0; runs(order) && guard < 50; guard += 1) order = shuffle(ids, rng);
+  return (i) => order[i % order.length];
 }
 
 /** Прогон цепочки: каждое звено — отдельной строкой, в естественном порядке. */
@@ -578,7 +599,7 @@ export const INTERSPERSAL = { everyTeaching: 2, maxStartLevel: 1, minBoardStage:
  * вперемешку (`INTERSPERSAL`); пусто — блок только из проб цели. У цепочек и сортировки вперемешку нет.
  */
 function teachingBlock(target: AbaTarget, rng: Rng, highP: AbaTarget[] = []): PlannedTrial[] {
-  const at = rotation(target, rng);
+  const at = rotation(target, rng, target.blockSize);
   if (target.steps?.length) {
     return Array.from({ length: CHAIN_RUNS_PER_BLOCK }, (_, run) =>
       chainRun(target, { kind: 'teaching', targetId: target.id, exemplarId: at(run) }, run),
@@ -625,14 +646,14 @@ function sortBlock(target: AbaTarget, rng: Rng): string[] {
  * подсказок; проваленное звено выполняет взрослый, и прогон идёт дальше.
  */
 function baselineBlock(target: AbaTarget, highP: AbaTarget[], rng: Rng): PlannedTrial[] {
-  const at = rotation(target, rng);
+  const n = target.format === 'match' ? MATCH_BASELINE.trials : BASELINE_TRIALS;
+  const at = rotation(target, rng, n);
   if (target.steps?.length) {
     return Array.from({ length: BASELINE_CHAIN_RUNS }, (_, run) =>
       chainRun(target, { kind: 'baseline', targetId: target.id, exemplarId: at(run) }, run),
     ).flat();
   }
   const out: PlannedTrial[] = [];
-  const n = target.format === 'match' ? MATCH_BASELINE.trials : BASELINE_TRIALS;
   for (let i = 0; i < n; i += 1) {
     if (i > 0 && highP.length) out.push(highPTrial(pick(highP, rng), rng));
     out.push({ kind: 'baseline', targetId: target.id, exemplarId: at(i) });
@@ -761,7 +782,12 @@ export function startAbaSession(raw: StartInput): AbaSessionState {
       !(config === 'alone' && t.format === 'match' && !matchAllowedAlone(input.sampleTouch)),
   );
   const isMastered = (id: string) => states[id] !== undefined && MASTERED_PHASES.has(states[id].phase);
-  const ready = (t: AbaTarget) => counts(t, config) && (t.prerequisiteTargetIds ?? []).every(isMastered);
+  // цель группы смешанного блока как предпосылка — освоена только после блока (решение 43): флаг
+  // `mixed_not_established` следующую цель не открывает (методист 2026-11-27, №212)
+  const inMixGroup = new Set(mixGroups(input.targets).flat().map((t) => t.id));
+  const prerequisiteMet = (id: string) =>
+    isMastered(id) && (!inMixGroup.has(id) || (states[id].mixedCheck?.done === true && !states[id].flags.includes('mixed_not_established')));
+  const ready = (t: AbaTarget) => counts(t, config) && (t.prerequisiteTargetIds ?? []).every(prerequisiteMet);
   // «Сам»: обучать новому — только в формате, освоенном со взрослым (№60); до этого — поддержание
   const teachableHere = (t: AbaTarget) => config !== 'alone' || formatUnlockedAlone(aloneFormatKey(t), input.targets, states);
   const maxTeaching = input.params?.maxTeachingTargets ?? MAX_TEACHING_TARGETS;
@@ -826,7 +852,7 @@ export function startAbaSession(raw: StartInput): AbaSessionState {
         .sort((a, b) => states[a.id].lastSessionIndex - states[b.id].lastSessionIndex)[0]
     : undefined;
 
-  const due = mastered
+  const dueByPlan = mastered
     .filter(
       (t) =>
         t.id !== toVerify?.id &&
@@ -839,6 +865,18 @@ export function startAbaSession(raw: StartInput): AbaSessionState {
       const late = (t: AbaTarget) => overdue(states[t.id], sessionIndex);
       return retest || late(b) - late(a);
     });
+  // рабочего занятия только из разогрева не бывает (методист 2026-11-27, №212): всё освоено, а по графику поддержание не
+  // нужно ни одной цели — одна проба поддержания досрочно, давнее всех проверявшейся цели. Иначе с «всё освоено» шли
+  // занятия из двух проб разогрева без жетона, а перенесённая доска застревала навсегда. Цели идут по кругу — каждая не
+  // чаще раза за N занятий, интервальное повторение сохраняется
+  const early =
+    teaching.length === 0 && baseline.length === 0 && !mixed && !set && !toVerify && dueByPlan.length === 0
+      ? mastered
+          .filter((t) => !t.steps?.length && !mixedIds.includes(t.id) && counts(t, config))
+          .sort((a, b) => states[a.id].lastMaintenanceSessionIndex - states[b.id].lastMaintenanceSessionIndex)
+          .slice(0, 1)
+      : [];
+  const due = dueByPlan.length ? dueByPlan : early;
 
   // поддержание участника набора — внутри блока набора, первой его пробой
   const setDue = set ? due.filter((t) => set.memberIds.includes(t.id)).map((t) => t.id) : [];
@@ -857,7 +895,7 @@ export function startAbaSession(raw: StartInput): AbaSessionState {
   }
 
   if (toVerify) {
-    const at = rotation(toVerify, rng);
+    const at = rotation(toVerify, rng, VERIFICATION_TRIALS);
     probes.unshift(
       toVerify.steps?.length
         ? unit(toVerify, { kind: 'verification', targetId: toVerify.id, exemplarId: at(0) })
@@ -874,7 +912,10 @@ export function startAbaSession(raw: StartInput): AbaSessionState {
   ];
   // для разогрева и отвлекающих — проверенные навыки, если они есть: непроверенный ненадёжен
   const highPAll = mastered.filter((t) => !t.steps?.length && !maintenanceIds.includes(t.id));
-  const highPChecked = highPAll.filter((t) => states[t.id].masteredBy !== 'home_unverified');
+  // непроверенные: «дома, без проверки» и освоенные по базовой линии без пройденной последней пробы поддержания —
+  // не лёгкое задание по истории ответов (методист 2026-11-27, №212); берутся, только если других нет
+  const unproven = (s: AbaTargetState) => s.masteredBy === 'home_unverified' || (s.masteredBy === 'baseline' && !passedMaintenance(s));
+  const highPChecked = highPAll.filter((t) => !unproven(states[t.id]));
   const highP = highPChecked.length ? highPChecked : highPAll;
 
   const queue: QueueItem[] = [{ kind: 'reinforcer' }];
@@ -915,6 +956,10 @@ export function startAbaSession(raw: StartInput): AbaSessionState {
       for (const trial of baselineBlock(t, highP, rng)) queue.push({ kind: 'trial', trial });
       queue.push({ kind: 'block_end', targetId: t.id, participation: true });
     }
+    // первые пробы одной цели и обучение другой в одном занятии: плановый перерыв — между ними, а не перед переносом
+    // (методист 2026-11-26): иначе 16–18 проб шли бы без перерыва. Он один на занятие
+    const breakAfterBaseline = !mixed && baseline.length > 0 && teaching.length === 1;
+    if (breakAfterBaseline) queue.push({ kind: 'break' });
     // освоенное вперемешку — условия в `INTERSPERSAL`
     const interspersed = (t: AbaTarget) =>
       !input.params?.noInterspersal &&
@@ -927,7 +972,7 @@ export function startAbaSession(raw: StartInput): AbaSessionState {
       for (const trial of teachingBlock(t, rng, interspersed(t))) queue.push({ kind: 'trial', trial });
       queue.push({ kind: 'block_end', targetId: t.id, participation: true });
     });
-    if (teaching.length === 1 && probes.length > 0) queue.push({ kind: 'break' });
+    if (teaching.length === 1 && probes.length > 0 && !breakAfterBaseline) queue.push({ kind: 'break' });
   }
   for (const trial of probes.flat()) queue.push({ kind: 'trial', trial });
   // шаг «коснись картинки» — сразу после выбора подкрепителя, до первой пробы `match`
@@ -935,7 +980,20 @@ export function startAbaSession(raw: StartInput): AbaSessionState {
   if (sampleTouchDue(input.sampleTouch, config) && hasMatch) queue.splice(1, 0, { kind: 'sample_touch' });
 
   const reinforcerOptions = reinforcerChoices(input.reinforcerPool, input.reinforcerHistory, rng, input.reinforcerApart);
-  const schedule = newSchedule(rng);
+  // прерывистая схема освоенных идёт по ответам, а не по занятиям: остаток переходит в следующее занятие (методист
+  // 2026-11-27, №212). `newSchedule` зовётся всегда — потребление генератора не меняется
+  const fresh = newSchedule(rng);
+  const stored = input.tokenTraining.vr;
+  const schedule =
+    stored &&
+    Number.isInteger(stored.nextAt) &&
+    Number.isInteger(stored.sinceLast) &&
+    stored.nextAt >= VARIABLE_RATIO.min &&
+    stored.nextAt <= VARIABLE_RATIO.max &&
+    stored.sinceLast >= 0 &&
+    stored.sinceLast < stored.nextAt
+      ? { sinceLast: stored.sinceLast, nextAt: stored.nextAt }
+      : fresh;
 
   return {
     sessionId: input.sessionId,
@@ -1083,17 +1141,13 @@ function leastUsed<T>(options: readonly T[], used: readonly T[], rng: Rng, avoid
   return pick(pool.filter((o) => count(o) === min), rng);
 }
 
-/** Все сочетания по `k` из `items`, в исходном порядке. */
-function combinations<T>(items: readonly T[], k: number): T[][] {
-  if (k === 0) return [[]];
-  return items.flatMap((x, i) => combinations(items.slice(i + 1), k - 1).map((rest) => [x, ...rest]));
-}
-
 /**
  * Соседи образца `match` (решение методиста 41, 2026-11-18). У обучающего экземпляра — новые на каждой пробе: любые
  * обучающие карточки цели (не переноса), без пар `notTogether` и не тем же набором поля, что в прошлой пробе цели;
  * иначе при постоянных соседях ребёнок учит «эта пара — ответ вот этот», а не правило «такой же». У переноса поле
- * написано целиком — новый набор показывается как есть. Если правила не выполнимы — снимается запрет повтора, затем
+ * написано целиком — новый набор показывается как есть; исключение — цель с `samplePairs` (методист 2026-11-26): соседи
+ * переноса собираются так же, из карточек переноса, и среди них всегда вторая парная — поле одно и то же для двух
+ * ответов, верный задаёт только образец. Если правила не выполнимы — снимается запрет повтора, затем
  * берутся написанные карточки экземпляра.
  */
 function matchDistractors(
@@ -1105,20 +1159,15 @@ function matchDistractors(
   shown?: string,
 ): string[] {
   const authored = exemplar.cards!.filter((c) => c !== sample);
-  if (exemplar.role !== 'teaching') return authored;
-  const pool = [...new Set(teachingExemplars(target).flatMap((e) => e.cards ?? []))].filter((c) => c !== sample);
-  const apart = target.notTogether ?? [];
-  // показанный образец (`samplePairs`) тоже на экране: сосед, похожий на него, не ставится
-  const onScreen = shown ? [sample, shown] : [sample];
-  const fits = (set: readonly string[]) => !apart.some(([a, b]) => [...onScreen, ...set].includes(a) && [...onScreen, ...set].includes(b));
+  const pairs = target.samplePairs;
+  if (exemplar.role !== 'teaching' && !pairs) return authored;
+  const from = target.exemplars.filter((e) => e.role === exemplar.role);
   const repeats = (set: readonly string[]) => previous !== undefined && previous.length === set.length && set.every((c) => previous.includes(c));
   // неидентичное сопоставление (методист 2026-11-19): верными бывают только карточки с парой, и без такой карточки
   // среди соседей ребёнок, который жмёт «ту, за которую давали жетон», не глядя на образец, набирал бы около 77 % при
-  // критерии 80 %. Поэтому в каждом обучающем поле — не меньше одной чужой парной карточки (тогда около 49 %)
-  const pairs = target.samplePairs;
-  const lure = (d: readonly string[]) => !pairs || d.some((c) => pairs[c] !== undefined);
-  const withLure = combinations(pool, authored.length).filter((d) => fits(d) && lure(d));
-  const allowed = withLure.length ? withLure : combinations(pool, authored.length).filter((d) => fits(d));
+  // критерии 80 %. Поэтому в каждом поле — не меньше одной чужой парной карточки (тогда около 49 %)
+  const withLure = matchNeighbourSets(target, from, authored.length, sample, shown);
+  const allowed = withLure.length ? withLure : matchNeighbourSets(target, from, authored.length, sample, shown, false);
   const fresh = allowed.filter((d) => !repeats([sample, ...d]));
   const options = fresh.length ? fresh : allowed;
   return options.length ? pick(options, rng) : authored;
@@ -1676,21 +1725,41 @@ export function accessShown(state: AbaSessionState): AbaSessionState {
   return state.pendingExchange ? { ...state, pendingExchange: null } : state;
 }
 
+/** Допуск на неточность часов экрана: игра короче назначенной на столько — всё ещё «отыграна полностью». */
+const ACCESS_AS_BREAK_SLACK_MS = 1000;
+
 export function finishAccess(
   state: AbaSessionState,
   now: number,
   scene?: AccessScenePart | AccessScenePart[],
 ): AbaSessionState {
-  if (state.queue[0]?.kind !== 'access') throw new Error('Сейчас не доступ к подкрепителю');
+  const head = state.queue[0];
+  if (head?.kind !== 'access') throw new Error('Сейчас не доступ к подкрепителю');
   const startedAt = state.accessStartedAt ?? now;
   const scenes = scene === undefined ? [{ startedAt, endedAt: now }] : Array.isArray(scene) ? scene : [scene];
+  // игра засчитывается плановым перерывом, если он стоит следом, а игра отыграна полностью и не оборвана (решение
+  // владельца №212, методист 2026-11-27): иначе ~80 с без заданий двумя экранами подряд. Перерыв по просьбе ребёнка,
+  // обучающий и после короткой игры — остаются
+  const next = state.queue[1];
+  const played = scenes.reduce((n, s) => n + (s.endedAt - s.startedAt), 0);
+  const asBreak =
+    next?.kind === 'break' &&
+    next.initiatedBy === undefined &&
+    !next.between &&
+    !next.cardTaken &&
+    !next.training &&
+    scenes.length > 0 &&
+    scenes.every((s) => !s.endUnknown) &&
+    played >= head.durationMs - ACCESS_AS_BREAK_SLACK_MS;
+  const events = scenes.map((s) => accessEvent(s.startedAt, s.endedAt, s.endUnknown));
+  if (asBreak) events[events.length - 1] = { ...events[events.length - 1], asBreak: true } as AbaSessionEvent;
   return {
     ...state,
     pausedMs: state.pausedMs + (now - startedAt),
     accessStartedAt: null,
     pendingExchange: null,
-    events: [...state.events, ...scenes.map((s) => accessEvent(s.startedAt, s.endedAt, s.endUnknown))],
-    queue: state.queue.slice(1),
+    events: [...state.events, ...events],
+    queue: state.queue.slice(asBreak ? 2 : 1),
   };
 }
 
@@ -1932,6 +2001,7 @@ export function recordSampleTouch(state: AbaSessionState, input: SampleTouchInpu
     tokens: token ? 1 : 0,
     ...(token ? { tokenReason: 'observing' as const } : {}),
     ...(head.closes ? { closes: true as const } : {}),
+    ...(input.nearHand && input.levelUsed === 3 ? { nearHand: true as const } : {}),
   };
   let touch = head.closes ? state.sampleTouch : fadeSampleTouch(state.sampleTouch, input);
   if (passedNow) touch = markPassed(touch, state.day);
@@ -2201,17 +2271,27 @@ function trackUnreliable(state: AbaSessionState, trial: AbaTrial, now: number): 
   };
 }
 
-function payParticipation(state: AbaSessionState, targetId: string, now: number): { state: AbaSessionState; paid: boolean } {
+function payParticipation(state: AbaSessionState, targetId: string, now: number, members?: readonly string[]): { state: AbaSessionState; paid: boolean } {
   const measuring = isMeasuringBlock(state, targetId);
+  // у набора и смешанного блока `targetId` — id блока: верный ответ ищется по участникам (методист 2026-11-27)
+  const ids = new Set([targetId, ...(members ?? [])]);
   // блок измерения без единого выбора (только промахи наблюдения, прерывания) — без жетона
   if (measuring && !madeChoice(state, targetId)) return { state, paid: false };
-  const award = participationAward(state.board, measuring);
+  // гарантия подкрепления (№211): в блоке был верный ответ любого уровня, а в занятии ребёнку ещё не выдано ни одного
+  // жетона — перенесённые с прошлого занятия не в счёт. Один на занятие: после него `tokensEarned` больше нуля
+  const guarantee =
+    !measuring &&
+    state.tokensEarned === 0 &&
+    state.trials.some((t) => ids.has(t.targetId) && t.kind === 'teaching' && SUCCESS.has(t.response));
+  const award = participationAward(state.board, measuring, guarantee);
   if (award.tokens === 0) return { state, paid: false };
+  // гарантия — только когда без неё жетона не было бы (места «не за результат» нет)
+  const byGuarantee = guarantee && !nonContingentRoom(state.board);
   const paid: AbaSessionState = {
     ...state,
     board: addTokens(state.board, award.tokens, true),
     tokensEarned: state.tokensEarned + award.tokens,
-    events: [...state.events, { kind: 'participation', at: iso(now), targetId }],
+    events: [...state.events, { kind: 'participation', at: iso(now), targetId, ...(measuring ? { measuring: true as const } : {}), ...(byGuarantee ? { guarantee: true as const } : {}) }],
   };
   return { state: settleBoard(paid, now).state, paid: true };
 }
@@ -2299,18 +2379,62 @@ function needsPairingCycle(state: AbaSessionState): boolean {
   return baselineOnly && (reason === 'completed' || reason === 'time_limit');
 }
 
+/**
+ * Занятие повторения (№212): нет обучения, первых проб и проверки сверху вниз, смешанного блока и набора — только
+ * поддержание (по графику или досрочное). Жетон за верный ответ поддержания — каждый раз; для ступени доски занятие без
+ * обменов нейтрально.
+ */
+function repetitionSession(state: Pick<AbaSessionState, 'teachingTargetIds' | 'baselineTargetIds' | 'mixedTargetIds' | 'set'>): boolean {
+  return state.teachingTargetIds.length === 0 && state.baselineTargetIds.length === 0 && !state.mixedTargetIds?.length && !state.set;
+}
+
 /** Снять конец блока; блок обучения и измерения получает жетон за участие. */
 function endBlock(state: AbaSessionState, now: number): { state: AbaSessionState; paid: boolean } {
   const head = state.queue[0];
   if (head?.kind !== 'block_end') return { state, paid: false };
   const st = { ...state, queue: state.queue.slice(1), openBlockTargetId: null };
   if (!head.participation) return { state: st, paid: false };
-  // блок измерения кончился неуспехом (ошибка, промах наблюдения; проверку оборвала ошибка) — участие в долг, после
-  // успешной пробы: иначе ошибка — кратчайший путь к жетону, а на доске 1 и к обмену (решение методиста 2)
-  if (isMeasuringBlock(state, head.targetId) && lastBlockTrialFailed(state, head.targetId)) {
-    return { state: { ...st, participationOwed: st.participationOwed ?? head.targetId }, paid: false };
+  // блок кончился неуспехом — участие в долг, после успешной пробы: иначе ошибка — кратчайший путь к жетону, а на доске
+  // 1 и к обмену. Измерение — решение методиста 2; обучение, набор и смешанный блок — №212 (методист 2026-11-27):
+  // решает последняя непрерванная проба блока, кроме закрывающей
+  const measuring = isMeasuringBlock(state, head.targetId);
+  if (measuring ? lastBlockTrialFailed(state, head.targetId) : lastTeachingTrialFailed(state, head)) {
+    const owed = withOwed(st, head.targetId);
+    return { state: measuring ? owed : { ...owed, owedAfterFailure: [...new Set([...(st.owedAfterFailure ?? []), head.targetId])] }, paid: false };
   }
-  return payParticipation(st, head.targetId, now);
+  return payParticipation(st, head.targetId, now, head.members);
+}
+
+/** Долг участия списком: у снимков до №212 — строка. */
+function owedOf(state: Pick<AbaSessionState, 'participationOwed'>): string[] {
+  const o = state.participationOwed;
+  return o == null ? [] : Array.isArray(o) ? o : [o];
+}
+
+function withOwed(state: AbaSessionState, id: string): AbaSessionState {
+  return { ...state, participationOwed: [...new Set([...owedOf(state), id])] };
+}
+
+/**
+ * Оплатить долг одним жетоном (долг — один жетон, не счёт): «за измерение» — только если все в долге измерительные,
+ * гарантия — по обучающей цели долга, где был верный ответ (методист 2026-11-27, №212). `only` — какие из долга платить.
+ */
+function payOwed(state: AbaSessionState, now: number, only?: readonly string[]): { state: AbaSessionState; paid: boolean } {
+  const owed = owedOf(state).filter((id) => !only || only.includes(id));
+  const cleared = { ...state, participationOwed: null, owedAfterFailure: undefined };
+  if (owed.length === 0) return { state: cleared, paid: false };
+  const teaching = owed.filter((id) => !isMeasuringBlock(state, id));
+  const correct = (id: string) => state.trials.some((t) => t.targetId === id && t.kind === 'teaching' && SUCCESS.has(t.response));
+  const id = teaching.find(correct) ?? teaching[0] ?? owed[0];
+  const paid = payParticipation(state, id, now);
+  return { state: paid.paid ? { ...paid.state, participationOwed: null, owedAfterFailure: undefined } : paid.state, paid: paid.paid };
+}
+
+/** Последняя непрерванная проба обучающего блока (цель или участники), кроме закрывающей, неуспешна. */
+function lastTeachingTrialFailed(state: AbaSessionState, head: Extract<QueueItem, { kind: 'block_end' }>): boolean {
+  const ids = new Set([head.targetId, ...(head.members ?? [])]);
+  const last = [...state.trials].reverse().find((t) => ids.has(t.targetId) && t.kind !== 'closing' && t.response !== 'interrupted');
+  return last !== undefined && !SUCCESS.has(last.response);
 }
 
 /** Блок измерения цели: базовая линия или проверка сверху вниз этой сессии. */
@@ -2343,7 +2467,7 @@ function closeOut(
     ...state,
     endReason: state.endReason ?? reason,
     brokenTargetId: brokenTargetId ?? state.brokenTargetId,
-    participationOwed: state.participationOwed ?? state.openBlockTargetId,
+    participationOwed: state.openBlockTargetId ? [...new Set([...owedOf(state), state.openBlockTargetId])] : state.participationOwed,
     openBlockTargetId: null,
     // доступ к подкрепителю после обмена у ребёнка не отнимается, как и перерыв, о котором он уже попросил (№160)
     queue: state.queue.filter((q) => q.kind === 'access' || (q.kind === 'break' && q.between === true)),
@@ -2367,7 +2491,12 @@ const lastTrial = (state: AbaSessionState) => [...state.trials].reverse().find((
  * 2. иначе — высоковероятная проба освоенной цели (не цепочки, не на поддержании);
  * 3. иначе — повтор последней успешной пробы сессии: та же цель, экземпляр, уровень;
  * 4. иначе, со взрослым, — полная модель цели, которой должны жетон за участие (оборванное измерение), на
- *    экземпляре её провала: без этого занятие кончалось на ошибке и без подкрепления.
+ *    экземпляре её провала: без этого занятие кончалось на ошибке и без подкрепления;
+ * 5. иначе, если последняя проба — измерительная (поддержание, перенос, базовая линия, проверка), — освоенная цель,
+ *    кроме проваленной и цепочек, со старта L0 на обучающем экземпляре, сегодня не показанном; других освоенных нет —
+ *    проваленная цель на другом обучающем экземпляре с полной моделью. Вторая попытка — полная модель на том же
+ *    экземпляре, со взрослым (L4); в «Сам» — без него (№211, методист 2026-11-26). Счётчики поддержания она не двигает:
+ *    у закрывающей свой `kind`.
  *
  * Не больше `MAX_CLOSING_ATTEMPTS`; не удалось — спокойный конец без требования.
  */
@@ -2377,9 +2506,13 @@ function ensureSuccessfulEnd(state: AbaSessionState, now: number): AbaSessionSta
   const last = lastTrial(state);
   if (!last) return { ...state, participationOwed: null };
   if (SUCCESS.has(last.response)) {
-    if (!state.participationOwed) return state;
-    const paid = payParticipation(state, state.participationOwed, now).state;
-    return { ...paid, participationOwed: null };
+    if (owedOf(state).length === 0) return state;
+    // успех «по построению» (коррекция или закрывающая с полной моделью или помощью взрослого) долг обучающего блока,
+    // кончившегося неуспехом, не оплачивает — только похвала (№212); долг измерения — как прежде
+    const byConstruction = (last.kind === 'correction' || last.kind === 'closing') && last.startPromptLevel >= APP_MAX_PROMPT;
+    const failedTeaching = new Set(state.owedAfterFailure ?? []);
+    const payable = byConstruction ? owedOf(state).filter((id) => !failedTeaching.has(id)) : owedOf(state);
+    return { ...payOwed(state, now, payable).state, participationOwed: null, owedAfterFailure: undefined };
   }
   if (state.closingAttempts >= MAX_CLOSING_ATTEMPTS) return { ...state, participationOwed: null };
 
@@ -2387,7 +2520,7 @@ function ensureSuccessfulEnd(state: AbaSessionState, now: number): AbaSessionSta
   let trial: PlannedTrial | null = null;
   // срыв обучения — или проверка, оборванная настоящей ошибкой: закрывающая на той же цели и том же экземпляре с
   // полной моделью; она не измерительная, ступень подсказки не двигает (решение методиста 2, 2026-11-18)
-  const owedMeasuring = state.participationOwed && isMeasuringBlock(state, state.participationOwed) ? state.participationOwed : null;
+  const owedMeasuring = owedOf(state).find((id) => isMeasuringBlock(state, id)) ?? null;
   const failedMeasuring = owedMeasuring ?? (state.placementStopped ?? []).at(-1) ?? null;
   const broken = state.brokenTargetId ?? (failedMeasuring && last.targetId === failedMeasuring ? failedMeasuring : null);
   if (state.closingAttempts === 0 && broken && state.config === 'with_adult') {
@@ -2409,9 +2542,15 @@ function ensureSuccessfulEnd(state: AbaSessionState, now: number): AbaSessionSta
   }
   if (!trial) {
     // стимул переноса и поддержания повтором делается знакомым — их не повторяем
+    // и не на паре «цель + экземпляр», где в занятии уже провалена полная модель (№212)
+    const failedModel = new Set(
+      state.trials
+        .filter((t) => (t.kind === 'correction' || t.kind === 'closing') && t.startPromptLevel >= APP_MAX_PROMPT && !SUCCESS.has(t.response))
+        .map((t) => `${t.targetId}|${t.exemplarId}`),
+    );
     const ok = [...state.trials]
       .reverse()
-      .find((t) => SUCCESS.has(t.response) && !MEASURING_KINDS.has(t.kind));
+      .find((t) => SUCCESS.has(t.response) && !MEASURING_KINDS.has(t.kind) && !failedModel.has(`${t.targetId}|${t.exemplarId}`));
     if (ok) {
       trial = {
         kind: 'closing',
@@ -2430,7 +2569,9 @@ function ensureSuccessfulEnd(state: AbaSessionState, now: number): AbaSessionSta
   // моделью; после успеха долг платит верхняя ветка (решение методиста 2, необработанный край)
   // Только первой попыткой, как ветка 1: полная модель, которая уже не удалась, второй раз не ставится. Экземпляр
   // переноса не берём — его стимул повтором с моделью стал бы знакомым (рецензия методиста 2026-11-23)
-  const owedTarget = state.participationOwed ?? failedMeasuring;
+  // только долг измерения: обучающий блок без высоковероятных уже закрывался полной моделью (`bridgeFailedBlock`) —
+  // её повтор ставил бы тот же уровень, что только что не удался (№212)
+  const owedTarget = owedMeasuring ?? failedMeasuring;
   if (!trial && state.closingAttempts === 0 && owedTarget && state.config === 'with_adult') {
     const failed = [...state.trials]
       .reverse()
@@ -2447,9 +2588,41 @@ function ensureSuccessfulEnd(state: AbaSessionState, now: number): AbaSessionSta
       };
     }
   }
-  if (!trial) return { ...state, participationOwed: null, seed: r.seed() };
+  // ветка 5 (№211): занятие кончилось провалом измерительной пробы, долга нет и закрыть нечем
+  let retry: AbaSessionState['closingRetry'];
+  if (!trial && state.closingAttempts === 0 && MEASURING_KINDS.has(last.kind)) {
+    const shown = new Set(state.trials.map((t) => `${t.targetId}|${t.exemplarId}`));
+    const fresh = (tg: AbaTarget, not?: string) => {
+      const pool = teachingExemplars(tg).filter((e) => e.id !== not);
+      const unseen = pool.filter((e) => !shown.has(`${tg.id}|${e.id}`));
+      return (unseen.length ? unseen : pool).map((e) => e.id);
+    };
+    const others = Object.values(state.targets).filter(
+      (tg) => tg.id !== last.targetId && !tg.steps?.length && MASTERED_PHASES.has(state.states[tg.id]?.phase ?? '') && fresh(tg).length > 0,
+    );
+    if (others.length) {
+      const tg = pick(others, r.rng);
+      trial = { kind: 'closing', targetId: tg.id, exemplarId: pick(fresh(tg), r.rng), fixedStart: 0 };
+    } else {
+      const failedTarget = state.targets[last.targetId];
+      const options = failedTarget && !failedTarget.steps?.length ? fresh(failedTarget, last.exemplarId) : [];
+      if (options.length) trial = { kind: 'closing', targetId: last.targetId, exemplarId: pick(options, r.rng), fixedStart: APP_MAX_PROMPT };
+    }
+    if (trial) retry = { targetId: trial.targetId, exemplarId: trial.exemplarId };
+  }
+  if (!trial && state.closingAttempts === 1 && state.closingRetry && last.kind === 'closing') {
+    trial = {
+      kind: 'closing',
+      targetId: state.closingRetry.targetId,
+      exemplarId: state.closingRetry.exemplarId,
+      fixedStart: APP_MAX_PROMPT,
+      ...(state.config === 'with_adult' ? { adultAssist: true } : {}),
+    };
+  }
+  if (!trial) return { ...state, participationOwed: null, owedAfterFailure: undefined, seed: r.seed() };
   return {
     ...state,
+    ...(retry ? { closingRetry: retry } : {}),
     closingAttempts: state.closingAttempts + 1,
     queue: [...state.queue.filter((q) => q.kind === 'access'), { kind: 'trial', trial: { ...trial, closes: 'session' } }],
     seed: r.seed(),
@@ -2535,6 +2708,7 @@ export function recordTrial(
           rng: r.rng,
           highPTokenPaid: state.highPTokenPaid,
           counts: countsHere,
+          continuous: repetitionSession(state),
         });
   const trial: AbaTrial = {
     ...full,
@@ -2605,15 +2779,15 @@ export function recordTrial(
   // коррекция идёт за ошибкой — её успех не гасит долг: платили бы за саму ошибку
   if (
     st.endReason === null &&
-    st.participationOwed &&
+    owedOf(st).length > 0 &&
     SUCCESS.has(trial.response) &&
     !MEASURING_KINDS.has(trial.kind) &&
     trial.kind !== 'correction' &&
     trial.kind !== 'closing'
   ) {
-    const paid = payParticipation(st, st.participationOwed, now);
+    const paid = payOwed(st, now);
     // доска полна (жетон этой пробы её заполнил, обмен — в конце записи) — долг ждёт следующей успешной пробы
-    st = { ...paid.state, participationOwed: paid.paid ? null : st.participationOwed };
+    st = paid.paid ? paid.state : st;
     participation ||= paid.paid;
   }
   if (st.endReason !== null && st.queue.length === 0) {
@@ -3291,17 +3465,38 @@ export function finishAbaSession(
   const freeExchanges =
     state.events.filter((e) => e.kind === 'exchange' && (free(e.tokens, e.nonContingent) || e.sampleTouch === true)).length +
     (exchanged > 0 && free(exchanged, base.nonContingent) ? 1 : 0);
+  // нейтральный бесплатный обмен — доска, заполненная только жетонами за участие в измерении этого цикла доски (или шаг
+  // «коснись»); перенесённые с прошлого занятия, за высоковероятную пробу и за участие в обучении — не нейтральны
+  // (методист 2026-11-26, №211): такое занятие для ступени — «ноль», и `token_training_stalled` встаёт
+  let measured = 0;
+  let neutralFree = 0;
+  for (const e of state.events) {
+    // старые события без `measuring` (занятие начато до обновления) — по цели первых проб
+    if (e.kind === 'participation' && (e.measuring || state.baselineTargetIds.includes(e.targetId))) measured += 1;
+    if (e.kind !== 'exchange') continue;
+    if (e.sampleTouch === true || (free(e.tokens, e.nonContingent) && measured >= e.tokens)) neutralFree += 1;
+    measured = 0;
+  }
+  if (exchanged > 0 && free(exchanged, base.nonContingent) && measured >= exchanged) neutralFree += 1;
   // конец по бездействию — отсутствие ребёнка, а не результат на ступени: ступень доски не решает (№170)
   // сессия только с шагом «коснись картинки» для ступени доски нейтральна (решение 1, часть В)
   const touchOnly = state.trials.length === 0 && touchEventsOf(state.events).length > 0;
-  const tokenTraining = touchOnly || endedByInactivity(state) || (state.exchangeDropped && stageExchanges === 0) ? state.tokenTraining : applyStageSession(state.tokenTraining, state.band, {
+  // занятие только с поддержанием и без обменов — для ступени нейтрально: жетону негде было появиться (методист
+  // 2026-11-27, №212); с обменом засчитывается как обычно
+  const maintenanceOnly = repetitionSession(state);
+  const neutralForStage = touchOnly || endedByInactivity(state) || (state.exchangeDropped && stageExchanges === 0) || (maintenanceOnly && stageExchanges === 0);
+  const staged = neutralForStage ? state.tokenTraining : applyStageSession(state.tokenTraining, state.band, {
     sessionIndex: idx,
     exchanges: stageExchanges,
     ...(freeExchanges > 0 ? { freeExchanges: Math.min(freeExchanges, stageExchanges) } : {}),
+    // из бесплатных — нейтральные для ступени: доска заполнена только участием в измерении или шагом «коснись» (№211)
+    ...(freeExchanges > 0 ? { neutralFreeExchanges: Math.min(neutralFree, stageExchanges) } : {}),
     endReason: state.endReason,
     config: state.config,
     ...(extra.routineExchangeInWindow ? { routineExchangeInWindow: true as const } : {}),
   });
+  // остаток прерывистой схемы — на всех выходах, и когда ступень не решалась (№212)
+  const tokenTraining = { ...staged, vr: { sinceLast: state.schedule.sinceLast, nextAt: state.schedule.nextAt } };
   const at = iso(endedAt);
   const events: AbaSessionEvent[] = [
     ...state.events,

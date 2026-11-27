@@ -35,6 +35,7 @@ import { targetForBand } from '../abaTargetRules';
 import { participationAward } from '../abaTokens';
 import { applyStageSession, initialTokenTraining, type StageSession, type TokenTrainingState } from '../abaTokenTraining';
 import { isObservingMiss } from '../abaPrompting';
+import { withoutVr } from './abaFixtures';
 
 type Act = 'correct' | 'none' | 'incorrect';
 
@@ -228,7 +229,8 @@ describe('вопрос 115: занятия 1 и 2 после знакомств�
   });
 
   it('занятие 1 — все обмены свободные (доска из жетона за участие): в окно ступени занятие не входит, atStage не меняется', () => {
-    expect(s1.result.tokenTraining).toEqual(freshChild().tokenTraining);
+    // схема VR освоенных переходит между занятиями (№212) — ступень и окно сравниваем без неё
+    expect(withoutVr(s1.result.tokenTraining)).toEqual(withoutVr(freshChild().tokenTraining));
   });
 
   it('занятие 1 — на пробах проверки знака «принято» нет (praiseAttentionBeforeSd false)', () => {
@@ -305,7 +307,7 @@ describe('ошибка на 2-й пробе первой проверки све
 
     it('после ошибки участие не платится сразу, а уходит в долг (participationOwed = match-shape)', () => {
       expect([err.participation, err.exchanged, err.award.tokens]).toEqual([false, 0, 0]);
-      expect(err.state.participationOwed).toBe(TOP);
+      expect(err.state.participationOwed).toEqual([TOP]); // долг — списком с №212
       expect(err.state.tokensEarned).toBe(0);
     });
 

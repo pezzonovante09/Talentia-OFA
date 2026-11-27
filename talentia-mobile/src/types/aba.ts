@@ -1083,13 +1083,20 @@ export type AbaSessionEvent =
       tokens: 0 | 1;
       tokenReason?: 'observing';
       closes?: true;
+      /** Касание засчитано в зоне руки за краем плиты (L3, №212). */
+      nearHand?: true;
     }
   /** Обмен прошёл, а сцена доступа не началась (№181): жетоны этого обмена вернулись на доску; `reason` — остановка. */
   | { kind: 'exchange_returned'; at: string; tokens: number; nonContingent: number; exchangeAt: string; reason: AbaSessionEndReason }
   /** Доступ к подкрепителю после обмена при обучении доске — фактическое время. */
   /** `endUnknown` — сцена шла, а конец неизвестен (холодный старт): в длительность доступа не входит. */
-  | { kind: 'access'; startedAt: string; endedAt: string; endUnknown?: true }
-  | { kind: 'participation'; at: string; targetId: string }
+  /** `asBreak` — игра засчитана плановым перерывом, экрана перерыва не было (№212). */
+  | { kind: 'access'; startedAt: string; endedAt: string; endUnknown?: true; asBreak?: true }
+  /**
+   * `measuring` — за участие в блоке измерения: обмен доски, заполненной только им, для ступени доски нейтрален (№211);
+   * `guarantee` — гарантия подкрепления: в занятии не было ни одного жетона (№211), сверх места на доске.
+   */
+  | { kind: 'participation'; at: string; targetId: string; measuring?: true; guarantee?: true }
   /** Цикл сопряжения в конце сессии без учебной и освоенной цели: жетон не в доску. */
   | { kind: 'pairing'; at: string }
   | { kind: 'board_stage'; at: string; from: number; to: number }

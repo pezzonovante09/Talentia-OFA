@@ -18,7 +18,13 @@ const plan = (mark: boolean): PromptVisualPlan => ({
   plateMark: null,
 });
 
-async function mount({ mark = false, frameShownAt = 0, empty = false }: { mark?: boolean; frameShownAt?: number; empty?: boolean } = {}) {
+async function mount({
+  mark = false,
+  frameShownAt = 0,
+  empty = false,
+  sampleTouched = true,
+  sampleHitSlop,
+}: { mark?: boolean; frameShownAt?: number; empty?: boolean; sampleTouched?: boolean; sampleHitSlop?: { bottom: number; right: number } } = {}) {
   const clock = manualClock();
   const onSample = jest.fn();
   const onOption = jest.fn();
@@ -28,7 +34,7 @@ async function mount({ mark = false, frameShownAt = 0, empty = false }: { mark?:
         sampleId="apple"
         field={FIELD}
         visual={plan(mark)}
-        sampleTouched
+        sampleTouched={sampleTouched}
         activeIds={FIELD}
         chosenId={null}
         sampleSize={160}
@@ -37,6 +43,7 @@ async function mount({ mark = false, frameShownAt = 0, empty = false }: { mark?:
         empty={empty}
         onSample={onSample}
         onOption={onOption}
+        {...(sampleHitSlop ? { sampleHitSlop } : {})}
       />
     </AbaClockProvider>,
   );
@@ -127,5 +134,30 @@ describe('варианты ответа — прежнее правило выб
     const { onOption } = await mount({ frameShownAt: manualClock().now() + 500 });
     await touch('aba-option-0');
     expect(onOption).not.toHaveBeenCalled();
+  });
+});
+
+// №212, раздел 2: зона за краем плиты — только на шаге «Коснись» с рукой L3; проба `match` (TrialFrame не передаёт
+// `sampleHitSlop`) её не получает, и с меткой над образцом до касания тоже
+describe('касание у руки — не в пробе match', () => {
+  it('проба match: метка над образцом, образца не касались — hitSlop у плиты образца нет', async () => {
+    await mount({ mark: true, sampleTouched: false });
+    expect(screen.getByTestId('aba-sample').props.hitSlop).toBeUndefined();
+  });
+
+  it('проверка не пустая: переданный sampleHitSlop доходит до плиты образца', async () => {
+    await mount({ mark: true, sampleTouched: false, sampleHitSlop: { bottom: 32, right: 16 } });
+    expect(screen.getByTestId('aba-sample').props.hitSlop).toEqual({ bottom: 32, right: 16 });
+  });
+
+  it('проба match: касание образца за его краем (locationY больше высоты) — onSample без признака руки', async () => {
+    const { clock, onSample } = await mount({ mark: true, sampleTouched: false });
+    const el = screen.getByTestId('aba-sample');
+    await fireEvent(el, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 160, height: 160 } } });
+    const where = { pageX: 100, pageY: 100, identifier: 0, locationX: 80, locationY: 190 };
+    await fireEvent(el, 'pressIn', { nativeEvent: where });
+    await fireEvent(el, 'press', { nativeEvent: where });
+    await fireEvent(el, 'pressOut', { nativeEvent: where });
+    expect(onSample.mock.calls).toEqual([[clock.now()]]);
   });
 });

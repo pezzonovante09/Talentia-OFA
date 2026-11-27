@@ -18,6 +18,7 @@ import {
   type StartInput,
 } from '../abaSession';
 import { answerNext, BASE_MS, beginSession, trained } from './abaSessionDriver';
+import { withoutVr } from './abaFixtures';
 
 const T = BASE_MS + 2000;
 const STEP = T + 30_000;
@@ -191,7 +192,8 @@ describe('stopSession на кадре обмена (№181): жетоны обм
   it('отказ, потом остановка на кадре обмена — ступень доски не двигается', () => {
     const st = nextStep(withdrawAssent(exchangedOnBreak(), STEP + 100, 'child_card'), STEP + 200).state;
     const r = finish(stopSession(st, 'abandoned', STEP + 1500, null), STEP + 1500);
-    expect(r.tokenTraining).toEqual(st.tokenTraining);
+    // схема VR освоенных переходит между занятиями (№212) — ступень и окно сравниваем без неё
+    expect(withoutVr(r.tokenTraining)).toEqual(withoutVr(st.tokenTraining));
   });
 
   it('контроль: отказ и доступ доигран — ступень доски видит сессию', () => {
@@ -242,7 +244,8 @@ describe('следующая сессия с вернувшейся доской
   it('обмен вернувшихся снят остановкой на кадре обмена — сессия с нулём обменов ступень не решает (двойного вычета нет)', () => {
     const st = exchangedBySettle({ board: returnedBoard }, (s) => s);
     const r = finish(stopSession(st, 'abandoned', BASE_MS + 20_000, null), BASE_MS + 20_000);
-    expect(r.tokenTraining).toEqual(st.tokenTraining);
+    // схема VR освоенных переходит между занятиями (№212) — ступень и окно сравниваем без неё
+    expect(withoutVr(r.tokenTraining)).toEqual(withoutVr(st.tokenTraining));
   });
 
   it('обмен вернувшихся снят остановкой на кадре обмена — в atStage нет отрицательных обменов', () => {

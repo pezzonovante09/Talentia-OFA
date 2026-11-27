@@ -38,6 +38,7 @@ export type SpecialistView = {
   /** Флаги шага «коснись картинки»: `sample_touch_not_acquired` — только просмотр, `assent_concern` — с отметкой. */
   sampleTouchFlags: SampleTouchFlag[];
   /** Цели с состоянием, в порядке программы. */
+  /** `currentDelayMs: null` — своей задержки нет: у `match` подсказка ждёт всё окно ответа (№209). */
   targets: { id: string; phase: AbaPhase; startPromptLevel: PromptLevel; currentDelayMs: number | null; flags: AbaFlag[] }[];
   /** Группы смешанного блока, снятые с плана (`mixed_not_established`): действие «Назначить проверку вперемешку». */
   mixedHeld: string[][];
@@ -60,7 +61,7 @@ export async function loadSpecialistView(db: SqlDb, childId: string, band: AgeBa
   const states = (await loadChildState(db, childId, 'abaTargets')) ?? {};
   const targets = ABA_TARGETS.filter((t) => states[t.id]).map((t) => {
     const s = states[t.id];
-    return { id: t.id, phase: s.phase, startPromptLevel: s.startPromptLevel, currentDelayMs: s.currentDelayMs ?? null, flags: s.flags };
+    return { id: t.id, phase: s.phase, startPromptLevel: s.startPromptLevel, currentDelayMs: t.format === 'match' ? null : (s.currentDelayMs ?? null), flags: s.flags };
   });
   const mixedHeld = mixGroups(ABA_TARGETS)
     .filter((g) => g.some((t) => states[t.id]?.flags.includes('mixed_not_established')))

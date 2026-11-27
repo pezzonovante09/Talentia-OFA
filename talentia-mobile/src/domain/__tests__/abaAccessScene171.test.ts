@@ -35,7 +35,8 @@ const lastAccess = (st: AbaSessionState) => st.events.filter((e) => e.kind === '
 describe('finishAccess со сценой (№171)', () => {
   it('событие access — от начала сцены до T, ровно durationMs', () => {
     const after = finishAccess(inAccess(), STEP_END, { startedAt: SCENE_START, endedAt: SCENE_END });
-    expect(lastAccess(after)).toEqual({ kind: 'access', startedAt: iso(SCENE_START), endedAt: iso(SCENE_END) });
+    // сцена отыграна полностью, следом плановый перерыв — доступ помечен asBreak (№212)
+    expect(lastAccess(after)).toEqual({ kind: 'access', startedAt: iso(SCENE_START), endedAt: iso(SCENE_END), asBreak: true });
     const e = lastAccess(after)!;
     expect(Date.parse(e.endedAt) - Date.parse(e.startedAt)).toBe(DURATION);
   });
@@ -53,7 +54,8 @@ describe('finishAccess со сценой (№171)', () => {
 
   it('без сцены — как раньше: весь шаг доступа', () => {
     const after = finishAccess(inAccess(), STEP_END);
-    expect(lastAccess(after)).toEqual({ kind: 'access', startedAt: iso(STEP), endedAt: iso(STEP_END) });
+    // весь шаг ≥ durationMs, следом плановый перерыв — asBreak (№212)
+    expect(lastAccess(after)).toEqual({ kind: 'access', startedAt: iso(STEP), endedAt: iso(STEP_END), asBreak: true });
   });
 
   it('после доступа очередь идёт дальше и accessStartedAt снят', () => {
@@ -66,7 +68,11 @@ describe('finishAccess со сценой (№171)', () => {
     // до доступа отработано ~32 с (перерыва перед доступом больше нет — решение 16); сам шаг ~43 с вышел бы за 40
     const st = { ...inAccess(), timeLimitMs: 40_000 };
     const after = finishAccess(st, STEP_END, { startedAt: SCENE_START, endedAt: SCENE_END });
-    const brk = nextStep(after, STEP_END);
+    // полная игра снимает плановый перерыв (№212) — сразу проба, лимит не наступил
+    expect(nextStep(after, STEP_END).step.kind).toBe('trial');
+    // и сцена, оборванная на 8-й секунде: перерыв остаётся, после него — проба, а не лимит
+    const cut = finishAccess(st, SCENE_START + 8_000, { startedAt: SCENE_START, endedAt: SCENE_START + 8_000 });
+    const brk = nextStep(cut, SCENE_START + 8_000);
     expect(brk.step.kind).toBe('break');
     expect(nextStep(finishBreak(brk.state, STEP_END + 30_000).state, STEP_END + 30_000).step.kind).toBe('trial');
   });

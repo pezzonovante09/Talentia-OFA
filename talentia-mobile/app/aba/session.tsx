@@ -1234,7 +1234,7 @@ export default function AbaSessionScreen() {
             modelDelayMs={touchModelDelayMs(r)}
             sampleSize={zone.sample}
             frameShownAt={r.shownAt}
-            onSample={(at) => onTouch({ type: 'tap_sample', at })}
+            onSample={(at, nearHand) => onTouch({ type: 'tap_sample', at, ...(nearHand ? { nearHand: true as const } : {}) })}
           />
           <View style={{ flex: 1 }} testID="aba-touch" />
           {panel(

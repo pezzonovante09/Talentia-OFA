@@ -87,6 +87,7 @@ import AbaObjPlane from '../../assets/images/aba/stimuli/aba-obj-plane.svg';
 import AbaObjBoat from '../../assets/images/aba/stimuli/aba-obj-boat.svg';
 import AbaObjHouse from '../../assets/images/aba/stimuli/aba-obj-house.svg';
 import AbaObjUmbrella from '../../assets/images/aba/stimuli/aba-obj-umbrella.svg';
+import AbaHandPoint from '../../assets/images/aba/aba-hand-point.svg';
 import AbaRewardBubbles from '../../assets/images/aba/rewards/aba-reward-bubbles.svg';
 import AbaRewardPinwheel from '../../assets/images/aba/rewards/aba-reward-pinwheel.svg';
 import AbaRewardPaintDrop from '../../assets/images/aba/rewards/aba-reward-paint-drop.svg';
@@ -112,6 +113,11 @@ import AbaObjBoot from '../../assets/images/aba/stimuli/aba-obj-boot.svg';
 import AbaObjBed from '../../assets/images/aba/stimuli/aba-obj-bed.svg';
 import AbaObjGlasses from '../../assets/images/aba/stimuli/aba-obj-glasses.svg';
 import AbaObjLamp from '../../assets/images/aba/stimuli/aba-obj-lamp.svg';
+import AbaObjCarB from '../../assets/images/aba/stimuli/aba-obj-car-b.svg';
+import AbaObjBookB from '../../assets/images/aba/stimuli/aba-obj-book-b.svg';
+import AbaObjCupB from '../../assets/images/aba/stimuli/aba-obj-cup-b.svg';
+import AbaObjHatB from '../../assets/images/aba/stimuli/aba-obj-hat-b.svg';
+import AbaObjChairB from '../../assets/images/aba/stimuli/aba-obj-chair-b.svg';
 
 type Svg = React.FC<SvgProps>;
 
@@ -246,6 +252,12 @@ export const PAIR_SHAPES = [
 ] as const;
 
 /**
+ * Рука модели L3 шага «коснись картинки» (`docs/assets/aba-new-objects-and-hand.md`): белая заливка и контур `#2A1A12`,
+ * поэтому не в `ICONS` — у значка нутро прозрачное, и сквозь руку была бы видна картинка.
+ */
+export const ABA_HAND_POINT: Svg = AbaHandPoint;
+
+/**
  * Картинки предметов-стимулов ABA (`src/content/aba/stimuli.ts`, партия `docs/assets/aba-match-stimuli.md`, скилл
  * `asset-pipeline`). Только SVG: растр на экране пробы запрещён. `null` — файла ещё нет, экран рисует заглушку-силуэт;
  * гард `abaTargets.test.ts` сверяет ключи со стимулами. Все 24 — Higgsfield, Recraft V4.1 `vector`, цвета подогнаны к
@@ -283,12 +295,13 @@ export const ABA_OBJECT_ART: Record<string, Svg | null> = {
   'aba-obj-bed': AbaObjBed,
   'aba-obj-glasses': AbaObjGlasses,
   'aba-obj-lamp': AbaObjLamp,
-  // вторые рисунки предметов для «похожее, но не такое же» (№206): файлов ещё нет — цель закрыта (`abaTargetReady`)
-  'aba-obj-car-b': null,
-  'aba-obj-cup-b': null,
-  'aba-obj-hat-b': null,
-  'aba-obj-book-b': null,
-  'aba-obj-chair-b': null,
+  // вторые рисунки предметов для «похожее, но не такое же» (№206), подключены 2026-11-26: цель открыта. Размер в кадре
+  // приведён к первому рисунку (`docs/assets/aba-similar-stimuli.md`)
+  'aba-obj-car-b': AbaObjCarB,
+  'aba-obj-cup-b': AbaObjCupB,
+  'aba-obj-hat-b': AbaObjHatB,
+  'aba-obj-book-b': AbaObjBookB,
+  'aba-obj-chair-b': AbaObjChairB,
 };
 
 /**

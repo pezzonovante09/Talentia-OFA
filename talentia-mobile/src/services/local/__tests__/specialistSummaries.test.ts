@@ -254,7 +254,7 @@ describe('specialistSummaries: цель', () => {
       recentIndependentRates: [0.625],
       flags: [],
       startPromptLevel: TARGET_STATE.startPromptLevel,
-      currentDelayMs: TARGET_STATE.currentDelayMs,
+      currentDelayMs: null, // у match задержка — всё окно ответа (№209)
       lastSuccessfulPromptLevel: TARGET_STATE.lastSuccessfulPromptLevel,
       maintenanceFailsInRow: 0,
     });

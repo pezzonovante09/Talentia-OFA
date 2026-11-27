@@ -20,7 +20,8 @@
         "EXPO_PUBLIC_BUILD_SCOPE": "aba"
       },
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "autoIncrement": true
       }
     },
     "production": {

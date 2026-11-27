@@ -101,15 +101,21 @@ export function stageLines(t: (k: string, o?: Record<string, unknown>) => string
   else if (st.kind === 'placement') lines.push(t('parent.aba.where.placement', { target: goal(st.targetId) }));
   else if (st.kind === 'baseline') lines.push(t('parent.aba.where.baseline', { target: goal(st.targetId) }));
   const teaching = st.kind === 'teaching' ? st : v.alsoTeaching;
+  // в «похожем» точно такой же картинки внизу нет — взрослый не должен «объяснять» ребёнку (UX, аудит 2026-11-26, №212)
+  const similar = (id?: string) => id === 'match-similar-3';
+  if ((st.kind === 'baseline' || st.kind === 'placement') && similar(st.targetId)) lines.push(t('parent.aba.where.similarNote'));
+  else if (similar(teaching?.targetId)) lines.push(t('parent.aba.where.similarNote'));
   if (teaching) {
-    lines.push(t('parent.aba.where.teaching', { target: goal(teaching.targetId) }));
+    // обучение после первых проб другой цели — «Потом учимся»: строки идут по времени занятия (методист 2026-11-26)
+    lines.push(t(st.kind === 'teaching' ? 'parent.aba.where.teaching' : 'parent.aba.where.teachingThen', { target: goal(teaching.targetId) }));
     if (teaching.plannedBreak) lines.push(t(CHILD_BREAK_MS[band] > 60_000 ? 'parent.aba.where.plannedBreak90' : 'parent.aba.where.plannedBreak60'));
   }
   if (st.kind === 'maintenance') lines.push(t('parent.aba.where.maintenance', { targets: st.targetIds.map(goal).join(', ') }));
   else if (st.kind === 'all_mastered') lines.push(t('parent.aba.where.allMastered'));
   // на проверке и первых пробах «без жетонов» уже сказано в строке этапа — повтор не пишем (№203, макет Б)
   if (v.tokens === false && st.kind !== 'placement' && st.kind !== 'baseline') lines.push(t('parent.aba.where.noTokens'));
-  else if (v.tokens === true) lines.push(t('parent.aba.where.tokens'));
+  // о жетонах уже сказано в строке обучения — повтор не пишем (№212)
+  else if (v.tokens === true && !teaching) lines.push(t('parent.aba.where.tokens'));
   return lines;
 }
 
@@ -394,7 +400,7 @@ export default function AbaParentScreen() {
   const goals = progress ? goalRows(progress, (ov?.readyTargets ?? 0) > 0) : [];
   // этап считается для «Со взрослым»; в «Сам» (обычная сборка) план другой — этап не показываем
   const whereLines = canChoose && mode === 'with_adult' && stage ? stageLines(t, stage, profile.band) : [];
-  const whereStep = whereLines.length > 0 && stage ? stageStepOf(stage.stage.kind) : null;
+  const whereStep = whereLines.length > 0 && stage ? stageStepOf(stage) : null;
 
   return (
     <ParentScreen

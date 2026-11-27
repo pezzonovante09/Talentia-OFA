@@ -18,8 +18,22 @@ import {
   type AbaSessionState,
 } from '../abaSession';
 import { applyStageSession, initialTokenTraining, STAGE_WINDOW, type StageSession, type TokenTrainingState } from '../abaTokenTraining';
-import { finishSession } from './abaFixtures';
-import { acq, answerNext, BASE_MS, beginSession, masteredState, startedSession, tgt, trained } from './abaSessionDriver';
+import { finishSession, withoutVr } from './abaFixtures';
+import { acq, answerNext, BASE_MS, beginSession, masteredState, standardPlan, startedSession, tgt, trained } from './abaSessionDriver';
+
+/**
+ * План «Сам» с обучающей целью, которую засчитывает устройство: у `standardPlan` в «Сам» обучать нечего (ответы
+ * засчитывает взрослый), и занятие — только поддержание, а оно с №212 для ступени нейтрально. Контролям «уход идёт в
+ * окно и опускает ступень» нужно занятие с обучением.
+ */
+function DEVICE_TEACHING() {
+  const plan = standardPlan();
+  const DT = tgt('DT', { format: 'voice_volume' }); // громкость засчитывает устройство
+  // формат открыт для «Сам»: цель того же формата освоена со взрослым
+  const U = tgt('U-voice', { format: 'voice_volume' });
+  const u = { ...masteredState(U), masteredBy: 'criterion' as const, masteredConfig: 'with_adult' as const };
+  return { targets: [...plan.targets, DT, U], states: { ...plan.states, DT: acq(DT), [U.id]: u } };
+}
 
 const iso = (ms: number) => new Date(ms).toISOString();
 const LIVE = { earned: 0, nonContingent: 0, rev: 1 };
@@ -436,7 +450,7 @@ describe('остановка перекрывает плановый конец:
   });
 
   describe.each(['abandoned', 'app_backgrounded'] as const)('«Сам», %s поверх планового конца при полной доске', (stop) => {
-    const ALONE = { config: 'alone' as const, observers: [], primaryObserverId: null };
+    const ALONE = { config: 'alone' as const, observers: [], primaryObserverId: null, ...DEVICE_TEACHING() };
     const ALL_PLANNED = [...PLANNED, 'breakdown'] as const;
     /** В окне одна пустая сессия: засчитанный уход опустил бы ступень. */
     const ONE_EMPTY: TokenTrainingState = { ...trained(2), atStage: [{ sessionIndex: 9, exchanges: 0, endReason: 'completed' }] };
@@ -444,7 +458,8 @@ describe('остановка перекрывает плановый конец:
     const stopAndFinish = (st: AbaSessionState) => finishSession(stopSession(st, stop, LEFT), LEFT);
 
     it.each(ALL_PLANNED)('поверх %s: ступень и её окно не меняются', (planned) => {
-      expect(stopAndFinish(alone(planned)).tokenTraining).toEqual(ONE_EMPTY);
+      // схема VR освоенных переходит между занятиями (№212) — ступень и окно сравниваем без неё
+      expect(withoutVr(stopAndFinish(alone(planned)).tokenTraining)).toEqual(withoutVr(ONE_EMPTY));
     });
 
     it.each(ALL_PLANNED)('поверх %s: обмена нет, жетоны целы', (planned) => {
@@ -458,6 +473,7 @@ describe('остановка перекрывает плановый конец:
 
     it('контроль: доска не полна — снимать нечего, уход идёт в окно и опускает ступень', () => {
       const st = alone('completed');
+      expect(st.teachingTargetIds).toEqual(['DT']); // предпосылка: занятие не «только поддержание» (№212)
       expect(stopAndFinish({ ...st, board: { ...st.board, earned: st.board.size - 1 } }).tokenTraining).toMatchObject({ stage: 1, atStage: [] });
     });
 
@@ -584,7 +600,8 @@ describe('остановка после отказа: причина — реш�
     };
 
     it.each(STOPS)('%s, доска полна: окно ступени не тронуто', (stop) => {
-      expect(finishSession(stopSession(fullBoard(), stop, LEFT), LEFT).tokenTraining).toEqual(ONE_EMPTY);
+      // схема VR освоенных переходит между занятиями (№212) — ступень и окно сравниваем без неё
+      expect(withoutVr(finishSession(stopSession(fullBoard(), stop, LEFT), LEFT).tokenTraining)).toEqual(withoutVr(ONE_EMPTY));
     });
 
     it.each(STOPS)('%s, доска не полна: снимать нечего, пустая сессия опускает ступень', (stop) => {
@@ -607,7 +624,7 @@ describe('остановка после отказа: причина — реш�
 
   describe('«Сам», 60 с без выбора при наступившем конце (`noChoiceAtEnd`)', () => {
     const FULL = { earned: 5, nonContingent: 0 };
-    const ALONE = { config: 'alone' as const, observers: [], primaryObserverId: null, board: FULL };
+    const ALONE = { config: 'alone' as const, observers: [], primaryObserverId: null, board: FULL, ...DEVICE_TEACHING() };
     /** Конец наступил, подкрепитель устарел, доска полна: домен просит новый выбор, ребёнок не выбирает. */
     function askedAtEnd(reason: AbaSessionEndReason = 'completed', over: Parameters<typeof beginSession>[0] = {}): AbaSessionState {
       const st: AbaSessionState = { ...ended(beginSession({ ...ALONE, ...over }), reason), reinforcerStale: true };
@@ -658,7 +675,8 @@ describe('остановка после отказа: причина — реш�
     });
 
     it.each(['completed', 'time_limit', 'breakdown'] as const)('%s, полная доска, выбор не сделан: окно ступени не тронуто', (reason) => {
-      expect(finishSession(noChoiceAtEnd({ ...askedAtEnd(reason), tokenTraining: ONE_EMPTY }, LEFT), LEFT).tokenTraining).toEqual(ONE_EMPTY);
+      // схема VR освоенных переходит между занятиями (№212) — ступень и окно сравниваем без неё
+      expect(withoutVr(finishSession(noChoiceAtEnd({ ...askedAtEnd(reason), tokenTraining: ONE_EMPTY }, LEFT), LEFT).tokenTraining)).toEqual(withoutVr(ONE_EMPTY));
     });
 
     it('контроль: без `noChoiceAtEnd` та же сессия идёт в окно и опускает ступень', () => {
@@ -778,7 +796,8 @@ describe('перерыв по просьбе после лимита: конец
   it('ступень доски не решает: ребёнка нет', () => {
     const training = { ...trained(2), atStage: [{ sessionIndex: 9, exchanges: 2, endReason: 'completed' as const }] };
     const st = limitOnBreak({ tokenTraining: training, board: { earned: 2, nonContingent: 0 } });
-    expect(finishSession(noReturn({ ...st, exchangesMade: 2 }), NO_RETURN).tokenTraining).toEqual(st.tokenTraining);
+    // схема VR освоенных переходит между занятиями (№212) — ступень и окно сравниваем без неё
+    expect(withoutVr(finishSession(noReturn({ ...st, exchangesMade: 2 }), NO_RETURN).tokenTraining)).toEqual(withoutVr(st.tokenTraining));
   });
 
   it('отказ взрослого при уже решённом конце ничего не меняет', () => {

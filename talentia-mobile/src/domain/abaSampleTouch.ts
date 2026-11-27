@@ -82,6 +82,8 @@ export type SampleTouchInput = {
   outcome: SampleTouchOutcome;
   adultPrompted: boolean;
   latencyMs: number | null;
+  /** Касание в зоне руки за краем плиты (L3, №212). */
+  nearHand?: true;
 };
 
 type TouchEvent = Extract<AbaSessionEvent, { kind: 'sample_touch' }>;

@@ -7,7 +7,7 @@ import { StyleSheet } from 'react-native';
 import AbaIntroScreen, { INTRO_STEP_TONE } from '../aba/intro';
 import { stageLines } from '../aba/index';
 import { abaAdultSheet } from '../../../src/design/abaTokens';
-import type { ParentStageView } from '../../../src/domain/abaParentStage';
+import type { ParentStage, ParentStageView } from '../../../src/domain/abaParentStage';
 import { initI18n } from '../../../src/i18n';
 import en from '../../../src/i18n/locales/en.json';
 import ru from '../../../src/i18n/locales/ru.json';
@@ -151,11 +151,11 @@ describe('stageLines — строки «Где мы сейчас»', () => {
   const view = (v: Partial<ParentStageView> & Pick<ParentStageView, 'stage'>): ParentStageView => ({ alsoTeaching: null, breakCardTraining: false, tokens: null, ...v });
   const W = ru.parent.aba.where;
 
-  it('обучение на полосе 5–6: цель, перерыв до минуты, жетоны', () => {
+  // о жетонах сказано в строке обучения — отдельной строки «будут жетоны» нет (№212)
+  it('обучение на полосе 5–6: цель, перерыв до минуты; жетоны — в строке обучения', () => {
     expect(stageLines(t, view({ stage: { kind: 'teaching', targetId: 'match-color-3', plannedBreak: true }, tokens: true }), '5-6')).toEqual([
       W.teaching.replace('{{target}}', 'По цвету'),
       W.plannedBreak60,
-      W.tokens,
     ]);
   });
 
@@ -166,7 +166,14 @@ describe('stageLines — строки «Где мы сейчас»', () => {
 
   it('смешанное занятие: первые пробы и обучение — обе строки и «будут жетоны», не «жетонов нет»', () => {
     const lines = stageLines(t, view({ stage: { kind: 'baseline', targetId: 'match-color-3' }, alsoTeaching: { targetId: 'match-same-2', plannedBreak: true }, tokens: true }), '5-6');
-    expect(lines).toEqual([W.baseline.replace('{{target}}', 'По цвету'), W.teaching.replace('{{target}}', 'Одинаковые из двух'), W.plannedBreak60, W.tokens]);
+    expect(lines).toEqual([W.baseline.replace('{{target}}', 'По цвету'), W.teachingThen.replace('{{target}}', 'Одинаковые из двух'), W.plannedBreak60]);
+  });
+
+  it('«похожее» — взрослому строка «точно такой же картинки нет» на первых пробах и в обучении (№212)', () => {
+    const similar = 'match-similar-3';
+    expect(stageLines(t, view({ stage: { kind: 'baseline', targetId: similar }, tokens: false }), '5-6')).toContain(W.similarNote);
+    expect(stageLines(t, view({ stage: { kind: 'teaching', targetId: similar, plannedBreak: false }, tokens: true }), '5-6')).toContain(W.similarNote);
+    expect(stageLines(t, view({ stage: { kind: 'teaching', targetId: 'match-color-3', plannedBreak: false }, tokens: true }), '5-6')).not.toContain(W.similarNote);
   });
 
   it('повторение и «всё освоено» — без строки о жетонах', () => {
@@ -199,13 +206,17 @@ describe('полоса этапов «Где мы сейчас» (№203)', () =
   const W = ru.parent.aba.where;
 
   it('этап плана → колонка: baseline — «Проверка», all_mastered — «Повторяем», unknown — полосы нет', () => {
-    expect(stageStepOf('pairing')).toBe('pairing');
-    expect(stageStepOf('placement')).toBe('placement');
-    expect(stageStepOf('baseline')).toBe('placement');
-    expect(stageStepOf('teaching')).toBe('teaching');
-    expect(stageStepOf('maintenance')).toBe('maintenance');
-    expect(stageStepOf('all_mastered')).toBe('maintenance');
-    expect(stageStepOf('unknown')).toBeNull();
+    expect(stageStepOf({ stage: { kind: 'pairing' } as ParentStage, alsoTeaching: null })).toBe('pairing');
+    expect(stageStepOf({ stage: { kind: 'placement' } as ParentStage, alsoTeaching: null })).toBe('placement');
+    expect(stageStepOf({ stage: { kind: 'baseline' } as ParentStage, alsoTeaching: null })).toBe('placement');
+    expect(stageStepOf({ stage: { kind: 'teaching' } as ParentStage, alsoTeaching: null })).toBe('teaching');
+    // первые пробы новой цели рядом с обучением другой — «Учимся», проверка — по-прежнему «Проверка» (методист 2026-11-26)
+    const also = { targetId: 'match-color-3', plannedBreak: true };
+    expect(stageStepOf({ stage: { kind: 'baseline' } as ParentStage, alsoTeaching: also })).toBe('teaching');
+    expect(stageStepOf({ stage: { kind: 'placement' } as ParentStage, alsoTeaching: also })).toBe('placement');
+    expect(stageStepOf({ stage: { kind: 'maintenance' } as ParentStage, alsoTeaching: null })).toBe('maintenance');
+    expect(stageStepOf({ stage: { kind: 'all_mastered' } as ParentStage, alsoTeaching: null })).toBe('maintenance');
+    expect(stageStepOf({ stage: { kind: 'unknown' } as ParentStage, alsoTeaching: null })).toBeNull();
   });
 
   it('до текущего — пройдено, текущий, после — впереди', () => {

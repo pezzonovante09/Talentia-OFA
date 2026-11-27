@@ -43,7 +43,7 @@ describe('проверка сверху вниз', () => {
 
   it('цель, которую нельзя освоить по базовой линии, вершиной не бывает — проба идёт ниже', () => {
     const M1 = t('M1', { ...GRID_FOR.match, format: 'match', scoredBy: 'device_tap' });
-    const M2 = t('M2', { ...GRID_FOR.match, format: 'match', scoredBy: 'device_tap', prerequisiteTargetIds: ['M1'] });
+    const M2 = t('M2', { ...GRID_FOR.match, format: 'match', scoredBy: 'device_tap', prerequisiteTargetIds: ['M1'], includesTargetIds: ['M1'] }); // вершина — только с includes (№212)
     const M3 = t('M3', { ...GRID_FOR.match, format: 'match', scoredBy: 'device_tap', fieldSize: 2, prerequisiteTargetIds: ['M2'] });
     const all = [M1, M2, M3];
     expect(placementCandidates(all, fresh(all)).map((x) => x.id)).toEqual(['M2']);
@@ -143,7 +143,7 @@ describe('параметры специалиста (№61)', () => {
 describe('лестница: одно условие спуска и цикл', () => {
   it('пробованная цель ниже неосваиваемой не берётся снова; низ с полем 2 — обычная базовая линия', () => {
     const MA = t('MA', { ...GRID_FOR.match, format: 'match', scoredBy: 'device_tap', fieldSize: 2 });
-    const MB = t('MB', { ...GRID_FOR.match, format: 'match', scoredBy: 'device_tap', prerequisiteTargetIds: ['MA'] });
+    const MB = t('MB', { ...GRID_FOR.match, format: 'match', scoredBy: 'device_tap', prerequisiteTargetIds: ['MA'], includesTargetIds: ['MA'] }); // вершина — только с includes (№212)
     const MC = t('MC', { ...GRID_FOR.match, format: 'match', scoredBy: 'device_tap', matchMode: 'sort', fieldSize: undefined, level: 2, prerequisiteTargetIds: ['MB'] });
     const all = [MA, MB, MC];
     const s = fresh(all);
