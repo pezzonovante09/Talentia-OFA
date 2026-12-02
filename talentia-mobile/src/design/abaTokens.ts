@@ -13,7 +13,7 @@
  *
  * Светлая схема с №203 — «Тихий кабинет» (`docs/design/aba-direction-b-spec-2026-11-16.md`): холодный фон,
  * чернила `#1E2A2F`, белые детские кнопки с серым бортом, лист взрослого `zone` с кромкой, Golos Text
- * (`abaTypography`). Плита, её контур, жёлтый жетон и фиолетовый награды — прежние (№198).
+ * (`abaTypography`). Плита и её контур — прежние (№198); жетон и фиолетовый награды приглушены (№213).
  */
 import type { PanelButton } from '../domain/abaScoring';
 import type { RoutineRunKind } from '../types/aba';
@@ -79,7 +79,6 @@ export type AbaColors = {
  * (№203): свои литералы, без ссылок на детскую палитру, чтобы правка обычного режима не перекрашивала ABA и
  * наоборот (`tokens.ts` не меняется, №196). Тест ловит возвращение ссылок.
  */
-const L = palettes.light.normal;
 const D = palettes.dark.normal;
 
 export const abaColors: Record<Scheme, AbaColors> = {
@@ -90,10 +89,12 @@ export const abaColors: Record<Scheme, AbaColors> = {
     ink: '#1E2A2F', // 13.55:1 к фону; к plateOutline 1.14:1 — оба почти-чёрные, цвета-сигнала нет
     tokenSlot: '#E6EBEA', // пустой слот: утоплен заливкой; пунктир на нём 5.04:1
     tokenSlotOutline: '#55656B', // пунктир 3: 5.59:1 к фону
-    tokenEarned: '#FFC42E', // не меняется (№198, выученный подкрепитель); к фону 1.45:1 — только с контуром
-    tokenOutline: '#2A1A12', // к жёлтому 10.51:1
-    reinforcement: '#5A34C4', // не меняется: фиолетовый — только награда; к фону 7.11:1
-    onReinforcement: '#FFFFFF', // 7.71:1
+    // Жёлтый и фиолетовый приглушены до спокойных тонов (№213, `docs/design/color-autism-research-2026-12-01.md`):
+    // руководства просят неяркие цвета, слабые сигналы против насыщенного и жёлтого; детей на прежних сборках не было.
+    tokenEarned: '#D5B258', // приглушённый жёлтый (= calm accent); к фону 1.87:1 — только с контуром
+    tokenOutline: '#2A1A12', // к жетону 8.24:1
+    reinforcement: '#6851A7', // приглушённый фиолетовый (= calm primary) — только награда; к фону 5.82:1
+    onReinforcement: '#FFFFFF', // 6.32:1
     rewardWindow: '#ECE6F8', // ink на нём 12.08:1
     controlFill: '#FFFFFF',
     controlInk: '#1E2A2F', // 14.71:1 к заливке, 13.55:1 к фону
@@ -107,7 +108,7 @@ export const abaColors: Record<Scheme, AbaColors> = {
     ink: D.text,
     tokenSlot: D.surfaceSunken,
     tokenSlotOutline: D.outline,
-    tokenEarned: L.accent, // тот же жёлтый, что днём: жетон — тот же объект вечером и днём (тёмный accent светлее)
+    tokenEarned: '#D5B258', // тот же жетон, что днём (№213): жетон — тот же объект вечером и днём
     tokenOutline: illustrationInk,
     reinforcement: D.primary,
     onReinforcement: D.onPrimary, // 5.82:1; белое дало бы ≈3:1 (правило перевода, tokens.ts)
@@ -1622,7 +1623,7 @@ export const abaRefusalPause = { cardContour: stroke.bold, cardContourUntil: 'pa
 
 /**
  * «Готово» на экране конца (Ц3.8): `W`×88, заливка `reinforcement`, контур 3 `controlInk`; глиф карты 32 слева от
- * подписи, зазор 12, глиф и подпись одним цветом `onReinforcement` (контур набора иконок на фиолетовом — 2.17).
+ * подписи, зазор 12, глиф и подпись одним цветом `onReinforcement` (контур набора иконок на фиолетовом — 2.65).
  * Детская кнопка: касание, начатое раньше `lockMs` от показа кадра, не засчитывается; вид обычный. Выхода
  * удержанием на этом кадре нет.
  */
@@ -1631,7 +1632,7 @@ export const abaEndDone = { height: touch.primary, glyph: 'ui-map', glyphSize: 3
 /**
  * Метка касания на заглушке сцены (Ц3.5, ограничение 5): сплошная точка r 16 фиолетовым палитры иллюстраций — не
  * жёлтым (жёлтый — только заработанный жетон) и не кольцом (путается с кольцом доступа). Плита сцены не
- * перекрашивается, поэтому цвет один в обеих схемах: к плите 7.71 / 6.27.
+ * перекрашивается, поэтому цвет один в обеих схемах: к плите 6.32 / 5.13.
  */
 export const abaAccessPlaceholderMark = { r: 16, fill: abaColors.light.reinforcement, max: 6 } as const;
 
@@ -1643,13 +1644,15 @@ export const abaAccessPlaceholderMark = { r: 16, fill: abaColors.light.reinforce
  * (синий, красно-оранжевый, зелёный, пурпурный) и жетона (жёлтый), иначе награда похожа на стимул (аудит контента
  * 2026-11-12, `aba-pedagogy-specialist`); в calm — calm-палитра. Сроки и размеры — Ц2.9.
  */
-const rewardInks = (calm: boolean) => {
-  const p = calm ? palettes.light.calm : palettes.light.normal;
+const rewardInks = () => {
+  // №213: сцены наград — в приглушённых тонах всегда (calm-палитра); тот же набор в SVG наград
+  // (`assets/images/aba/rewards/`). В спокойном режиме сцена отличается движением, не цветом.
+  const p = palettes.light.calm;
   return { violet: p.primary, lavender: p.regions.workshop, cream: p.surfaceAlt, white: p.surface, ink: illustrationInk };
 };
 export const abaRewardScene = {
-  colors: rewardInks(false),
-  calmColors: rewardInks(true),
+  colors: rewardInks(),
+  calmColors: rewardInks(),
   /** Зона касания пузыря ≥ 72, рисунок 56; лопается кольцом 220 мс; потолок 6 (calm — 3, лопается сжатием). */
   bubbles: { hit: 72, size: 56, popMs: 220, max: 6, calmMax: 3, start: 3, rise: 48, riseMs: 1800, calmRiseMs: 3600, tailStepMs: 300 },
   /** 8 симметричных раскладок, смена 220 мс (calm — сменой кадра); ничего не вращается. */

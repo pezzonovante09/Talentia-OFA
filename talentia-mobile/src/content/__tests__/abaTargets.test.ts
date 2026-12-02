@@ -64,7 +64,7 @@ describe('стимулы', () => {
     for (const s of ABA_STIMULI) {
       if (s.kind !== 'color') continue;
       expect(ui.has(s.hex.toUpperCase())).toBe(false);
-      expect(['#E69F00', '#F0E442', '#FFC42E']).not.toContain(s.hex.toUpperCase());
+      expect(['#E69F00', '#F0E442', '#FFC42E', '#D5B258']).not.toContain(s.hex.toUpperCase());
     }
   });
 

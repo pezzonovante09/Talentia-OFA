@@ -444,7 +444,7 @@ describe('уровни подсказки без цвета', () => {
 
     it('штриховка — тёплая нейтраль (насыщенность ≤ 0.3), а не новый цвет-сигнал', () => {
       expect(hslSaturation(inactiveHatchColor('light'))).toBeLessThanOrEqual(0.3);
-      expect(hslSaturation(abaColors.light.tokenEarned)).toBeGreaterThan(0.9); // для сравнения: жёлтый жетона
+      expect(hslSaturation(abaColors.light.tokenEarned)).toBeGreaterThan(0.5); // для сравнения: жетон (приглушён №213) всё равно насыщеннее
     });
 
     it('слои: штриховка под картинкой — предмет не перечёркивается (Ц2.5)', () => {
@@ -1021,7 +1021,7 @@ describe('панель взрослого (Р6)', () => {
 });
 
 describe('«Тихий кабинет» в ABA (№203)', () => {
-  it('светлая палитра — по спецификации; плита, контур, жетон, фиолетовый и штриховка прежние (№198)', () => {
+  it('светлая палитра — по спецификации; плита, контур и штриховка прежние, жетон и фиолетовый приглушены (№213)', () => {
     expect(abaColors.light).toMatchObject({
       background: '#F4F6F5',
       ink: '#1E2A2F',
@@ -1033,9 +1033,9 @@ describe('«Тихий кабинет» в ABA (№203)', () => {
       rewardWindow: '#ECE6F8',
       plate: '#FFFFFF',
       plateOutline: '#2A1A12',
-      tokenEarned: '#FFC42E',
+      tokenEarned: '#D5B258',
       tokenOutline: '#2A1A12',
-      reinforcement: '#5A34C4',
+      reinforcement: '#6851A7',
       onReinforcement: '#FFFFFF',
       inactiveHatch: '#B5A08C',
     });

@@ -13,6 +13,7 @@ export const PALETTE = new Set(
   [
     '#2A1A12', '#FFF3E3', '#FFFFFF', '#FFE6C7', '#3FC08A', '#2FA24E', '#FFC42E', '#0E8FBF', '#D93A1E',
     '#5A34C4', '#F2B705', '#9671DB', '#E36A93', '#12855A', '#0072B2', '#D55E00', '#009E73', '#CC79A7',
+    '#6851A7', '#9C86C6', // приглушённые фиолетовые наград ABA (№213, calm primary и calm workshop)
     '#A8673A', // шерсть, кора, корка — только стимулы ABA (`design-lead`, 2026-11-23)
   ].map((c) => c.toUpperCase()),
 );
