@@ -124,8 +124,16 @@ export function ChildPressable({
     },
     [clock],
   );
+  // Номер физического касания: растёт, когда палец лёг, а ни один путь (`Pressable`, нативный жест) не держит касание
+  // и другой путь не закончил касание в эту же миллисекунду (поток JS подвис — события обоих путей пришли пачкой).
+  // Оба пути одного касания видят один номер, даже при одинаковых часах (`qa-engineer` 2026-12-03).
+  const touchSeq = useRef(0);
+  const nativeDown = useRef<number | null>(null);
+  const pressEndAt = useRef(-Infinity);
+  const nativeEndAt = useRef(-Infinity);
   const onPressIn = (e: GestureResponderEvent) => {
     const at = clock.now();
+    if (!pressing.current && nativeDown.current === null && at > nativeEndAt.current) touchSeq.current += 1;
     down.current = { at, x: e.nativeEvent?.pageX ?? 0, y: e.nativeEvent?.pageY ?? 0, id: Number(e.nativeEvent?.identifier ?? 0) };
     pressing.current = true;
     onDownAt?.(at);
@@ -134,18 +142,19 @@ export function ChildPressable({
     if (!pressing.current) return;
     pressing.current = false;
     const at = clock.now();
+    pressEndAt.current = at;
     // «снят» мог уже сказать нативный жест образца — во время этого же касания
     if (sample && down.current && lastUp.current > down.current.at) return;
     lastUp.current = at;
     onUpAt?.(at);
   };
   // Образец: одно касание может прийти и от `Pressable`, и от нативного жеста — засчитываем первое (`abaSampleTap`):
-  // второй путь не засчитывает, если засчитанное случилось уже после начала его касания.
-  const committedAt = useRef(-Infinity);
-  const commit = (at: number, outside: boolean, startedAt: number) => {
+  // второй путь того же касания не засчитывает.
+  const committedSeq = useRef(-1);
+  const commit = (at: number, outside: boolean) => {
     if (sample) {
-      if (committedAt.current > startedAt) return;
-      committedAt.current = at;
+      if (committedSeq.current === touchSeq.current) return;
+      committedSeq.current = touchSeq.current;
     }
     if (outside) onCommit(at, true);
     else onCommit(at);
@@ -156,16 +165,17 @@ export function ChildPressable({
     return Boolean(hitSlop && b && typeof lx === 'number' && typeof ly === 'number' && (lx < 0 || ly < 0 || lx > b.w || ly > b.h));
   };
   const onPress = (e: GestureResponderEvent) => {
+    // нажатие без «лёг» (экранный чтец) — отдельное касание
+    if (!down.current && nativeDown.current === null) touchSeq.current += 1;
     const d = down.current ?? { at: clock.now(), x: 0, y: 0, id: 0 };
     down.current = null;
     const slop = Math.hypot((e.nativeEvent?.pageX ?? d.x) - d.x, (e.nativeEvent?.pageY ?? d.y) - d.y);
     if (abaTouchCommits({ startedAt: d.at, frameShownAt, pointerIndex: d.id, endedInside: true, slopPt: slop }, sample ? 'sample' : 'choice')) {
-      commit(clock.now(), isOutside(e.nativeEvent?.locationX, e.nativeEvent?.locationY), d.at);
+      commit(clock.now(), isOutside(e.nativeEvent?.locationX, e.nativeEvent?.locationY));
     }
   };
   // Нативный жест образца: второй палец и сдвиг, которые `Pressable` на Android не получает (тест 2026-12-02).
   // Обработчики жеста читают актуальное через `latest`: жест создаётся один раз на образец.
-  const nativeDown = useRef<number | null>(null);
   // вид нажатия и у касания, дошедшего только до жеста (второй палец): иначе ребёнок жмёт ещё раз (`child-ux` 2026-12-03)
   const [nativePressed, setNativePressed] = useState(false);
   // отпущено за краем — как у `Pressable`: та же удерживающая зона (`pressRetentionOffset`), иначе смазанное касание
@@ -186,6 +196,7 @@ export function ChildPressable({
       .shouldCancelWhenOutside(false)
       .onBegin(() => {
         const at = clock.now();
+        if (!pressing.current && nativeDown.current === null && at > pressEndAt.current) touchSeq.current += 1;
         nativeDown.current = at;
         setNativePressed(true);
         latest.current.onDownAt?.(at);
@@ -195,13 +206,14 @@ export function ChildPressable({
         const l = latest.current;
         if (!success || started === null) return;
         if (abaTouchCommits({ startedAt: started, frameShownAt: l.frameShownAt, pointerIndex: 0, endedInside: l.endedInside(e.x, e.y), slopPt: 0 }, 'sample')) {
-          l.commit(clock.now(), l.isOutside(e.x, e.y), started);
+          l.commit(clock.now(), l.isOutside(e.x, e.y));
         }
       })
       .onFinalize(() => {
         const at = clock.now();
         const started = nativeDown.current ?? at;
         nativeDown.current = null;
+        nativeEndAt.current = at;
         setNativePressed(false);
         // «палец снят» — один раз: его же говорит `Pressable`, если касание пришло и к нему
         if (pressing.current || lastUp.current > started) return;

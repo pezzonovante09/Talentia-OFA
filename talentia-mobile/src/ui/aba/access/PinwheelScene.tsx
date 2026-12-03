@@ -105,6 +105,8 @@ export function PinwheelScene({ ended, still }: SceneProps) {
         .onStart((e) => {
           'worklet';
           if (over.value) return;
+          // палец снова на головке — догон прошлого отпускания больше не нужен
+          releaseLeft.value = 0;
           // тап этого же касания уже толкнул — направление теперь задаёт палец, толчок снимаем
           if (tapAt.value >= downAt.value - 100) omega.value = preTap.value;
           const a = axis.value;

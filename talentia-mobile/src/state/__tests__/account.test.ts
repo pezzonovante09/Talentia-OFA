@@ -54,6 +54,15 @@ beforeEach(() => {
 afterEach(() => setDevice(null));
 
 describe('boot', () => {
+  it('на старте снимает выгрузку специалисту и временный PDF печати (данные ребёнка не живут в кеше)', async () => {
+    device.cache.add('export/report.pdf');
+    device.cache.add('export/data.json');
+    device.cache.add('Print/0b7e.pdf');
+    device.cache.add('voice/keep.mp3');
+    await useAccount.getState().boot({ openDb: jest.fn(openWithConsent), now: NOW });
+    expect([...device.cache]).toEqual(['voice/keep.mp3']);
+  });
+
   it('без аккаунта на устройстве: status none и порт без записи', async () => {
     const openDb = jest.fn(openWithConsent);
     await useAccount.getState().boot({ openDb, now: NOW });

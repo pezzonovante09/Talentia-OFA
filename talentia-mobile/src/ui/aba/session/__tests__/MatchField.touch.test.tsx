@@ -198,6 +198,25 @@ describe('образец — нативный жест (второй палец,
     expect(onSample).toHaveBeenCalledTimes(2);
   });
 
+  it('оба пути одного касания в одну миллисекунду — засчитано один раз, в любом порядке (`qa-engineer`)', async () => {
+    const { clock, onSample } = await mount();
+    const el = screen.getByTestId('aba-sample');
+    await fireEvent(el, 'pressIn', { nativeEvent: { pageX: 100, pageY: 100, identifier: 0 } });
+    await nativeTap();
+    await fireEvent(el, 'press', { nativeEvent: { pageX: 100, pageY: 100, identifier: 0 } });
+    await fireEvent(el, 'pressOut', { nativeEvent: { pageX: 100, pageY: 100, identifier: 0 } });
+    expect(onSample).toHaveBeenCalledTimes(1);
+    // события пришли пачкой: сначала весь Pressable, потом весь жест — часы те же
+    await act(async () => clock.advance(500));
+    await touch('aba-sample');
+    await nativeTap();
+    expect(onSample).toHaveBeenCalledTimes(2);
+    await act(async () => clock.advance(500));
+    await nativeTap();
+    await touch('aba-sample');
+    expect(onSample).toHaveBeenCalledTimes(3);
+  });
+
   it('жест, начатый до показа кадра, — не засчитан', async () => {
     const { onSample } = await mount({ frameShownAt: manualClock().now() + 500 });
     await nativeTap();
