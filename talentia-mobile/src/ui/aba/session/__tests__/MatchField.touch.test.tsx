@@ -240,3 +240,47 @@ describe('образец — нативный жест: край (`child-ux-spec
     expect(onSample).toHaveBeenCalledTimes(1);
   });
 });
+
+// Обратный порядок путей одного касания (проверка `qa-engineer` 2026-12-03): `Pressable` засчитал отпускание раньше,
+// чем нативный жест того же касания дошёл до конца, — второй засчёт был бы лишним касанием образца в журнале ABA.
+// Часы — свои: жест в jest-utils приходит одним вызовом (BEGAN…END), поэтому его начало ставится назад во времени,
+// к моменту, когда палец лёг (как на телефоне: оба пути видят одно касание).
+describe('образец — Pressable первым, жест того же касания следом', () => {
+  async function mountAt() {
+    let t = 1_000;
+    const clock = { now: () => t, at: () => () => undefined };
+    const onSample = jest.fn();
+    await renderWithProviders(
+      <AbaClockProvider clock={clock}>
+        <MatchField sampleId="apple" field={FIELD} visual={plan(false)} sampleTouched activeIds={FIELD} chosenId={null} sampleSize={160} choiceSize={96} frameShownAt={0} empty={false} onSample={onSample} onOption={jest.fn()} />
+      </AbaClockProvider>,
+    );
+    return { onSample, setT: (ms: number) => (t = ms) };
+  }
+  const nativeTap = async () => {
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('aba-sample-native'), [{ state: State.BEGAN }, { state: State.ACTIVE }, { state: State.END, x: 80, y: 80 }]);
+    });
+  };
+
+  it('Pressable засчитал в 1120, жест того же касания (начат в 1000) кончился следом — засчитано один раз', async () => {
+    const { onSample, setT } = await mountAt();
+    const el = screen.getByTestId('aba-sample');
+    await fireEvent(el, 'pressIn', { nativeEvent: { pageX: 100, pageY: 100, identifier: 0 } });
+    setT(1_120);
+    await fireEvent(el, 'press', { nativeEvent: { pageX: 100, pageY: 100, identifier: 0 } });
+    setT(1_000);
+    await nativeTap();
+    setT(1_121);
+    await fireEvent(el, 'pressOut', { nativeEvent: { pageX: 100, pageY: 100, identifier: 0 } });
+    expect(onSample).toHaveBeenCalledTimes(1);
+  });
+
+  it('отдельное касание жестом после засчитанного Pressable — снова засчитано', async () => {
+    const { onSample, setT } = await mountAt();
+    await touch('aba-sample');
+    setT(1_400);
+    await nativeTap();
+    expect(onSample).toHaveBeenCalledTimes(2);
+  });
+});

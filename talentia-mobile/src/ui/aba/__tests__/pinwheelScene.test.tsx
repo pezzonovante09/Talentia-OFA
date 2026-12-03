@@ -47,6 +47,12 @@ function angle(): number {
   return parseFloat(headStyle?.().transform[0].rotate ?? '0deg');
 }
 
+/** Поворот от `from` к текущему углу в (−180, 180]: угол хранится по модулю оборота. */
+function turnedFrom(from: number): number {
+  const d = (((angle() - from) % 360) + 360) % 360;
+  return d > 180 ? d - 360 : d;
+}
+
 async function mount(props: { ended?: boolean; still?: boolean } = {}) {
   const view = await renderWithProviders(<PinwheelScene ended={props.ended ?? false} still={props.still ?? false} />);
   await act(async () => {
@@ -97,7 +103,7 @@ describe('вертушка', () => {
     const rest = angle();
     await drag(-800);
     await frames(10);
-    expect(angle()).toBeLessThan(rest);
+    expect(turnedFrom(rest)).toBeLessThan(0);
   });
 
   it('после пальца против часовой тап толкает тоже против часовой', async () => {
@@ -109,7 +115,7 @@ describe('вертушка', () => {
       fireEvent(screen.getByTestId('aba-access-scene'), 'pressIn', { nativeEvent: { locationX: 10, locationY: 10 } });
     });
     await frames(10);
-    expect(angle()).toBeLessThan(rest);
+    expect(turnedFrom(rest)).toBeLessThan(0);
   });
 
   it('за кадр не больше потолка скорости', async () => {
@@ -123,6 +129,43 @@ describe('вертушка', () => {
       expect(step).toBeLessThanOrEqual((K.maxRevS * 360) / 60 + 1e-6);
       prev = now;
     }
+  });
+
+  it('смазанный тап вдоль радиуса всё равно толкает (Ц2.8)', async () => {
+    await mount();
+    const x = AXIS.x + SIDE * 0.3;
+    await act(async () => {
+      fireEvent(screen.getByTestId('aba-access-scene'), 'pressIn', { nativeEvent: { locationX: x, locationY: AXIS.y } });
+    });
+    await frames(1);
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('aba-pinwheel-pan'), [
+        { state: State.BEGAN, x, y: AXIS.y, velocityX: 0, velocityY: 0 },
+        { state: State.ACTIVE, x: x + 12, y: AXIS.y, velocityX: 300, velocityY: 0 },
+        { state: State.END, x: x + 14, y: AXIS.y, velocityX: 300, velocityY: 0 },
+      ]);
+    });
+    const start = angle();
+    await frames(30);
+    expect(turnedFrom(start)).toBeGreaterThan(30);
+  });
+
+  it('быстрый обратный свайп не меняет сторону за один кадр', async () => {
+    await mount();
+    await drag(100_000);
+    await frames(5);
+    const x = AXIS.x + SIDE * 0.4;
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('aba-pinwheel-pan'), [
+        { state: State.BEGAN, x, y: AXIS.y, velocityX: 0, velocityY: 0 },
+        { state: State.ACTIVE, x, y: AXIS.y, velocityX: 0, velocityY: 0 },
+        { state: State.END, x, y: AXIS.y - 30, velocityX: 0, velocityY: -100_000 },
+      ]);
+    });
+    const before = angle();
+    await frames(1);
+    // за кадр скорость меняется не больше чем на dragAccelRevS2 / 60 — головка ещё идёт по часовой
+    expect(turnedFrom(before)).toBeGreaterThan(0);
   });
 
   it('отменённый жест не бросает вертушку', async () => {

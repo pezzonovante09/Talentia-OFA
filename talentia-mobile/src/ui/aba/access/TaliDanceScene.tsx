@@ -74,6 +74,10 @@ export function TaliDanceScene({ ended, still }: SceneProps) {
     }, hold);
   };
   const start = (kind: Move['kind']) => {
+    // частые тапы: каналы прежнего движения возвращаются к покою, а не копятся поверх нового (`child-ux-specialist`)
+    if (kind !== 'hop') abaSpring(hop, 0, 's3').start();
+    if (kind !== 'sway') abaSpring(sway, 0, 's3').start();
+    if (kind !== 'bounce') abaSpring(bounce, 1, 's3').start();
     if (kind === 'hop') {
       Animated.timing(hop, { toValue: -K.hop, duration: K.upMs, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }).start(({ finished }) => {
         if (!finished) return;

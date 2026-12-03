@@ -40,6 +40,11 @@ export function PinwheelScene({ ended, still }: SceneProps) {
   const preTap = useSharedValue(0);
   const tapAt = useSharedValue(0);
   const downAt = useSharedValue(0);
+  const downPt = useSharedValue({ x: 0, y: 0 });
+  // после отпускания ω ещё ведём к скорости пальца с ограниченным ускорением
+  const releaseTo = useSharedValue(0);
+  // сколько секунд кадров ещё вести (по времени кадров, не по часам)
+  const releaseLeft = useSharedValue(0);
   const dragging = useSharedValue(false);
   const finger = useSharedValue(0);
   const fingerAt = useSharedValue(0);
@@ -68,7 +73,7 @@ export function PinwheelScene({ ended, still }: SceneProps) {
       }
       taps.value = 0;
     }
-    if (omega.value === 0 && !dragging.value) return;
+    if (omega.value === 0 && !dragging.value && releaseLeft.value <= 0) return;
     const dt = Math.min((frame.timeSincePreviousFrame ?? 16) / 1000, MAX_DT_S);
     if (over.value) {
       dragging.value = false;
@@ -76,6 +81,9 @@ export function PinwheelScene({ ended, still }: SceneProps) {
     } else if (dragging.value) {
       const target = Date.now() - fingerAt.value > K.releaseWindowMs ? 0 : finger.value;
       omega.value = spinFollow(omega.value, target, dt, p);
+    } else if (releaseLeft.value > 0) {
+      releaseLeft.value -= dt;
+      omega.value = spinFollow(omega.value, releaseTo.value, dt, p);
     } else {
       omega.value = spinCoast(capSpin(omega.value, p), dt, p.frictionRevS2);
     }
@@ -89,9 +97,10 @@ export function PinwheelScene({ ended, still }: SceneProps) {
         .minDistance(K.panMinPt)
         .maxPointers(1)
         .withTestId('aba-pinwheel-pan')
-        .onBegin(() => {
+        .onBegin((e) => {
           'worklet';
           downAt.value = Date.now();
+          downPt.value = { x: e.x, y: e.y };
         })
         .onStart((e) => {
           'worklet';
@@ -115,15 +124,22 @@ export function PinwheelScene({ ended, still }: SceneProps) {
           // отменённый жест (второй палец, конец сцены) не бросает — вертушка выбегает с той скоростью, что есть
           if (!success || !dragging.value || over.value) return;
           const a = axis.value;
-          const fresh = Date.now() - fingerAt.value <= K.releaseWindowMs;
-          omega.value = fresh ? spinRelease(fingerRevS(e.x - a.x, e.y - a.y, e.velocityX, e.velocityY, a.side, tune.value), tune.value) : 0;
-          if (omega.value !== 0) dir.value = Math.sign(omega.value);
+          const now = Date.now();
+          const fresh = now - fingerAt.value <= K.releaseWindowMs;
+          let to = fresh ? spinRelease(fingerRevS(e.x - a.x, e.y - a.y, e.velocityX, e.velocityY, a.side, tune.value), tune.value) : 0;
+          // смазанный тап без поворота: возвращаем толчок тапа, иначе головка дёрнулась бы и встала
+          const tapped = tapAt.value >= downAt.value - 100;
+          const short = now - downAt.value < K.tapRestoreMs && Math.hypot(e.x - downPt.value.x, e.y - downPt.value.y) < K.tapRestorePt;
+          if (to === 0 && tapped && short) to = spinTap(preTap.value, dir.value, tune.value);
+          releaseTo.value = to;
+          releaseLeft.value = K.releaseFollowMs / 1000;
+          if (to !== 0) dir.value = Math.sign(to);
         })
         .onFinalize(() => {
           'worklet';
           dragging.value = false;
         }),
-    [axis, dir, downAt, dragging, finger, fingerAt, omega, over, preTap, tapAt, tune],
+    [axis, dir, downAt, downPt, dragging, finger, fingerAt, omega, over, preTap, releaseLeft, releaseTo, tapAt, tune],
   );
 
   const headStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${turns.value * 360}deg` }] }));

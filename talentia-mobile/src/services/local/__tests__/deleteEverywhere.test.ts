@@ -2,7 +2,7 @@ import type { AbaTrial } from '../../../types/aba';
 import { appendTrial, trialsOfTarget } from '../abaLog';
 import { appendConsentEvent, readConsentLog } from '../consentLog';
 import type { CleanedPart, DeviceStore } from '../device';
-import { deleteChildEverywhere, undeliveredRevocations, wipeAccountEverywhere } from '../deleteEverywhere';
+import { deleteChildEverywhere, finishDeviceWipe, undeliveredRevocations, wipeAccountEverywhere } from '../deleteEverywhere';
 import type { ConsentEvent } from '../../../domain/consent';
 import { revokeAbaProcessing } from '../purge';
 import { asAbaWriter, memoryDb } from './nodeSql';
@@ -247,5 +247,30 @@ describe('удаление аккаунта: недоставленные отз
     await w.run;
     expect(deliver).not.toHaveBeenCalled();
     expect(w.fileDeleted()).toBe(true);
+  });
+});
+
+// Отчёт специалисту печатается в PDF во временный каталог `expo-print` (`<cache>/Print`): при сбое печати или
+// переноса там остаётся копия с данными ребёнка — удаление ребёнка, аккаунта и дочистка после сбоя снимают и его
+// (`child-privacy-compliance` 2026-12-03, В1; проверка `qa-engineer` 2026-12-03).
+describe('временный каталог печати PDF снимается вместе с выгрузкой', () => {
+  it('удаление ребёнка снимает каталог печати', async () => {
+    const db = await filled();
+    const { device, calls } = fakeDevice(KEYS);
+    await deleteChildEverywhere({ db, device, childId: 'kid-a', pseudonym: PSEUDO, deliverRevocation: async () => true });
+    expect(calls).toContain('dir:Print');
+  });
+
+  it('удаление аккаунта снимает каталог печати', async () => {
+    const db = await filled();
+    const { device, calls } = fakeDevice(KEYS);
+    await wipeAccountEverywhere({ db, device, accountId: 'acc-123456', deleteDbFile: async () => undefined, deliverRevocations: async () => true });
+    expect(calls).toContain('dir:Print');
+  });
+
+  it('дочистка устройства после прерванного удаления снимает каталог печати', async () => {
+    const { device, calls } = fakeDevice(KEYS);
+    await finishDeviceWipe(device, null);
+    expect(calls).toContain('dir:Print');
   });
 });
