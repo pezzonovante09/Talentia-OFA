@@ -12,6 +12,7 @@ import { abaBoardCell, abaExchange, abaPairingLayout, abaTokenBoard } from '../.
 import { radii } from '../../../design/tokens';
 import { TaliFigure } from '../../TaliFigure';
 import { exchangeView, type ExchangeRun } from '../model/exchangeRun';
+import { abaSpring } from '../motion';
 import { NonTrialRow, PressOnly, useAbaColors } from '../parts';
 import { PictureCard, ReinforcerArt, TokenCell } from '../reinforcer';
 
@@ -53,7 +54,7 @@ export function GrowFrame({ from, to, ms, reinforcerId, testID }: { from: Rect; 
   );
 }
 
-/** Жетон уходит из ячейки в центр карточки (`abaExchange.fly`) и пропадает, долетев. */
+/** Жетон уходит из ячейки в центр карточки (`abaExchange.fly`) по дуге с вершиной `arcPt` над прямой и пропадает, долетев. */
 function FlyingToken({ from, to, size }: { from: { x: number; y: number }; to: { x: number; y: number }; size: number }) {
   const p = useRef(new Animated.Value(0)).current;
   const [gone, setGone] = useState(false);
@@ -71,6 +72,8 @@ function FlyingToken({ from, to, size }: { from: { x: number; y: number }; to: {
         transform: [
           { translateX: p.interpolate({ inputRange: [0, 1], outputRange: [0, to.x - from.x] }) },
           { translateY: p.interpolate({ inputRange: [0, 1], outputRange: [0, to.y - from.y] }) },
+          // дуга: подъём над прямой по параболе 4·t·(1−t), вершина посередине пути
+          { translateY: p.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, -abaExchange.fly.arcPt * 0.75, -abaExchange.fly.arcPt, -abaExchange.fly.arcPt * 0.75, 0] }) },
           { scale: p.interpolate({ inputRange: [0, 1], outputRange: [1, abaExchange.fly.scaleTo] }) },
         ],
       }}
@@ -91,6 +94,21 @@ function LandingToken({ size, fromDx }: { size: number; fromDx: number }) {
       <TokenCell size={size} filled testID="aba-exchange-token-landing" />
     </Animated.View>
   );
+}
+
+/**
+ * «Получено» (обычный режим): карточка чуть подрастает за `receivedUpMs` и возвращается мягкой пружиной `s1`; смысл
+ * несёт контур 3 → 6, масштаб — только отделка. Calm и reduce motion — без масштаба.
+ */
+function ReceivingCard({ received, moving, children }: { received: boolean; moving: boolean; children: ReactNode }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!received || !moving) return;
+    Animated.timing(scale, { toValue: abaExchange.receivedScale, duration: abaExchange.receivedUpMs, useNativeDriver: NATIVE_DRIVER }).start(({ finished }) => {
+      if (finished) abaSpring(scale, 1, 's1').start();
+    });
+  }, [received, moving, scale]);
+  return <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>;
 }
 
 /** Поле под строкой 72: отступы 16, размер для расчёта полёта и раскрытия. */
@@ -199,7 +217,16 @@ export function ExchangeView({
       <NonTrialRow onExit={onExit} {...exitLabels(t)} />
       <View style={{ flex: 1, paddingVertical: 16 }}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }} onLayout={onLayout}>
-          {!opening && <Block card={<PictureCard id={reinforcerId} stroke={v.cardStroke} testID="aba-exchange-card" />} row={v.rowVisible ? row : null} />}
+          {!opening && (
+            <Block
+              card={
+                <ReceivingCard received={v.stage === 'received'} moving={moving}>
+                  <PictureCard id={reinforcerId} stroke={v.cardStroke} testID="aba-exchange-card" />
+                </ReceivingCard>
+              }
+              row={v.rowVisible ? row : null}
+            />
+          )}
           {moving &&
             area &&
             v.stage === 'fly' &&

@@ -1,13 +1,15 @@
 /**
  * Пузыри (Ц2.9): тап по пузырю (зона 72, рисунок 56) — лопается кольцом 220 мс; тап по пустому — новый пузырь
  * поднимается из точки тапа; на потолке (6) тап по пустому лопает ближайший. Конец — новые не появляются, оставшиеся
- * лопаются по одному. Calm — не больше 3, поднимаются медленнее, лопаются сжатием без кольца.
+ * лопаются по одному. Calm — не больше 3, поднимаются медленнее, лопаются сжатием без кольца. Обычный режим
+ * (2026-12-03, «анимации живее»): пузырь появляется «желе» — пружины `s2` / `s3`, на подъёме один изгиб в сторону.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { abaRewardScene } from '../../../design/abaTokens';
+import { abaSpring } from '../motion';
 import { SceneFrame, sceneColors, type SceneProps, type SceneSize } from './SceneFrame';
 
 const K = abaRewardScene.bubbles;
@@ -79,9 +81,14 @@ function BubbleView({ bubble, still }: { bubble: Bubble; still: boolean }) {
   const ink = sceneColors(still);
   const rise = useRef(new Animated.Value(0)).current;
   const pop = useRef(new Animated.Value(0)).current;
+  const growX = useRef(new Animated.Value(still ? 1 : K.appearFrom)).current;
+  const growY = useRef(new Animated.Value(still ? 1 : K.appearFrom)).current;
   useEffect(() => {
     Animated.timing(rise, { toValue: 1, duration: still ? K.calmRiseMs : K.riseMs, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }).start();
-  }, [rise, still]);
+    if (still) return;
+    abaSpring(growX, 1, 's2').start();
+    abaSpring(growY, 1, 's3').start();
+  }, [rise, still, growX, growY]);
   useEffect(() => {
     if (bubble.popping) Animated.timing(pop, { toValue: 1, duration: K.popMs, useNativeDriver: NATIVE }).start();
   }, [bubble.popping, pop]);
@@ -90,8 +97,13 @@ function BubbleView({ bubble, still }: { bubble: Bubble; still: boolean }) {
   const scale = pop.interpolate({ inputRange: [0, 1], outputRange: still ? [1, 0] : [1, 1.6] });
   const opacity = pop.interpolate({ inputRange: [0, 1], outputRange: [1, still ? 1 : 0] });
   const translateY = rise.interpolate({ inputRange: [0, 1], outputRange: [0, -K.rise] });
+  // один изгиб: полсинуса за подъём, в сторону по чётности пузыря; calm — прямо
+  const drift = still ? 0 : (bubble.id % 2 === 0 ? 1 : -1) * K.driftPt;
+  const translateX = rise.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, drift * 0.71, drift, drift * 0.71, 0] });
   return (
-    <Animated.View style={{ position: 'absolute', left: bubble.x - s / 2, top: bubble.y - s / 2, width: s, height: s, opacity, transform: [{ translateY }, { scale }] }}>
+    <Animated.View
+      style={{ position: 'absolute', left: bubble.x - s / 2, top: bubble.y - s / 2, width: s, height: s, opacity, transform: [{ translateX }, { translateY }, { scale }, { scaleX: growX }, { scaleY: growY }] }}
+    >
       <Svg width={s} height={s} viewBox="0 0 56 56">
         <Circle cx={28} cy={28} r={25} fill={bubble.popping && !still ? 'none' : ink.lavender} stroke={ink.ink} strokeWidth={2.5} />
         {!bubble.popping && <Path d="M16 22 Q18 14 26 13" stroke={ink.white} strokeWidth={4} strokeLinecap="round" fill="none" />}

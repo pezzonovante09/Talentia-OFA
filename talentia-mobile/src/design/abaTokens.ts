@@ -1278,6 +1278,8 @@ export const abaReinforcementOverlay = {
   tokenDropMs: motion.base,
   /** Откуда падает жетон — та же короткая высота, что у жетона за участие в полосе (Ц4.1). */
   tokenDropFromPt: 24,
+  /** Посадка (обычный режим): жетон сплющивается `tokenSquash` и возвращается пружиной `s2`, без отскока вверх. */
+  tokenSquash: { x: 1.06, y: 0.92 },
   tokenSound: 'on_landing',
   tokenAppearsAtMsCalm: 120,
   praiseAtMs: 700,
@@ -1589,7 +1591,11 @@ export const abaExchange = {
   rowHeight: 88,
   holdMs: { one: 600, many: 1000 },
   landMs: motion.base,
-  fly: { ms: motion.slow, staggerMs: 60, scaleTo: 0.4, easing: 'in' },
+  /** Полёт жетона в карточку — по дуге: вершина на `arcPt` выше прямой. */
+  fly: { ms: motion.slow, staggerMs: 60, scaleTo: 0.4, easing: 'in', arcPt: 24 },
+  /** «Получено» (обычный режим): карточка 1 → `receivedScale` за `receivedUpMs`, назад пружиной `s1`; смысл несёт контур. */
+  receivedScale: 1.04,
+  receivedUpMs: 60,
   receivedStroke: stroke.bold,
   receivedHoldMs: 300,
   openMs: motion.slow,
@@ -1659,19 +1665,41 @@ const rewardInks = () => {
   const p = palettes.light.calm;
   return { violet: p.primary, lavender: p.regions.workshop, cream: p.surfaceAlt, white: p.surface, ink: illustrationInk };
 };
+/**
+ * Пружины движения ABA (`docs/design/aba-motion-2026-12-03.md` §1, тест владельца 2026-12-02 «анимации сыровато»):
+ * mass / stiffness / damping явно, ζ ≥ 0.6 — один перелёт без второго отскока. `s1` мягкая (перелёт не виден,
+ * успокоение 0.24 с), `s2` живая (4.6 %, 0.29 с), `s3` упругая (9.1 %, 0.38 с). Только в обычном режиме: calm и
+ * «уменьшить движение» ветвятся по `still` и пружин не запускают. Сроки (посадка жетона, звук, доступ) ведут таймеры,
+ * не конец пружины.
+ */
+export const abaMotionSpring = {
+  s1: { mass: 1, stiffness: 400, damping: 34 },
+  s2: { mass: 1, stiffness: 400, damping: 28 },
+  s3: { mass: 1, stiffness: 300, damping: 21 },
+} as const;
+
 export const abaRewardScene = {
   colors: rewardInks(),
   calmColors: rewardInks(),
-  /** Зона касания пузыря ≥ 72, рисунок 56; лопается кольцом 220 мс; потолок 6 (calm — 3, лопается сжатием). */
-  bubbles: { hit: 72, size: 56, popMs: 220, max: 6, calmMax: 3, start: 3, rise: 48, riseMs: 1800, calmRiseMs: 3600, tailStepMs: 300 },
-  /** 8 симметричных раскладок, смена 220 мс (calm — сменой кадра); ничего не вращается. */
-  kaleidoscope: { layouts: 8, swapMs: 220 },
+  /**
+   * Зона касания пузыря ≥ 72, рисунок 56; лопается кольцом 220 мс; потолок 6 (calm — 3, лопается сжатием). Появление
+   * (обычный режим) — масштаб от `appearFrom` пружиной `s2`, по высоте `s3` (одно «желе»); на подъёме один изгиб в
+   * сторону на `driftPt` (полсинуса), дальше стоит.
+   */
+  bubbles: { hit: 72, size: 56, popMs: 220, max: 6, calmMax: 3, start: 3, rise: 48, riseMs: 1800, calmRiseMs: 3600, tailStepMs: 300, appearFrom: 0.6, driftPt: 6 },
+  /** 8 симметричных раскладок, смена 220 мс (calm — сменой кадра); ничего не вращается. Новый узор — от `growFrom` пружиной `s2`. */
+  kaleidoscope: { layouts: 8, swapMs: 220, growFrom: 0.94 },
   /** Движение держится 600 мс, затем `idle`; calm — 1200 мс и две позы без движения. `share` — доля меньшей стороны сцены. */
-  taliDance: { holdMs: 600, calmHoldMs: 1200, hop: 16, swayDeg: 8, bounce: 1.08, share: 0.6 },
-  /** Капля появляется в 72 pt над пальцем, падает 300 мс и растекается пятном 220 мс; на поле не больше 14 пятен. */
-  paintDrop: { fallMs: 300, spreadMs: 220, max: 14, size: 72, dropFrom: 72 },
+  /** Обычный режим: прыжок вверх `upMs` ease-out, посадка `s3` со сплющиванием `landSquash`; поворот и «пружинка» — `s2`, назад — `s3`. */
+  taliDance: { holdMs: 600, calmHoldMs: 1200, hop: 16, swayDeg: 8, bounce: 1.08, share: 0.6, upMs: 160, landSquash: 0.95 },
+  /**
+   * Капля появляется в 72 pt над пальцем, падает 300 мс и растекается пятном 220 мс; на поле не больше 14 пятен.
+   * Обычный режим: в полёте вытягивается до `fallStretch`, пятно растекается пружиной `s2` и сплющивается `squash`.
+   */
+  paintDrop: { fallMs: 300, spreadMs: 220, max: 14, size: 72, dropFrom: 72, fallStretch: 1.12, squash: { x: 1.08, y: 0.9 } },
   /** Поёт взрослый: тап — Tali одно покачивание 1200 мс (calm — сжатие 0.94), ноты — статичные значки. */
-  singTogether: { swayMs: 1200, swayDeg: 6, calmScale: 0.94, share: 0.55, note: 44 },
+  /** Обычный режим: наклон до `swayDeg` за `upMs`, назад пружиной `s3`. */
+  singTogether: { swayMs: 1200, swayDeg: 6, calmScale: 0.94, share: 0.55, note: 44, upMs: 200 },
   /**
    * «Награда от взрослого» (решение 14): награду даёт взрослый вне приложения — в сцене только значок-подарок (примитив
    * кодом, не ассет) на `share` меньшей стороны, подсказка взрослому сверху и его «Готово» внизу поверх сцены: кнопка

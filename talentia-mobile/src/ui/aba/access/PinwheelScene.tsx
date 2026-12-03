@@ -110,9 +110,10 @@ export function PinwheelScene({ ended, still }: SceneProps) {
           finger.value = fingerRevS(e.x - a.x, e.y - a.y, e.velocityX, e.velocityY, a.side, tune.value);
           fingerAt.value = Date.now();
         })
-        .onEnd((e) => {
+        .onEnd((e, success) => {
           'worklet';
-          if (!dragging.value || over.value) return;
+          // отменённый жест (второй палец, конец сцены) не бросает — вертушка выбегает с той скоростью, что есть
+          if (!success || !dragging.value || over.value) return;
           const a = axis.value;
           const fresh = Date.now() - fingerAt.value <= K.releaseWindowMs;
           omega.value = fresh ? spinRelease(fingerRevS(e.x - a.x, e.y - a.y, e.velocityX, e.velocityY, a.side, tune.value), tune.value) : 0;

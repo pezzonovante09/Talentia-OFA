@@ -19,6 +19,7 @@ import { useAbaClock } from '../clock';
 import { ChildPressable, ControlLip, ExitHold, PlaceholderGlyph, PressOnly, useAbaColors } from '../parts';
 import { ReinforcerArt, TokenCell } from '../reinforcer';
 import { StimulusPlate } from '../StimulusPlate';
+import { abaSpring } from '../motion';
 
 /**
  * Полоса 68: выход удержанием слева, карточка «перерыв» справа (не прячется, без подтверждения). `caption` — строка
@@ -29,7 +30,8 @@ import { StimulusPlate } from '../StimulusPlate';
  */
 /**
  * Знак «принято» (решение 35, `abaVisiblePraise`): сплошной квадрат `ink` в центре полосы, не кнопка и не для чтения
- * экрана. В обычном режиме — одно нарастание масштаба, в calm и «уменьшить движение» — смена кадра.
+ * экрана. В обычном режиме — одно нарастание масштаба мягкой пружиной `s1` (перелёт не виден), в calm и
+ * «уменьшить движение» — смена кадра.
  */
 function PraiseMark({ still }: { still: boolean }) {
   const c = useAbaColors();
@@ -37,8 +39,8 @@ function PraiseMark({ still }: { still: boolean }) {
   const scale = useRef(new Animated.Value(still ? 1 : v.appearFromScale)).current;
   useEffect(() => {
     if (still) return;
-    Animated.timing(scale, { toValue: 1, duration: v.appearMs, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' }).start();
-  }, [scale, still, v.appearMs]);
+    abaSpring(scale, 1, 's1').start();
+  }, [scale, still]);
   return (
     <View
       pointerEvents="none"
@@ -492,20 +494,37 @@ const NATIVE_DRIVER = Platform.OS !== 'web';
 /**
  * Жетон падает в ячейку с `fromPt` выше за `ms`, начиная через `delayMs` (до этого не виден): на плашке (Ц2.6, Ц4.0
  * п. 1 — падение приводит взгляд к доске) и в полосе (жетон за участие, Ц4.1). Calm и reduce motion его не рисуют.
+ * Посадка — первое касание ячейки в конце падения; после неё жетон сплющивается и выпрямляется пружиной `s2`, без
+ * отскока вверх (2026-12-03, «анимации живее») — сроки посадки и звука не меняются.
  */
 export function DroppingToken({ size, fromPt, delayMs, ms, testID }: { size: number; fromPt: number; delayMs: number; ms: number; testID: string }) {
   const p = useRef(new Animated.Value(0)).current;
+  const flat = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    let settle: Animated.CompositeAnimation | null = null;
     const a = Animated.timing(p, { toValue: 1, delay: delayMs, duration: ms, easing: Easing.in(Easing.quad), useNativeDriver: NATIVE_DRIVER });
-    a.start();
-    return () => a.stop();
-  }, [p, delayMs, ms]);
+    a.start(({ finished }) => {
+      if (!finished) return;
+      flat.setValue(1);
+      settle = abaSpring(flat, 0, 's2');
+      settle.start();
+    });
+    return () => {
+      a.stop();
+      settle?.stop();
+    };
+  }, [p, flat, delayMs, ms]);
+  const squash = abaReinforcementOverlay.tokenSquash;
   return (
     <Animated.View
       style={{
         position: 'absolute',
         opacity: p.interpolate({ inputRange: [0, 0.001, 1], outputRange: [0, 1, 1] }),
-        transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [-fromPt, 0] }) }],
+        transform: [
+          { translateY: p.interpolate({ inputRange: [0, 1], outputRange: [-fromPt, 0] }) },
+          { scaleX: flat.interpolate({ inputRange: [0, 1], outputRange: [1, squash.x] }) },
+          { scaleY: flat.interpolate({ inputRange: [0, 1], outputRange: [1, squash.y] }) },
+        ],
       }}
     >
       <TokenCell size={size} filled testID={testID} />

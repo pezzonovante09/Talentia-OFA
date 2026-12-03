@@ -1,13 +1,15 @@
 /**
  * «Поём вместе» (Ц2.9): поёт взрослый — сверху подсказка ему взрослым шрифтом (правка 5); тап — Tali одно покачивание
  * 1200 мс, ноты — статичные значки. Конец — Tali в `idle`. Calm — без покачивания: тап — сжатие Tali 0.94.
+ * Обычный режим (2026-12-03, «анимации живее»): наклон за `upMs`, назад пружиной `s3` с лёгким перелётом.
  */
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 
 import { ICONS } from '../../../assets/registry';
 import { abaRewardScene } from '../../../design/abaTokens';
+import { abaSpring } from '../motion';
 import { parentTypography } from '../../../design/parentTokens';
 import { TaliFigure } from '../../TaliFigure';
 import { AbaText } from '../AbaText';
@@ -24,13 +26,21 @@ export function SingTogetherScene({ ended, still }: SceneProps) {
   const ink = sceneColors(still);
   const [size, setSize] = useState<SceneSize | null>(null);
   const p = useRef(new Animated.Value(0)).current;
+  // обычный режим: доля наклона `swayDeg` (0 — прямо)
+  const tilt = useRef(new Animated.Value(0)).current;
   const onTap = () => {
-    p.setValue(0);
-    Animated.timing(p, { toValue: 1, duration: still ? K.swayMs / 4 : K.swayMs, useNativeDriver: NATIVE }).start();
+    if (still) {
+      p.setValue(0);
+      Animated.timing(p, { toValue: 1, duration: K.swayMs / 4, useNativeDriver: NATIVE }).start();
+      return;
+    }
+    Animated.timing(tilt, { toValue: 1, duration: K.upMs, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }).start(({ finished }) => {
+      if (finished) abaSpring(tilt, 0, 's3').start();
+    });
   };
   const transform = still
     ? [{ scale: p.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, K.calmScale, 1] }) }]
-    : [{ rotate: p.interpolate({ inputRange: [0, 0.25, 0.75, 1], outputRange: ['0deg', `${K.swayDeg}deg`, `${-K.swayDeg}deg`, '0deg'] }) }];
+    : [{ rotate: tilt.interpolate({ inputRange: [-1, 1], outputRange: [`${-K.swayDeg}deg`, `${K.swayDeg}deg`] }) }];
   const side = size ? Math.min(size.w, size.h) * K.share : 0;
   return (
     <SceneFrame ended={ended} onTap={onTap} onSize={setSize}>

@@ -1,6 +1,6 @@
 /**
  * Калейдоскоп (Ц2.9): тап — узор перекладывается в следующую из 8 симметричных раскладок (смена 220 мс), ничего не
- * вращается. Конец — возвращается к раскладке 1. Calm — смена кадром, calm-палитра. Узор — только лепестки и завитки:
+ * вращается; новый узор чуть дорастает пружиной `s2` (2026-12-03, «анимации живее»). Конец — возвращается к раскладке 1. Calm — смена кадром, calm-палитра. Узор — только лепестки и завитки:
  * без кругов, квадратов, треугольников и ромбов, иначе награда — картинки цели «форма» (аудит контента 2026-11-12).
  */
 import { useEffect, useRef, useState } from 'react';
@@ -8,6 +8,7 @@ import { Animated, Platform, StyleSheet } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 
 import { abaRewardScene } from '../../../design/abaTokens';
+import { abaSpring } from '../motion';
 import { SceneFrame, sceneColors, type SceneProps, type SceneSize } from './SceneFrame';
 
 const K = abaRewardScene.kaleidoscope;
@@ -60,6 +61,7 @@ export function KaleidoscopeScene({ ended, still }: SceneProps) {
   // новый узор проявляется поверх прежнего: без пустого кадра — частые касания не дают мигания (`aba-pedagogy-specialist`)
   const [view, setView] = useState({ under: 0, over: 0 });
   const fade = useRef(new Animated.Value(1)).current;
+  const grow = useRef(new Animated.Value(1)).current;
   // конец — к раскладке 1
   useEffect(() => {
     if (ended) setView({ under: 0, over: 0 });
@@ -69,6 +71,8 @@ export function KaleidoscopeScene({ ended, still }: SceneProps) {
     if (still) return;
     fade.setValue(0);
     Animated.timing(fade, { toValue: 1, duration: K.swapMs, useNativeDriver: NATIVE }).start();
+    grow.setValue(K.growFrom);
+    abaSpring(grow, 1, 's2').start();
   };
   const side = size ? Math.min(size.w, size.h) * 0.9 : 0;
   const centered = [StyleSheet.absoluteFill, { alignItems: 'center' as const, justifyContent: 'center' as const }];
@@ -80,7 +84,7 @@ export function KaleidoscopeScene({ ended, still }: SceneProps) {
         </Animated.View>
       )}
       {side > 0 && (
-        <Animated.View style={[...centered, { opacity: still ? 1 : fade }]} testID={`aba-kaleidoscope-${view.over}`}>
+        <Animated.View style={[...centered, { opacity: still ? 1 : fade, transform: [{ scale: still ? 1 : grow }] }]} testID={`aba-kaleidoscope-${view.over}`}>
           <Rosette k={view.over} side={side} still={still} />
         </Animated.View>
       )}

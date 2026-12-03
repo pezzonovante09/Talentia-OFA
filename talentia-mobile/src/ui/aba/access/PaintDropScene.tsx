@@ -2,13 +2,15 @@
  * Капля краски (правка 2, 2026-11-12; в Ц2.9 не было — по аудиту контента): тап роняет каплю, она падает 300 мс и
  * растекается волнистым пятном там, где коснулись; пятна копятся, на поле не больше 14 — старое уходит. Конец — новых
  * капель нет, падающая докатывается. Calm — пятно появляется сразу, без падения. Пятно и капля — не круги и не цвета
- * целей: волнистая клякса фиолетовой семьи.
+ * целей: волнистая клякса фиолетовой семьи. Обычный режим (2026-12-03, «анимации живее»): капля в полёте вытягивается,
+ * пятно растекается пружиной `s2` и сплющивается, возвращаясь пружиной.
  */
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { abaRewardScene } from '../../../design/abaTokens';
+import { abaSpring } from '../motion';
 import { SceneFrame, sceneColors, type SceneProps } from './SceneFrame';
 
 const K = abaRewardScene.paintDrop;
@@ -51,6 +53,8 @@ function SpotView({ spot, still }: { spot: Spot; still: boolean }) {
   const ink = sceneColors(still);
   const fall = useRef(new Animated.Value(still ? 1 : 0)).current;
   const spread = useRef(new Animated.Value(still ? 1 : 0)).current;
+  // сплющивание при посадке: 1 — сплющено (`squash`), 0 — ровно
+  const flat = useRef(new Animated.Value(0)).current;
   const [landed, setLanded] = useState(still);
   useEffect(() => {
     if (still) return;
@@ -58,22 +62,27 @@ function SpotView({ spot, still }: { spot: Spot; still: boolean }) {
       // каплю сняли посреди падения (лимит пятен, конец сцены) — растекаться нечему
       if (!finished) return;
       setLanded(true);
-      Animated.timing(spread, { toValue: 1, duration: K.spreadMs, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }).start();
+      abaSpring(spread, 1, 's2').start();
+      flat.setValue(1);
+      abaSpring(flat, 0, 's2').start();
     });
-  }, [fall, spread, still]);
+  }, [fall, spread, flat, still]);
   const s = K.size;
   const fill = ink[spot.tone];
   // капля видна сразу, невысоко над пальцем: первый кадр отклика ≤ 100 мс (Ц2.8), а не разгон из-за края сцены
   const dropY = fall.interpolate({ inputRange: [0, 1], outputRange: [-Math.min(spot.y, K.dropFrom), 0] });
   const scale = spread.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] });
+  const scaleX = flat.interpolate({ inputRange: [0, 1], outputRange: [1, K.squash.x] });
+  const scaleY = flat.interpolate({ inputRange: [0, 1], outputRange: [1, K.squash.y] });
+  const stretch = fall.interpolate({ inputRange: [0, 1], outputRange: [1, still ? 1 : K.fallStretch] });
   return landed ? (
-    <Animated.View style={{ position: 'absolute', left: spot.x - s / 2, top: spot.y - s / 2, width: s, height: s, transform: [{ scale }] }}>
+    <Animated.View style={{ position: 'absolute', left: spot.x - s / 2, top: spot.y - s / 2, width: s, height: s, transform: [{ scale }, { scaleX }, { scaleY }] }}>
       <Svg width={s} height={s}>
         <Path d={blob(s, spot.lobes, spot.turn)} fill={fill} stroke={ink.ink} strokeWidth={2} />
       </Svg>
     </Animated.View>
   ) : (
-    <Animated.View style={{ position: 'absolute', left: spot.x - s / 4, top: spot.y - s / 2, width: s / 2, height: s / 2, transform: [{ translateY: dropY }] }}>
+    <Animated.View style={{ position: 'absolute', left: spot.x - s / 4, top: spot.y - s / 2, width: s / 2, height: s / 2, transform: [{ translateY: dropY }, { scaleY: stretch }] }}>
       <Svg width={s / 2} height={s / 2}>
         <Path d={drop(s / 2)} fill={fill} stroke={ink.ink} strokeWidth={2} />
       </Svg>

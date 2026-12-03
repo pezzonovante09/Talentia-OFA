@@ -125,6 +125,20 @@ describe('вертушка', () => {
     }
   });
 
+  it('отменённый жест не бросает вертушку', async () => {
+    await mount();
+    const x = AXIS.x + SIDE * 0.4;
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('aba-pinwheel-pan'), [
+        { state: State.BEGAN, x, y: AXIS.y, velocityX: 0, velocityY: 0 },
+        { state: State.ACTIVE, x, y: AXIS.y, velocityX: 0, velocityY: 0 },
+        { state: State.CANCELLED, x, y: AXIS.y + 30, velocityX: 0, velocityY: 100_000 },
+      ]);
+    });
+    await frames(30);
+    expect(angle()).toBe(0);
+  });
+
   it('после конца касания и палец ничего не делают', async () => {
     await mount({ ended: true });
     await act(async () => {
