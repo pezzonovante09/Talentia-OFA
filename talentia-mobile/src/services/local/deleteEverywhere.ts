@@ -15,6 +15,7 @@ import {
   childKeyPrefix,
   childVoiceDir,
   EXPORT_DIR,
+  PRINT_TMP_DIR,
   secureKeys,
   TELEMETRY_KEY_PREFIX,
   type CleanedPart,
@@ -67,6 +68,7 @@ export async function deleteChildEverywhere(input: DeleteChildInput): Promise<Cl
   done.push('voice_cache');
 
   await device.deleteCacheDir(EXPORT_DIR);
+  await device.deleteCacheDir(PRINT_TMP_DIR);
   done.push('export_file');
 
   await device.cancelChildNotifications(childId);
@@ -173,6 +175,7 @@ export async function wipeOwnAccount({ db, device, accountId, deleteDbFile }: Wi
     await device.cancelChildNotifications(c);
   }
   await device.deleteCacheDir(EXPORT_DIR);
+  await device.deleteCacheDir(PRINT_TMP_DIR);
   if ((await device.getItem(CURRENT_ACCOUNT_KEY)) === accountId) await device.removeKeys([CURRENT_ACCOUNT_KEY]);
   return ['sqlite', 'secure_store', 'async_storage', 'voice_cache', 'export_file', 'notifications'];
 }
@@ -206,6 +209,7 @@ export async function finishDeviceWipe(device: DeviceStore, accountId: string | 
   await device.deleteCacheDir(CHILD_VOICE_ROOT);
   done.push('voice_cache');
   await device.deleteCacheDir(EXPORT_DIR);
+  await device.deleteCacheDir(PRINT_TMP_DIR);
   done.push('export_file');
   await device.cancelAllNotifications();
   done.push('notifications');

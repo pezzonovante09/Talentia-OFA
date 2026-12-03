@@ -1651,6 +1651,9 @@ describe('касание образца — не выбор (`abaSampleTap`, м�
       firstPointerOnly: false,
       ignoreStartedBeforeFrame: true,
       markCounts: true,
+      // нативный жест образца (тест на телефоне 2026-12-02): удержание не ограничено правилом, только пределом жеста
+      maxHoldMs: 60_000,
+      retentionPt: { top: 20, left: 20, right: 20, bottom: 30 },
     });
   });
 

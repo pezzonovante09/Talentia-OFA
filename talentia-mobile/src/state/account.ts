@@ -11,7 +11,7 @@ import type { Digest } from '../domain/parentGate';
 import type { InterfaceLang } from '../domain/regionVisibility';
 import { accountConsentStatus, clearAfterReinstall, createLocalAccount, CURRENT_ACCOUNT_KEY, currentAccountId, grantAccountLocal, recoverableAccountId } from '../services/local/account';
 import { finishDeviceWipe, wipeOwnAccount } from '../services/local/deleteEverywhere';
-import { DB_FILE, EXPORT_DIR, WIPE_PENDING_KEY } from '../services/local/device';
+import { DB_FILE, EXPORT_DIR, PRINT_TMP_DIR, WIPE_PENDING_KEY } from '../services/local/device';
 import { deleteLocalDb, openLocalDb } from '../services/local/expoSqlite';
 import { listChildIds, listProfiles, saveProfile, type ChildProfile } from '../services/local/profiles';
 import { buildTime } from '../services/local/buildInfo';
@@ -80,9 +80,11 @@ export const useAccount = create<AccountState>((set, get) => ({
     await clearAfterReinstall(d);
     // файлы выгрузки специалисту живут до следующей выгрузки (вопрос 117: получатель читает их после листа); на старте
     // каталог снимается, до базы (контрольный аудит 2026-11-09, Ж3). Остаток вопроса 117: холодный старт, пока получатель ещё не прочёл файл. Сбой чистки старт не валит.
-    await d.deleteCacheDir(EXPORT_DIR).catch((e: unknown) => {
-      if (__DEV__) console.warn('export-dir', e);
-    });
+    for (const dir of [EXPORT_DIR, PRINT_TMP_DIR]) {
+      await d.deleteCacheDir(dir).catch((e: unknown) => {
+        if (__DEV__) console.warn('export-dir', e);
+      });
+    }
     // удаление аккаунта прервано (сбой, закрытое приложение) — довести до конца, аккаунта больше нет (№148)
     if ((await d.getItem(WIPE_PENDING_KEY)) !== null) {
       await finishDeviceWipe(d, null);

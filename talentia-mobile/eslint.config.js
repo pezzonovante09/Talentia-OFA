@@ -18,6 +18,7 @@ const restrictedImports = (except = []) => [
       { name: 'expo/fetch', message: OFFLINE },
       { name: 'expo-linking', message: OFFLINE },
       { name: 'expo-sharing', message: `${OFFLINE} «Поделиться» выносит данные ребёнка из приложения.` },
+      { name: 'expo-print', message: `${OFFLINE} печать и PDF выносят данные ребёнка (облачные принтеры).` },
       { name: 'expo-updates', message: OFFLINE },
       { name: 'expo-web-browser', message: OFFLINE },
       { name: 'expo-notifications', message: OFFLINE },
@@ -75,10 +76,10 @@ module.exports = defineConfig([
   },
   {
     // №168, вопрос 67, проверка child-privacy-compliance 2026-11-01: share-sheet — не сеть, файл уходит по выбору
-    // родителя. Снят только `expo-sharing` и только здесь; остальные `offlineRules` действуют.
+    // родителя. Сняты только `expo-sharing` и `expo-print` (отчёт в PDF) и только здесь; остальные `offlineRules` действуют.
     files: ['src/services/local/shareSpecialistExport.ts'],
     linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' },
-    rules: { 'no-restricted-imports': restrictedImports(['expo-sharing']) },
+    rules: { 'no-restricted-imports': restrictedImports(['expo-sharing', 'expo-print']) },
   },
   {
     files: ['jest.setup.js'],

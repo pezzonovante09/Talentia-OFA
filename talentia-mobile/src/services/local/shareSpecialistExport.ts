@@ -5,7 +5,9 @@
  * 2026-11-01; исключение для `expo-sharing` — в `eslint.config.js` только для этого файла).
  *
  * Два файла одной выгрузки (вопрос 118, выбор владельца «лист + машинный файл»): читаемый отчёт
- * `talentia-aba-YYYY-MM-DD.html` (`specialistReportHtml.ts`) и JSON `exportForSpecialist` с тем же днём в имени.
+ * `talentia-aba-YYYY-MM-DD.pdf` и JSON `exportForSpecialist` с тем же днём в имени. Отчёт — PDF с 2026-12-03
+ * (выбор владельца после теста на телефоне): страница `specialistReportHtml.ts` печатается в PDF на устройстве
+ * (`expo-print`, без сети — у страницы нет внешних ссылок, шрифты системные); HTML наружу больше не уходит.
  * Лист `expo-sharing` берёт один файл за вызов, поэтому на экране две строки: «Отчёт специалисту» (`'report'`) и
  * «Файл данных» (`'data'`). Каждое нажатие проверяет согласие и собирает выгрузку заново; оба файла пишутся
  * вместе в новый подкаталог со случайным именем внутри каталога экспорта.
@@ -20,7 +22,7 @@
  * Подкаталог со случайным именем, а не постоянный путь: поздний получатель старого адреса не прочтёт по нему файл
  * следующей выгрузки — в том числе другого ребёнка (в имени файла ребёнка нет).
  *
- * Имя файла — `talentia-aba-YYYY-MM-DD.(html|json)`: без имени и без `childId` (имя файла видно в чужом приложении и
+ * Имя файла — `talentia-aba-YYYY-MM-DD.(pdf|json)`: без имени и без `childId` (имя файла видно в чужом приложении и
  * в его истории). При нескольких детях индекса в имени тоже нет — иначе по индексу читается, сколько детей в
  * семье и который из них в центре; два файла за день специалист переименует сам. День в имени — `exportedAt`
  * выгрузки, местный (`abaLocalDay`, вопрос 119), как у записей внутри файла.
@@ -29,6 +31,7 @@
  * выхода данных не полагается на экран (проверка `child-privacy-compliance` по диффу 2026-11-01).
  */
 import { Directory, File, Paths } from 'expo-file-system';
+import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 
 import { consentStatus } from '../../domain/consent';
@@ -36,7 +39,7 @@ import { CURRENT_CONSENT_TEXTS } from '../../domain/consentTexts';
 import { uuidV4 } from '../../domain/ids';
 import { randomBytes } from '../random';
 import { readConsentLog } from './consentLog';
-import { EXPORT_DIR, type DeviceStore } from './device';
+import { EXPORT_DIR, PRINT_TMP_DIR, type DeviceStore } from './device';
 import { exportForSpecialist } from './purge';
 import { specialistReportHtml, type ReportT } from './specialistReportHtml';
 import type { SqlDb } from './sql';
@@ -50,10 +53,10 @@ export const ABA_EXPORT_FILE_ENABLED = true;
 export const EXPORT_MIME = 'application/json';
 /** UTI для iOS — тот же тип, что `mimeType` для Android. */
 const EXPORT_UTI = 'public.json';
-export const REPORT_MIME = 'text/html';
-const REPORT_UTI = 'public.html';
+export const REPORT_MIME = 'application/pdf';
+const REPORT_UTI = 'com.adobe.pdf';
 
-/** `'report'` — читаемый отчёт (HTML), `'data'` — файл данных (JSON). */
+/** `'report'` — читаемый отчёт (PDF), `'data'` — файл данных (JSON). */
 export type SpecialistExportKind = 'report' | 'data';
 
 /** `'no_consent'` — согласия `aba_processing` действующей версии нет (в т. ч. устарело): файл не собирается. */
@@ -62,7 +65,7 @@ export type ShareSpecialistExportResult = 'shared' | 'cancelled' | 'unavailable'
 /** Имя JSON по дню выгрузки (`exportedAt` уже без времени суток, `exportForSpecialist`). */
 export const exportFileName = (day: string) => `talentia-aba-${day.slice(0, 10)}.json`;
 /** Имя отчёта — тот же день, что у JSON. */
-export const reportFileName = (day: string) => `talentia-aba-${day.slice(0, 10)}.html`;
+export const reportFileName = (day: string) => `talentia-aba-${day.slice(0, 10)}.pdf`;
 
 export type ShareSpecialistExportOptions = {
   /** Какой файл отдать листу; по умолчанию — отчёт. */
@@ -76,7 +79,7 @@ export type ShareSpecialistExportOptions = {
 };
 
 /** Последняя подготовленная выгрузка этого запуска: вторая кнопка отдаёт соседний файл, ничего не стирая. */
-type Prepared = { childId: string; json: string; html: string; jsonFile: File; htmlFile: File };
+type Prepared = { childId: string; json: string; html: string; jsonFile: File; reportFile: File };
 let prepared: Prepared | null = null;
 
 /**
@@ -118,23 +121,34 @@ export async function shareSpecialistExport(
   const json = JSON.stringify(data);
   const html = specialistReportHtml(data, opts.t, { lang: opts.lang, dataFileName: exportFileName(data.exportedAt) });
 
-  const same = prepared !== null && prepared.childId === childId && prepared.json === json && prepared.html === html && prepared.jsonFile.exists && prepared.htmlFile.exists;
+  const same = prepared !== null && prepared.childId === childId && prepared.json === json && prepared.html === html && prepared.jsonFile.exists && prepared.reportFile.exists;
   if (!same) {
     // другая выгрузка или файлов уже нет — прошлые файлы прочь до записи: в каталоге только эта выгрузка
     prepared = null;
     await device.deleteCacheDir(EXPORT_DIR);
+    await device.deleteCacheDir(PRINT_TMP_DIR);
     const dir = new Directory(Paths.cache, ...EXPORT_DIR, (opts.folderId ?? randomFolder)());
     dir.create({ intermediates: true, idempotent: true });
-    const htmlFile = new File(dir, reportFileName(data.exportedAt));
     const jsonFile = new File(dir, exportFileName(data.exportedAt));
-    htmlFile.write(html);
     jsonFile.write(json);
-    prepared = { childId, json, html, jsonFile, htmlFile };
+    // PDF печатается во временный файл `expo-print` — переносим его в подкаталог выгрузки под нашим именем, чтобы
+    // его снимала та же очистка каталога экспорта (вопрос 117)
+    const printed = await Print.printToFileAsync({ html });
+    const reportFile = new File(dir, reportFileName(data.exportedAt));
+    const tmp = new File(printed.uri);
+    try {
+      tmp.move(reportFile);
+    } catch (e) {
+      // перенос сорвался — временный PDF с данными ребёнка не оставляем
+      if (tmp.exists) tmp.delete();
+      throw e;
+    }
+    prepared = { childId, json, html, jsonFile, reportFile };
   }
-  const { htmlFile, jsonFile } = prepared!;
+  const { reportFile, jsonFile } = prepared!;
   const report = (opts.kind ?? 'report') === 'report';
   try {
-    await Sharing.shareAsync(report ? htmlFile.uri : jsonFile.uri, report ? { mimeType: REPORT_MIME, UTI: REPORT_UTI } : { mimeType: EXPORT_MIME, UTI: EXPORT_UTI });
+    await Sharing.shareAsync(report ? reportFile.uri : jsonFile.uri, report ? { mimeType: REPORT_MIME, UTI: REPORT_UTI } : { mimeType: EXPORT_MIME, UTI: EXPORT_UTI });
   } catch (e) {
     if (isCancellation(e)) return 'cancelled';
     throw e;

@@ -3,11 +3,12 @@
  * глифы-заглушки для недостающих иконок, выход удержанием, детская кнопка с правилом касания (`abaTouchCommits`).
  * Цвета и размеры — только токены `design/abaTokens.ts`.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Pressable, useColorScheme, View, type GestureResponderEvent, type Insets, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import { abaColors, abaControlLip, abaControls, abaNonTrialRow, ABA_CONTROL_STROKE, abaTouchCommits, inactiveChoice, type AbaColors } from '../../design/abaTokens';
+import { abaColors, abaControlLip, abaControls, abaNonTrialRow, ABA_CONTROL_STROKE, abaSampleTap, abaTouchCommits, inactiveChoice, type AbaColors } from '../../design/abaTokens';
 import { useDesign } from '../../design';
 import { radii } from '../../design/tokens';
 import { useAbaClock } from './clock';
@@ -114,6 +115,7 @@ export function ChildPressable({
   const down = useRef<{ at: number; x: number; y: number; id: number } | null>(null);
   const box = useRef<{ w: number; h: number } | null>(null);
   const pressing = useRef(false);
+  const lastUp = useRef(-Infinity);
   const onUpRef = useRef(onUpAt);
   onUpRef.current = onUpAt;
   useEffect(
@@ -131,23 +133,85 @@ export function ChildPressable({
   const onPressOut = () => {
     if (!pressing.current) return;
     pressing.current = false;
-    onUpAt?.(clock.now());
+    const at = clock.now();
+    // «снят» мог уже сказать нативный жест образца — во время этого же касания
+    if (sample && down.current && lastUp.current > down.current.at) return;
+    lastUp.current = at;
+    onUpAt?.(at);
+  };
+  // Образец: одно касание может прийти и от `Pressable`, и от нативного жеста — засчитываем первое (`abaSampleTap`):
+  // второй путь не засчитывает, если засчитанное случилось уже после начала его касания.
+  const committedAt = useRef(-Infinity);
+  const commit = (at: number, outside: boolean, startedAt: number) => {
+    if (sample) {
+      if (committedAt.current > startedAt) return;
+      committedAt.current = at;
+    }
+    if (outside) onCommit(at, true);
+    else onCommit(at);
+  };
+  const isOutside = (lx: unknown, ly: unknown) => {
+    // за краем — только когда у элемента есть зона `hitSlop` и известен его размер
+    const b = box.current;
+    return Boolean(hitSlop && b && typeof lx === 'number' && typeof ly === 'number' && (lx < 0 || ly < 0 || lx > b.w || ly > b.h));
   };
   const onPress = (e: GestureResponderEvent) => {
     const d = down.current ?? { at: clock.now(), x: 0, y: 0, id: 0 };
     down.current = null;
     const slop = Math.hypot((e.nativeEvent?.pageX ?? d.x) - d.x, (e.nativeEvent?.pageY ?? d.y) - d.y);
-    // за краем — только когда у элемента есть зона `hitSlop` и известен его размер
-    const lx = e.nativeEvent?.locationX;
-    const ly = e.nativeEvent?.locationY;
-    const b = box.current;
-    const outside = Boolean(hitSlop && b && typeof lx === 'number' && typeof ly === 'number' && (lx < 0 || ly < 0 || lx > b.w || ly > b.h));
     if (abaTouchCommits({ startedAt: d.at, frameShownAt, pointerIndex: d.id, endedInside: true, slopPt: slop }, sample ? 'sample' : 'choice')) {
-      if (outside) onCommit(clock.now(), true);
-      else onCommit(clock.now());
+      commit(clock.now(), isOutside(e.nativeEvent?.locationX, e.nativeEvent?.locationY), d.at);
     }
   };
-  return (
+  // Нативный жест образца: второй палец и сдвиг, которые `Pressable` на Android не получает (тест 2026-12-02).
+  // Обработчики жеста читают актуальное через `latest`: жест создаётся один раз на образец.
+  const nativeDown = useRef<number | null>(null);
+  // вид нажатия и у касания, дошедшего только до жеста (второй палец): иначе ребёнок жмёт ещё раз (`child-ux` 2026-12-03)
+  const [nativePressed, setNativePressed] = useState(false);
+  // отпущено за краем — как у `Pressable`: та же удерживающая зона (`pressRetentionOffset`), иначе смазанное касание
+  // вторым пальцем в 5 pt за краем не засчиталось бы, а первым — засчиталось
+  const endedInside = (x: number, y: number) => {
+    const b = box.current;
+    if (!b) return true;
+    const r = hitSlop ?? abaSampleTap.retentionPt;
+    return x >= -(r.left ?? 0) && y >= -(r.top ?? 0) && x <= b.w + (r.right ?? 0) && y <= b.h + (r.bottom ?? 0);
+  };
+  const latest = useRef({ commit, isOutside, endedInside, frameShownAt, onDownAt });
+  latest.current = { commit, isOutside, endedInside, frameShownAt, onDownAt };
+  const tap = useMemo(() => {
+    const g = Gesture.Tap()
+      .runOnJS(true)
+      .enabled(Boolean(sample) && !disabled)
+      .maxDuration(abaSampleTap.maxHoldMs)
+      .shouldCancelWhenOutside(false)
+      .onBegin(() => {
+        const at = clock.now();
+        nativeDown.current = at;
+        setNativePressed(true);
+        latest.current.onDownAt?.(at);
+      })
+      .onEnd((e, success) => {
+        const started = nativeDown.current;
+        const l = latest.current;
+        if (!success || started === null) return;
+        if (abaTouchCommits({ startedAt: started, frameShownAt: l.frameShownAt, pointerIndex: 0, endedInside: l.endedInside(e.x, e.y), slopPt: 0 }, 'sample')) {
+          l.commit(clock.now(), l.isOutside(e.x, e.y), started);
+        }
+      })
+      .onFinalize(() => {
+        const at = clock.now();
+        const started = nativeDown.current ?? at;
+        nativeDown.current = null;
+        setNativePressed(false);
+        // «палец снят» — один раз: его же говорит `Pressable`, если касание пришло и к нему
+        if (pressing.current || lastUp.current > started) return;
+        lastUp.current = at;
+        onUpRef.current?.(at);
+      });
+    const tagged = testID ? g.withTestId(`${testID}-native`) : g;
+    return hitSlop ? tagged.hitSlop(hitSlop) : tagged;
+  }, [sample, disabled, hitSlop, clock, testID]);
+  const pressable = (
     // отклик на касание — сжатие 0.94 до отпускания у любой детской цели, и у неактивной (`inactiveChoice.tapPress`)
     <Pressable
       onPressIn={onPressIn}
@@ -157,7 +221,7 @@ export function ChildPressable({
       // размер — у образца всегда: зона руки появляется на L3 у уже стоящей плиты, нового `onLayout` тогда не будет
       {...(sample || hitSlop ? { onLayout: (ev: LayoutChangeEvent) => (box.current = { w: ev.nativeEvent.layout.width, h: ev.nativeEvent.layout.height }) } : {})}
       {...(hitSlop ? { hitSlop, pressRetentionOffset: hitSlop } : {})}
-      style={({ pressed }) => [style, pressed ? { transform: [{ scale: inactiveChoice.tapPress.scale }] } : null]}
+      style={({ pressed }) => [style, pressed || nativePressed ? { transform: [{ scale: inactiveChoice.tapPress.scale }] } : null]}
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -165,6 +229,8 @@ export function ChildPressable({
       {children}
     </Pressable>
   );
+  if (!sample) return pressable;
+  return <GestureDetector gesture={tap}>{pressable}</GestureDetector>;
 }
 
 /**

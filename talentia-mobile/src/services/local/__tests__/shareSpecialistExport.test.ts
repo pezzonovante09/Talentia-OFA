@@ -57,9 +57,28 @@ jest.mock('expo-file-system', () => {
       events.push(`write:${this.uri}`);
       disk.set(this.uri, content);
     }
+    delete() {
+      events.push(`rm:${this.uri}`);
+      disk.delete(this.uri);
+    }
+    move(dest: File) {
+      events.push(`move:${dest.uri}`);
+      disk.set(dest.uri, disk.get(this.uri)!);
+      disk.delete(this.uri);
+    }
   }
   return { Paths: { cache: new Directory('cache') }, Directory, File, __disk: disk };
 });
+
+// PDF мока — та же страница отчёта текстом: проверки содержимого читают её из файла `.pdf`
+jest.mock('expo-print', () => ({
+  printToFileAsync: jest.fn(async ({ html }: { html: string }) => {
+    const disk = (jest.requireMock('expo-file-system') as { __disk: Map<string, string> }).__disk;
+    events.push('print');
+    disk.set('cache/Print/tmp.pdf', html);
+    return { uri: 'cache/Print/tmp.pdf' };
+  }),
+}));
 
 jest.mock('expo-sharing', () => ({
   isAvailableAsync: jest.fn(async () => true),
@@ -125,17 +144,20 @@ describe('shareSpecialistExport: два файла, лист, без удале�
     expect(ABA_EXPORT_FILE_ENABLED).toBe(true);
   });
 
-  it('отчёт: каталог очищен до записи, оба файла в новом подкаталоге, лист с HTML; после листа ничего не стирается', async () => {
+  it('отчёт: каталог очищен до записи, оба файла в новом подкаталоге, лист с PDF; после листа ничего не стирается', async () => {
     await expect(shareSpecialistExport(db, KID, device, NOW, opts())).resolves.toBe('shared');
     expect(events).toEqual([
       'clear:export',
+      'clear:Print',
       'mkdir:cache/export/F1:{"intermediates":true,"idempotent":true}',
-      'write:cache/export/F1/talentia-aba-2026-11-01.html',
       'write:cache/export/F1/talentia-aba-2026-11-01.json',
+      'print',
+      'move:cache/export/F1/talentia-aba-2026-11-01.pdf',
       'share',
     ]);
-    expect(sharing.shareAsync).toHaveBeenCalledWith('cache/export/F1/talentia-aba-2026-11-01.html', { mimeType: 'text/html', UTI: 'public.html' });
-    expect([...fs.__disk.keys()]).toEqual(['cache/export/F1/talentia-aba-2026-11-01.html', 'cache/export/F1/talentia-aba-2026-11-01.json']);
+    expect(sharing.shareAsync).toHaveBeenCalledWith('cache/export/F1/talentia-aba-2026-11-01.pdf', { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });
+    // временный файл печати перенесён в каталог выгрузки — вне его ничего не осталось
+    expect([...fs.__disk.keys()]).toEqual(['cache/export/F1/talentia-aba-2026-11-01.json', 'cache/export/F1/talentia-aba-2026-11-01.pdf']);
   });
 
   it('файл данных той же выгрузки — соседний JSON, без очистки и без перезаписи: отчёт первого получателя цел', async () => {
@@ -144,7 +166,7 @@ describe('shareSpecialistExport: два файла, лист, без удале�
     await expect(shareSpecialistExport(db, KID, device, NOW, opts({ kind: 'data' }))).resolves.toBe('shared');
     expect(events).toEqual(['share']);
     expect(sharing.shareAsync).toHaveBeenLastCalledWith('cache/export/F1/talentia-aba-2026-11-01.json', { mimeType: 'application/json', UTI: 'public.json' });
-    expect(fs.__disk.has('cache/export/F1/talentia-aba-2026-11-01.html')).toBe(true);
+    expect(fs.__disk.has('cache/export/F1/talentia-aba-2026-11-01.pdf')).toBe(true);
   });
 
   it('другой ребёнок — прошлые файлы прочь в начале выгрузки, новый подкаталог', async () => {
@@ -162,14 +184,14 @@ describe('shareSpecialistExport: два файла, лист, без удале�
     await device.deleteCacheDir(EXPORT_DIR);
     events.length = 0;
     await shareSpecialistExport(db, KID, device, NOW, opts({ kind: 'data' }));
-    expect(events.slice(0, 2)).toEqual(['clear:export', 'mkdir:cache/export/F2:{"intermediates":true,"idempotent":true}']);
+    expect(events.slice(0, 3)).toEqual(['clear:export', 'clear:Print', 'mkdir:cache/export/F2:{"intermediates":true,"idempotent":true}']);
     expect(fs.__disk.has('cache/export/F2/talentia-aba-2026-11-01.json')).toBe(true);
   });
 
   it('в JSON — выгрузка с exportedAt-днём, без childId; в отчёте — заголовок, без childId и с именем JSON', async () => {
     await shareSpecialistExport(db, KID, device, NOW, opts());
     const json = fs.__disk.get('cache/export/F1/talentia-aba-2026-11-01.json')!;
-    const html = fs.__disk.get('cache/export/F1/talentia-aba-2026-11-01.html')!;
+    const html = fs.__disk.get('cache/export/F1/talentia-aba-2026-11-01.pdf')!;
     const parsed = JSON.parse(json) as { exportedAt: string; abaTrials: unknown[] };
     expect(parsed.exportedAt).toBe('2026-11-01');
     expect(parsed.abaTrials).toEqual([]);
@@ -181,7 +203,7 @@ describe('shareSpecialistExport: два файла, лист, без удале�
 
   it('имена — только день, без childId и без индекса ребёнка', () => {
     expect(exportFileName('2026-11-01')).toBe('talentia-aba-2026-11-01.json');
-    expect(reportFileName('2026-11-01')).toBe('talentia-aba-2026-11-01.html');
+    expect(reportFileName('2026-11-01')).toBe('talentia-aba-2026-11-01.pdf');
     expect(exportFileName(NOW)).not.toContain(KID);
   });
 
@@ -261,9 +283,9 @@ describe('день в именах и в файле — местный (вопр
 
   it('00:30 по Бишкеку 2 ноября (18:30 UTC 1 ноября): имена файлов и exportedAt — 2026-11-02', async () => {
     await shareSpecialistExport(db, KID, device, '2026-11-01T18:30:00.000Z', opts());
-    expect([...fs.__disk.keys()]).toEqual(['cache/export/F1/talentia-aba-2026-11-02.html', 'cache/export/F1/talentia-aba-2026-11-02.json']);
+    expect([...fs.__disk.keys()]).toEqual(['cache/export/F1/talentia-aba-2026-11-02.json', 'cache/export/F1/talentia-aba-2026-11-02.pdf']);
     expect((JSON.parse(fs.__disk.get('cache/export/F1/talentia-aba-2026-11-02.json')!) as { exportedAt: string }).exportedAt).toBe('2026-11-02');
-    expect(fs.__disk.get('cache/export/F1/talentia-aba-2026-11-02.html')).toContain('выгружено 2.11.2026');
+    expect(fs.__disk.get('cache/export/F1/talentia-aba-2026-11-02.pdf')).toContain('выгружено 2.11.2026');
   });
 });
 
@@ -275,19 +297,44 @@ describe('отзыв и очистка прогресса снимают кат�
     device.cache.add('voice/child/x/a.mp3');
     await revokeAbaProcessing(db, revoke(), 'owner', device);
     expect([...device.cache]).toEqual(['voice/child/x/a.mp3']);
-    expect(events).toEqual(['clear:export']);
+    // временный PDF печати снимается вместе с выгрузкой (`child-privacy-compliance` 2026-12-03, В1)
+    expect(events).toEqual(['clear:export', 'clear:Print']);
   });
 
   it('clearChildProgress с портом устройства удаляет файл экспорта', async () => {
     device.cache.add(stale);
     await clearChildProgress(db, KID, device);
     expect(device.cache.has(stale)).toBe(false);
-    expect(events).toEqual(['clear:export']);
+    // временный PDF печати снимается вместе с выгрузкой (`child-privacy-compliance` 2026-12-03, В1)
+    expect(events).toEqual(['clear:export', 'clear:Print']);
   });
 
   it('без порта устройства обе функции работают как прежде', async () => {
     await expect(clearChildProgress(db, KID)).resolves.toBeUndefined();
     await expect(revokeAbaProcessing(db, revoke(), 'owner')).resolves.toBeUndefined();
     expect(events).toEqual([]);
+  });
+});
+
+describe('отчёт в PDF: сбой печати или переноса не оставляет копии (`child-privacy-compliance` 2026-12-03, В1)', () => {
+  const print = () => jest.requireMock('expo-print') as { printToFileAsync: jest.Mock };
+
+  it('перенос PDF сорвался — временный файл печати удалён, ошибка наверх', async () => {
+    const fsMock = jest.requireMock('expo-file-system') as { File: { prototype: { move: (d: unknown) => void } } };
+    const move = jest.spyOn(fsMock.File.prototype, 'move').mockImplementation(() => {
+      throw new Error('move failed');
+    });
+    try {
+      await expect(shareSpecialistExport(db, KID, device, NOW, opts())).rejects.toThrow('move failed');
+      expect([...fs.__disk.keys()].some((u) => u.endsWith('.pdf'))).toBe(false);
+    } finally {
+      move.mockRestore();
+    }
+  });
+
+  it('печать сорвалась — ошибка наверх, листа нет', async () => {
+    print().printToFileAsync.mockRejectedValueOnce(new Error('print failed'));
+    await expect(shareSpecialistExport(db, KID, device, NOW, opts())).rejects.toThrow('print failed');
+    expect(sharing.shareAsync).not.toHaveBeenCalled();
   });
 });

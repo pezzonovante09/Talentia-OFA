@@ -5,6 +5,9 @@
  */
 import type { PromptVisualPlan } from '../../../../domain/abaPrompting';
 import { abaChildTouch } from '../../../../design/abaTokens';
+import { State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
+
 import { act, fireEvent, renderWithProviders, screen } from '../../../../test/render';
 import { AbaClockProvider, manualClock } from '../../clock';
 import { MatchField } from '../parts';
@@ -159,5 +162,81 @@ describe('касание у руки — не в пробе match', () => {
     await fireEvent(el, 'press', { nativeEvent: where });
     await fireEvent(el, 'pressOut', { nativeEvent: where });
     expect(onSample.mock.calls).toEqual([[clock.now()]]);
+  });
+});
+
+/**
+ * Нативный жест образца (тест на телефоне 2026-12-02): на Android второй палец и смазанное касание до `Pressable`
+ * не доходят — их ловит `Gesture.Tap` из Gesture Handler. Одно касание по двум путям засчитывается один раз.
+ */
+describe('образец — нативный жест (второй палец, сдвиг)', () => {
+  const nativeTap = async (x = 80, y = 80) => {
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('aba-sample-native'), [{ state: State.BEGAN }, { state: State.ACTIVE }, { state: State.END, x, y }]);
+    });
+  };
+
+  it('касание только нативным жестом (до Pressable не дошло) — засчитано', async () => {
+    const { onSample } = await mount();
+    await nativeTap();
+    expect(onSample).toHaveBeenCalledTimes(1);
+  });
+
+  it('одно касание пришло и к Pressable, и к жесту — засчитано один раз', async () => {
+    const { clock, onSample } = await mount();
+    const el = screen.getByTestId('aba-sample');
+    // палец лёг (Pressable), жест кончился раньше, чем Pressable получил отпускание
+    await fireEvent(el, 'pressIn', { nativeEvent: { pageX: 100, pageY: 100, identifier: 0 } });
+    await act(async () => clock.advance(120));
+    await nativeTap();
+    await fireEvent(el, 'press', { nativeEvent: { pageX: 100, pageY: 100, identifier: 0 } });
+    await fireEvent(el, 'pressOut', { nativeEvent: { pageX: 100, pageY: 100, identifier: 0 } });
+    expect(onSample).toHaveBeenCalledTimes(1);
+    // следующее касание — снова засчитывается
+    await act(async () => clock.advance(500));
+    await nativeTap();
+    expect(onSample).toHaveBeenCalledTimes(2);
+  });
+
+  it('жест, начатый до показа кадра, — не засчитан', async () => {
+    const { onSample } = await mount({ frameShownAt: manualClock().now() + 500 });
+    await nativeTap();
+    expect(onSample).not.toHaveBeenCalled();
+  });
+
+  it('жест не дошёл до конца (палец ушёл с образца) — не засчитан', async () => {
+    const { onSample } = await mount();
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('aba-sample-native'), [{ state: State.BEGAN }, { state: State.FAILED }]);
+    });
+    expect(onSample).not.toHaveBeenCalled();
+  });
+
+  it('у вариантов ответа нативного жеста нет', async () => {
+    await mount();
+    expect(() => getByGestureTestId('aba-choice-pear-native')).toThrow();
+  });
+});
+
+describe('образец — нативный жест: край (`child-ux-specialist` 2026-12-03)', () => {
+  const layout = async () => {
+    await act(async () => {
+      fireEvent(screen.getByTestId('aba-sample'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 160, height: 160 } } });
+    });
+  };
+  const nativeTapAt = async (x: number, y: number) => {
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('aba-sample-native'), [{ state: State.BEGAN }, { state: State.ACTIVE }, { state: State.END, x, y }]);
+    });
+  };
+
+  it('отпущено в 10 pt за краем — засчитано (как у Pressable), в 60 pt — нет', async () => {
+    const { clock, onSample } = await mount();
+    await layout();
+    await nativeTapAt(170, 80);
+    expect(onSample).toHaveBeenCalledTimes(1);
+    await act(async () => clock.advance(500));
+    await nativeTapAt(220, 80);
+    expect(onSample).toHaveBeenCalledTimes(1);
   });
 });

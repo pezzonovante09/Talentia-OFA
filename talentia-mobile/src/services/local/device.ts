@@ -52,6 +52,12 @@ export const secureKeys = (accountId: string) => [`talentia.${accountId}.pin`, `
 export const childVoiceDir = (childId: string) => ['voice', 'child', childId];
 export const CHILD_VOICE_ROOT = ['voice', 'child'];
 export const EXPORT_DIR = ['export'];
+/**
+ * Временные файлы `expo-print` (`<cache>/Print/<uuid>.pdf`): отчёт специалисту печатается туда и переносится в
+ * `EXPORT_DIR`. При сбое печати или переноса копия с данными ребёнка осталась бы там — каталог снимается везде, где
+ * снимается `EXPORT_DIR` (`child-privacy-compliance` 2026-12-03, В1).
+ */
+export const PRINT_TMP_DIR = ['Print'];
 
 /** Порт устройства. В приложении — `expoDevice()`, в тестах — запись вызовов. */
 export interface DeviceStore {

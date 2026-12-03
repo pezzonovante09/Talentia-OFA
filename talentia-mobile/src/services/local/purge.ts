@@ -35,7 +35,7 @@ import type { SpecialistEvent } from '../../domain/abaSpecialist';
 import { abaLocalDay, withAmendments, type RoutineRunAmendment } from './abaLog';
 import { ABA_DELETED_KEYS, ABA_STATE_KEYS, loadChildState } from './childState';
 import { insertConsentEvent, readConsentLog } from './consentLog';
-import { EXPORT_DIR, type DeviceStore } from './device';
+import { EXPORT_DIR, PRINT_TMP_DIR, type DeviceStore } from './device';
 import { withDbLock } from './lock';
 import { leaksTime } from '../../domain/ids';
 import { CLOCK_DRIFT_STEP_DAYS, CLOCK_JUMP_HOLD_DAYS, RETENTION_MONTHS } from './schema';
@@ -389,6 +389,7 @@ export async function clearChildProgress(db: SqlDb, childId: string, device?: De
     await tx.run("DELETE FROM sync_problems WHERE child_id = ? AND kind IN ('lesson_run', 'lesson_runs', 'skill_state')", [childId]);
   });
   await device?.deleteCacheDir(EXPORT_DIR);
+  await device?.deleteCacheDir(PRINT_TMP_DIR);
 }
 
 /**
@@ -423,6 +424,7 @@ export async function revokeAbaProcessing(db: SqlDb, revoke: ConsentEvent, actor
   );
   await compactAfterDelete(db);
   await device?.deleteCacheDir(EXPORT_DIR);
+  await device?.deleteCacheDir(PRINT_TMP_DIR);
 }
 
 /** Сколько удалит отзыв — для экрана перед отзывом: «будет удалено N сессий». */
