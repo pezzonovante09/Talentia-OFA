@@ -1,0 +1,470 @@
+{
+ "aba-obj-cat-b.svg": {
+  "prompt": "a brown cat sitting, side view profile, whole head brown #A8673A without a face mask, pointed ears, short muzzle, one solid dark eye, long thick tail held up with three dark stripes on the tail, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #A8673A #FFE6C7 #2A1A12",
+  "colors": [
+   "#A8673A",
+   "#FFE6C7",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-cat-c.svg": {
+  "prompt": "a white cat with two large brown patches, standing in side view profile, large sharp triangular ears, short flat muzzle, long thin curved tail held high in an S shape, one solid dark eye, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #FFFFFF #A8673A #2A1A12",
+  "colors": [
+   "#FFFFFF",
+   "#A8673A",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-dog-b.svg": {
+  "prompt": "a white dog standing, side view, long muzzle, one dark brown floppy ear, one large dark patch on the back, short thick legs, short tail, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #FFFFFF #2A1A12",
+  "colors": [
+   "#FFFFFF",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-dog-c.svg": {
+  "prompt": "a cream coloured dog sitting, side view, whole body filled with cream #FFE6C7 not white, long muzzle, one brown floppy ear, thick paws, short tail, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #FFE6C7 #A8673A #2A1A12",
+  "colors": [
+   "#FFE6C7",
+   "#A8673A",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-cow-a.svg": {
+  "prompt": "a white cow standing, side view, three large dark brown patches, two short horns, pink muzzle, short thick legs, no udder, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #FFFFFF #E36A93 #2A1A12",
+  "colors": [
+   "#FFFFFF",
+   "#E36A93",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-horse-a.svg": {
+  "prompt": "a brown horse standing, side view, long neck, dark mane and long dark tail, four short thick legs, no saddle, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #A8673A #2A1A12",
+  "colors": [
+   "#A8673A",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-bird-a.svg": {
+  "prompt": "a small round songbird standing, blue body, cream belly, short thick red beak, two short thick legs, side view, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #0E8FBF #FFE6C7 #D93A1E #2A1A12",
+  "colors": [
+   "#0E8FBF",
+   "#FFE6C7",
+   "#D93A1E",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-bus-v2.svg": {
+  "prompt": "a toy city bus with a flat roof and a tall body, mint green, exactly four large square white windows in a row, two big dark wheels with cream hubcaps, side view facing left, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #3FC08A #FFFFFF #FFE6C7 #2A1A12",
+  "colors": [
+   "#3FC08A",
+   "#FFFFFF",
+   "#FFE6C7",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-chair-v2.svg": {
+  "prompt": "a wooden chair in three-quarter view facing left, every part of the frame solid cream, backrest with two very thick horizontal bars, thick red seat, four thick solid legs, no white parts, no thin lines, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #FFE6C7 #D93A1E #2A1A12",
+  "colors": [
+   "#FFE6C7",
+   "#D93A1E",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-book-b-v2.svg": {
+  "prompt": "a very thick closed book standing upright, front cover facing the viewer, plain blue cover, very wide cream page block visible on the right side, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #0E8FBF #FFE6C7 #2A1A12",
+  "colors": [
+   "#0E8FBF",
+   "#FFE6C7",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-wardrobe.svg": {
+  "prompt": "a wide wardrobe with a thick cornice on top, two doors, the right door half open, two short thick legs, green body, cream inside, two round cream knobs, front view, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #3FC08A #2FA24E #FFE6C7 #2A1A12",
+  "colors": [
+   "#3FC08A",
+   "#2FA24E",
+   "#FFE6C7",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-plate.svg": {
+  "prompt": "a deep dinner plate in three-quarter view, a wide flat oval not a circle, raised thick blue rim, white inside, visible outer wall of the plate below the rim, empty, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #FFFFFF #0E8FBF #2A1A12",
+  "colors": [
+   "#FFFFFF",
+   "#0E8FBF",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-cucumber.svg": {
+  "prompt": "one whole cucumber lying diagonally, curved, dark green with a bumpy knobbly edge, short stem with one small leaf at the upper end, three light green dashes, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #2FA24E #3FC08A #2A1A12",
+  "colors": [
+   "#2FA24E",
+   "#3FC08A",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-cup-c.svg": {
+  "prompt": "a low wide rounded tea cup without a saucer, plain green body, cream rim, one large thick green C-shaped handle on the right as a see-through loop, side view, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #3FC08A #FFE6C7 #2A1A12",
+  "colors": [
+   "#3FC08A",
+   "#FFE6C7",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-hat-c.svg": {
+  "prompt": "a green knitted winter beanie with ear flaps, tall rounded green crown without a pompom, one cream stripe, two green triangular ear flaps at the sides each with a short thick cream tie, front view, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #2FA24E #FFE6C7 #2A1A12",
+  "colors": [
+   "#2FA24E",
+   "#FFE6C7",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-toothbrush-a.svg": {
+  "prompt": "a toothbrush lying horizontally in side view, long straight thick green handle on the right, on the left end a row of six upright thick white bristles pointing up, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #3FC08A #FFFFFF #2A1A12",
+  "colors": [
+   "#3FC08A",
+   "#FFFFFF",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-house-b.svg": {
+  "prompt": "a tall two-storey house wider than a tower, blue walls, wide green triangular roof overhanging the walls, one cream door, four white square windows, no chimney, front view, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #0E8FBF #2FA24E #FFE6C7 #FFFFFF #2A1A12",
+  "colors": [
+   "#0E8FBF",
+   "#2FA24E",
+   "#FFE6C7",
+   "#FFFFFF",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-house-c.svg": {
+  "prompt": "a small cottage, white walls, big pink triangular roof, short chimney, one large green door and one large square window, front view, equally thick outline everywhere, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #FFFFFF #E36A93 #3FC08A #2A1A12",
+  "colors": [
+   "#FFFFFF",
+   "#E36A93",
+   "#3FC08A",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-spoon-b.svg": {
+  "prompt": "a wooden spoon standing vertically, one solid brown silhouette with a round bowl at the top and a thick straight handle, one short curved line inside the bowl, no inner border, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #A8673A #2A1A12",
+  "colors": [
+   "#A8673A",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-train.svg": {
+  "prompt": "a toy steam locomotive, green boiler and body, short wide chimney, red cabin at the back, three big dark wheels with cream hubs, no smoke, side view facing left, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #2FA24E #D93A1E #FFE6C7 #2A1A12",
+  "colors": [
+   "#2FA24E",
+   "#D93A1E",
+   "#FFE6C7",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-pants.svg": {
+  "prompt": "a pair of plain blue trousers laid flat, front view, two straight wide legs, cream waistband, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #0E8FBF #FFE6C7 #2A1A12",
+  "colors": [
+   "#0E8FBF",
+   "#FFE6C7",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-cat-a.svg": {
+  "prompt": "a cream coloured cat sitting, side view, whole body filled with cream #FFE6C7, pointed ears, short muzzle, long thick tail held up, one solid dark eye, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #FFE6C7 #2A1A12",
+  "colors": [
+   "#FFE6C7",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-fish-c.svg": {
+  "prompt": "a fish with an oval body, short rounded fins, triangular tail, green body with two wide dark green stripes, side view, one big simple round eye, clear margin inside the frame, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #3FC08A #2FA24E #2A1A12",
+  "colors": [
+   "#3FC08A",
+   "#2FA24E",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-spoon-c.svg": {
+  "prompt": "a tablespoon standing vertically, round white bowl at the top with a thick inner curved line showing the hollow, thin straight long green handle, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #FFFFFF #2FA24E #2A1A12",
+  "colors": [
+   "#FFFFFF",
+   "#2FA24E",
+   "#2A1A12"
+  ]
+ },
+ "android-icon-monochrome.png": {
+  "prompt": "Use the reference image as the exact character: the same shapes, the same proportions, the same colours (body green #3FC08A, dark green #2FA24E spots, cream #FFE6C7 belly, yellow #FFC42E goggles and muzzle, red #D93A1E satchel and blush), the same thick dark outline #2A1A12. Flat vector sticker style: no gradients, no glow, no shadow, no texture, no 3D rendering. The same head-and-shoulders view of the reference character as a one-colour stencil icon: solid BLACK head and shoulders, with two SEPARATE round transparent eye holes, each with a solid black pupil inside, transparent goggle lenses, the muzzle stays black and the smile is one thick transparent curved line, a thin transparent gap separates the head from the neck. Eyes do not touch each other or the muzzle. No grey, no outlines. Fully transparent background, centred inside an imaginary circle 66 % of the image width.",
+  "colors": null,
+  "bg": "transparent"
+ },
+ "splash-icon.png": {
+  "prompt": "Use the reference image as the exact character: the same shapes, the same proportions, the same colours (body green #3FC08A, dark green #2FA24E spots, cream #FFE6C7 belly, yellow #FFC42E goggles and muzzle, red #D93A1E satchel and blush), the same thick dark outline #2A1A12. Flat vector sticker style: no gradients, no glow, no shadow, no texture, no 3D rendering. The reference dinosaur character full body, standing and waving hello, centred, with a 12 % margin on every side. Both eyes are identical in shape and size: a white circle with one even thin dark outline, inside it a large green iris, a dark pupil and two round white highlights, looking forward. No extra black ring around either eye. Fully transparent background, no ground shadow, no halo, no text, no watermark.",
+  "colors": null,
+  "bg": "transparent"
+ },
+ "aba-obj-bed-b.svg": {
+  "prompt": "a bed in plain side view, low blue wooden frame with a headboard on the left and a footboard on the right, thick mattress, one white pillow at the left, flat green blanket covering the mattress, nobody in it, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #0E8FBF #FFFFFF #2FA24E #2A1A12",
+  "colors": [
+   "#0E8FBF",
+   "#FFFFFF",
+   "#2FA24E",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-car-d.svg": {
+  "prompt": "a small passenger hatchback car with a short hood, white body, wide pink stripe along the lower half, two windows, two big dark wheels with cream hubcaps, side view facing left, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #FFFFFF #E36A93 #FFE6C7 #2A1A12",
+  "colors": [
+   "#FFFFFF",
+   "#E36A93",
+   "#FFE6C7",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-chair-d.svg": {
+  "prompt": "a kitchen chair, tall straight solid red backrest without holes, thick red seat, four short thick cream legs, three-quarter view facing left, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #D93A1E #FFE6C7 #2A1A12",
+  "colors": [
+   "#D93A1E",
+   "#FFE6C7",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-plane-b.svg": {
+  "prompt": "a toy passenger airplane in side view flying left, red body, one cream wing pointing down and back, red tail fin, three round white windows, no propeller, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #D93A1E #FFE6C7 #FFFFFF #2A1A12",
+  "colors": [
+   "#D93A1E",
+   "#FFE6C7",
+   "#FFFFFF",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-toothbrush-b.svg": {
+  "prompt": "a small kids toothbrush lying horizontally in side view, very thick wavy pink handle on the right, on the left end a row of five upright thick white bristles pointing up, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #E36A93 #FFFFFF #2A1A12",
+  "colors": [
+   "#E36A93",
+   "#FFFFFF",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-toothbrush-c.svg": {
+  "prompt": "an electric toothbrush lying horizontally in side view, wide rounded blue handle on the right with one round white button, thin neck, on the left end a small head with white bristles pointing up, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #0E8FBF #FFFFFF #2A1A12",
+  "colors": [
+   "#0E8FBF",
+   "#FFFFFF",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-tree-d.svg": {
+  "prompt": "a fruit tree, one big wide bumpy cloud-shaped green crown with five round red apples on it, short thick brown trunk, front view, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #3FC08A #D93A1E #A8673A #2A1A12",
+  "colors": [
+   "#3FC08A",
+   "#D93A1E",
+   "#A8673A",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-bird-c.svg": {
+  "prompt": "a bird flying with two wings spread, green body, cream belly, red beak, side view, clear white margin all around, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #2FA24E #FFE6C7 #D93A1E #2A1A12",
+  "colors": [
+   "#2FA24E",
+   "#FFE6C7",
+   "#D93A1E",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-horse-b.svg": {
+  "prompt": "a white horse standing in side view, long neck, brown mane and brown tail, four short thick legs, no saddle, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #FFFFFF #A8673A #2A1A12",
+  "colors": [
+   "#FFFFFF",
+   "#A8673A",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-horse-c.svg": {
+  "prompt": "a cream coloured horse walking in side view, whole body filled with cream #FFE6C7, long neck, brown mane and tail, four short thick legs, no saddle, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #FFE6C7 #A8673A #2A1A12",
+  "colors": [
+   "#FFE6C7",
+   "#A8673A",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-apple-d.svg": {
+  "prompt": "a whole apple in side view, red with one large cream spot-free skin, tall narrow shape, short dark stem, one big green leaf, no cut, no seeds, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #D93A1E #2FA24E #2A1A12",
+  "colors": [
+   "#D93A1E",
+   "#2FA24E",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-cat-d.svg": {
+  "prompt": "a cat lying down with its head up, side view, body filled with cream #FFE6C7, brown ears and brown long tail, pointed ears, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #FFE6C7 #A8673A #2A1A12",
+  "colors": [
+   "#FFE6C7",
+   "#A8673A",
+   "#2A1A12"
+  ]
+ },
+ "aba-reward-xylophone.svg": {
+  "prompt": "a toy xylophone seen from above, five separate wide flat bars lying side by side from long on the left to short on the right, bars alternate purple and cream, each bar has two round screws, resting on two thick parallel rails, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #2A1A12 #5A34C4 #9671DB #FFE6C7 #FFFFFF",
+  "colors": [
+   "#2A1A12",
+   "#5A34C4",
+   "#9671DB",
+   "#FFE6C7",
+   "#FFFFFF"
+  ]
+ },
+ "aba-puzzle-snail.svg": {
+  "prompt": "one big simple cartoon snail filling the scene, body is one long flat cream shape along the bottom with two eye stalks on the left, one huge round light purple shell with a single clear spiral line on the right, dark purple background, two white clouds in the upper corners, full-bleed square scene, every quarter contains a distinct shape, no empty areas, dark outline #2A1A12 between all colours, flat vector cut-out style, very thick uniform outline, one flat colour per part, no gradients, no texture, no shadow, no text, no border, children's picture-book applique look, palette: #2A1A12 #5A34C4 #9671DB #FFE6C7 #FFFFFF",
+  "colors": [
+   "#2A1A12",
+   "#5A34C4",
+   "#9671DB",
+   "#FFE6C7",
+   "#FFFFFF"
+  ]
+ },
+ "ui-reward-drum.svg": {
+  "prompt": "A single toy drum: a short wide cylinder with an oval top, solid black, one thick white zigzag line around the side, two crossed drumsticks above icon. Flat vector icon, one solid filled silhouette in pure black #000000, not an outline drawing, no hollow frame, no box, no second colour, no gradients, no texture, no shadow, rounded corners, bold silhouette readable at 24 px, centered, filling the frame with a small even margin, plain white background, no text, no letters.",
+  "colors": [
+   "#000000",
+   "#2A1A12"
+  ]
+ },
+ "ui-reward-xylophone.svg": {
+  "prompt": "A single xylophone seen from above: five separate vertical black bars side by side from tall on the left to short on the right, one mallet with a round ball lying diagonally over them icon. Flat vector icon, one solid filled silhouette in pure black #000000, not an outline drawing, no hollow frame, no box, no second colour, no gradients, no texture, no shadow, rounded corners, bold silhouette readable at 24 px, centered, filling the frame with a small even margin, plain white background, no text, no letters.",
+  "colors": [
+   "#000000",
+   "#2A1A12"
+  ]
+ },
+ "aba-step-wash-2-wet.png": {
+  "prompt": "The first reference image shows the exact hand style. The second reference image is another step of the same sequence: keep exactly the same objects, shapes, colours, outline and proportions from it. Use the reference image as the exact hand style: plain white #FFFFFF hand filled completely with opaque white, no skin tone, no nails, no wrinkles, short rounded fingers, thick uniform dark brown outline #2A1A12 about 4 percent of the image width. Seen from the child's own point of view, the wrist cut off straight, no arm, no sleeve, no person, no face. One action only. Exactly the same tap and sink as in the second reference, the lever is up; a wide white water stream with a thick blue #0E8FBF outline falls from the spout onto two cupped palms. Hand takes about 40 percent of the frame, the whole scene about 85 percent, even margin. Flat colours only: blue #0E8FBF, white and dark brown outline. No gradients, no shading, no shadow, no arrows, no motion lines, no text, no numbers. Fully transparent background.",
+  "colors": null,
+  "bg": "transparent",
+  "refs": [
+   "aba-step-wash-1-open__1.png"
+  ]
+ },
+ "aba-step-wash-5-rinse.png": {
+  "prompt": "The first reference image shows the exact hand style. The second reference image is another step of the same sequence: keep exactly the same objects, shapes, colours, outline and proportions from it. Use the reference image as the exact hand style: plain white #FFFFFF hand filled completely with opaque white, no skin tone, no nails, no wrinkles, short rounded fingers, thick uniform dark brown outline #2A1A12 about 4 percent of the image width. Seen from the child's own point of view, the wrist cut off straight, no arm, no sleeve, no person, no face. One action only. Exactly the same tap and sink as in the second reference, the lever is up; a wide white water stream with a thick blue #0E8FBF outline falls over two hands with fingers pointing down, round white foam bubbles with blue outline fall off the fingers. Hand takes about 40 percent of the frame, the whole scene about 85 percent, even margin. Flat colours only: blue #0E8FBF, white and dark brown outline. No gradients, no shading, no shadow, no arrows, no motion lines, no text, no numbers. Fully transparent background.",
+  "colors": null,
+  "bg": "transparent",
+  "refs": [
+   "aba-step-wash-1-open__1.png"
+  ]
+ },
+ "aba-step-wash-6-close.png": {
+  "prompt": "The first reference image shows the exact hand style. The second reference image is the previous step of the same sequence: keep exactly the same objects, shapes, colours, outline and proportions from it. Use the reference image as the exact hand style: plain white #FFFFFF hand filled completely with opaque white, no skin tone, no nails, no wrinkles, short rounded fingers, thick uniform dark brown outline #2A1A12 about 4 percent of the image width. Seen from the child's own point of view, the wrist cut off straight, no arm, no sleeve, no person, no face. One action only. The same tap as in the second reference, its lever now pushed flat down by one hand pressing from above, no water. Hand takes about 40 percent of the frame, the whole scene about 85 percent, even margin. Flat colours only: blue #0E8FBF, white and dark brown outline. No gradients, no shading, no shadow, no arrows, no motion lines, no text, no numbers. Fully transparent background.",
+  "colors": null,
+  "bg": "transparent",
+  "refs": [
+   "aba-step-wash-1-open__1.png"
+  ]
+ },
+ "aba-step-wash-7-dry.png": {
+  "prompt": "The first reference image shows the exact hand style. The second reference image is the previous step of the same sequence: keep exactly the same objects, shapes, colours, outline and proportions from it. Use the reference image as the exact hand style: plain white #FFFFFF hand filled completely with opaque white, no skin tone, no nails, no wrinkles, short rounded fingers, thick uniform dark brown outline #2A1A12 about 4 percent of the image width. Seen from the child's own point of view, the wrist cut off straight, no arm, no sleeve, no person, no face. One action only. No tap in this picture. A flat pink #E36A93 towel with two white stripes hangs from a short bar; two hands press the towel from both sides, wiping. The towel must not look like a face. Hand takes about 40 percent of the frame, the whole scene about 85 percent, even margin. Flat colours only: pink #E36A93, white and dark brown outline. No gradients, no shading, no shadow, no arrows, no motion lines, no text, no numbers. Fully transparent background.",
+  "colors": null,
+  "bg": "transparent",
+  "refs": [
+   "aba-step-wash-1-open__1.png"
+  ]
+ },
+ "aba-step-shoe-2-toe.png": {
+  "prompt": "The first reference image shows the exact hand style. The second reference image is the previous step of the same sequence: keep exactly the same objects, shapes, colours, outline and proportions from it. Use the reference image as the exact hand style: plain white #FFFFFF hand filled completely with opaque white, no skin tone, no nails, no wrinkles, short rounded fingers, thick uniform dark brown outline #2A1A12 about 4 percent of the image width. Seen from the child's own point of view, the wrist cut off straight, no arm, no sleeve, no person, no face. One action only. The same red sneaker with the cream strap open, no laces, side view; a foot in a plain blue #0E8FBF sock enters the sneaker toe first, one hand holds the sneaker. Hand takes about 40 percent of the frame, the whole scene about 85 percent, even margin. Flat colours only: red #D93A1E, cream #FFE6C7, blue #0E8FBF, white and dark brown outline. No gradients, no shading, no shadow, no arrows, no motion lines, no text, no numbers. Fully transparent background.",
+  "colors": null,
+  "bg": "transparent",
+  "refs": [
+   "aba-step-shoe-1-open__1.png"
+  ]
+ },
+ "aba-step-shoe-3-heel.png": {
+  "prompt": "The first reference image shows the exact hand style. The second reference image is the previous step of the same sequence: keep exactly the same objects, shapes, colours, outline and proportions from it. Use the reference image as the exact hand style: plain white #FFFFFF hand filled completely with opaque white, no skin tone, no nails, no wrinkles, short rounded fingers, thick uniform dark brown outline #2A1A12 about 4 percent of the image width. Seen from the child's own point of view, the wrist cut off straight, no arm, no sleeve, no person, no face. One action only. The same red sneaker with the cream strap open, no laces, side view; a foot in a plain blue #0E8FBF sock is inside, one hand pulls the back of the sneaker up over the heel. Hand takes about 40 percent of the frame, the whole scene about 85 percent, even margin. Flat colours only: red #D93A1E, cream #FFE6C7, blue #0E8FBF, white and dark brown outline. No gradients, no shading, no shadow, no arrows, no motion lines, no text, no numbers. Fully transparent background.",
+  "colors": null,
+  "bg": "transparent",
+  "refs": [
+   "aba-step-shoe-1-open__1.png"
+  ]
+ },
+ "aba-step-shoe-4-strap.png": {
+  "prompt": "The first reference image shows the exact hand style. The second reference image is the previous step of the same sequence: keep exactly the same objects, shapes, colours, outline and proportions from it. Use the reference image as the exact hand style: plain white #FFFFFF hand filled completely with opaque white, no skin tone, no nails, no wrinkles, short rounded fingers, thick uniform dark brown outline #2A1A12 about 4 percent of the image width. Seen from the child's own point of view, the wrist cut off straight, no arm, no sleeve, no person, no face. One action only. The same red sneaker, no laces, side view, a blue #0E8FBF sock visible at the top; one hand presses the cream strap closed across the sneaker. Hand takes about 40 percent of the frame, the whole scene about 85 percent, even margin. Flat colours only: red #D93A1E, cream #FFE6C7, blue #0E8FBF, white and dark brown outline. No gradients, no shading, no shadow, no arrows, no motion lines, no text, no numbers. Fully transparent background.",
+  "colors": null,
+  "bg": "transparent",
+  "refs": [
+   "aba-step-shoe-1-open__1.png"
+  ]
+ },
+ "aba-step-tidy-1-box.png": {
+  "prompt": "The first reference image shows the exact hand style. The second reference image is another step of the same sequence: keep exactly the same objects, shapes, colours, outline and proportions from it. Use the reference image as the exact hand style: plain white #FFFFFF hand filled completely with opaque white, no skin tone, no nails, no wrinkles, short rounded fingers, thick uniform dark brown outline #2A1A12 about 4 percent of the image width. Seen from the child's own point of view, the wrist cut off straight, no arm, no sleeve, no person, no face. One action only. Exactly the same open green box as in the second reference, empty, two hands hold it by its left and right sides; three plain cubes red, blue and pink stand on the floor to the right of the box on the same level. Hand takes about 40 percent of the frame, the whole scene about 85 percent, even margin. Flat colours only: green #2FA24E, red #D93A1E, blue #0E8FBF, pink #E36A93, white and dark brown outline. No gradients, no shading, no shadow, no arrows, no motion lines, no text, no numbers. Fully transparent background.",
+  "colors": null,
+  "bg": "transparent",
+  "refs": [
+   "aba-step-tidy-2-put__2.png"
+  ]
+ },
+ "aba-step-tidy-2-put.png": {
+  "prompt": "The first reference image shows the exact hand style. The second reference image is the previous step of the same sequence: keep exactly the same objects, shapes, colours, outline and proportions from it. Use the reference image as the exact hand style: plain white #FFFFFF hand filled completely with opaque white, no skin tone, no nails, no wrinkles, short rounded fingers, thick uniform dark brown outline #2A1A12 about 4 percent of the image width. Seen from the child's own point of view, the wrist cut off straight, no arm, no sleeve, no person, no face. One action only. The same green box without a lid, open; one hand lowers a plain red block into it. Hand takes about 40 percent of the frame, the whole scene about 85 percent, even margin. Flat colours only: green #2FA24E, red #D93A1E, white and dark brown outline. No gradients, no shading, no shadow, no arrows, no motion lines, no text, no numbers. Fully transparent background.",
+  "colors": null,
+  "bg": "transparent",
+  "refs": [
+   "aba-step-tidy-3-lid__1.png"
+  ]
+ },
+ "aba-step-coat-2-hook.png": {
+  "prompt": "The first reference image shows the exact hand style. The second reference image is the previous step of the same sequence: keep exactly the same objects, shapes, colours, outline and proportions from it. Use the reference image as the exact hand style: plain white #FFFFFF hand filled completely with opaque white, no skin tone, no nails, no wrinkles, short rounded fingers, thick uniform dark brown outline #2A1A12 about 4 percent of the image width. Seen from the child's own point of view, the wrist cut off straight, no arm, no sleeve, no person, no face. One action only. The same whole green jacket held by the same loop in one hand, the loop is just below a single thick brown wall hook, not touching yet. Hand takes about 40 percent of the frame, the whole scene about 85 percent, even margin. Flat colours only: green #2FA24E, cream #FFE6C7, brown #A8673A, white and dark brown outline. No gradients, no shading, no shadow, no arrows, no motion lines, no text, no numbers. Fully transparent background.",
+  "colors": null,
+  "bg": "transparent",
+  "refs": [
+   "aba-step-coat-1-loop__1.png"
+  ]
+ },
+ "aba-step-coat-3-hang.png": {
+  "prompt": "The first reference image shows the exact hand style. The second reference image is another step of the same sequence: keep exactly the same objects, shapes, colours, outline and proportions from it. Use the reference image as the exact hand style: plain white #FFFFFF hand filled completely with opaque white, no skin tone, no nails, no wrinkles, short rounded fingers, thick uniform dark brown outline #2A1A12 about 4 percent of the image width. Seen from the child's own point of view, the wrist cut off straight, no arm, no sleeve, no person, no face. One action only. The same whole green jacket hangs by its loop on a single thick brown wall hook; one open hand is beside the hook on the right, fingers pointing to the hook, moving away to the right. Hand takes about 40 percent of the frame, the whole scene about 85 percent, even margin. Flat colours only: green #2FA24E, cream #FFE6C7, brown #A8673A, white and dark brown outline. No gradients, no shading, no shadow, no arrows, no motion lines, no text, no numbers. Fully transparent background.",
+  "colors": null,
+  "bg": "transparent",
+  "refs": [
+   "aba-step-coat-1-loop__1.png"
+  ]
+ },
+ "aba-obj-apple-c.svg": {
+  "prompt": "a wide flattened apple, left side red and right side green split by a clean wavy line, long curved dark stem, no leaves, front view, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #D93A1E #3FC08A #2A1A12",
+  "colors": [
+   "#D93A1E",
+   "#3FC08A",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-towel.svg": {
+  "prompt": "a rolled up pink towel lying horizontally, spiral visible at the round right end, two white stripes across, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #E36A93 #FFFFFF #2A1A12",
+  "colors": [
+   "#E36A93",
+   "#FFFFFF",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-spoon-d.svg": {
+  "prompt": "a soup spoon lying diagonally, wide oval pink bowl at the lower left with a thick inner curved line showing the hollow, short wide pink handle at the upper right, chunky toy-like proportions, extra thick outline, very few shapes, single object, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no pattern, no shadow, no ground, plain white background, no text, no face, bold readable silhouette, children's picture-book applique look, palette: #E36A93 #2A1A12",
+  "colors": [
+   "#E36A93",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-sheep-c.svg": {
+  "prompt": "a ewe without horns lying down, cream woolly cloud body, brown face turned to the side, one eye, folded brown legs, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #FFE6C7 #A8673A #2A1A12",
+  "colors": [
+   "#FFE6C7",
+   "#A8673A",
+   "#2A1A12"
+  ]
+ },
+ "aba-obj-bird-b.svg": {
+  "prompt": "a plump white bird sitting, strict side profile, exactly one eye, red beak, no nostrils, one folded wing with brown tip, two short red legs, chunky toy-like proportions, extra thick outline, very few shapes, single animal, whole body, facing left, centered, longest side fills about 85 percent of the frame, even margin, flat vector cut-out style, very thick uniform dark brown outline #2A1A12, about 4 percent of the image width, inner lines same colour, few and thick, one flat colour per part, no shading, no highlights, no gradients, no texture, no shadow, no ground, plain white background, no text, small solid dark brown dot eyes clearly visible, small dark nose, simple closed mouth, no clothes, bold readable silhouette, children's picture-book applique look, palette: #FFFFFF #D93A1E #A8673A #2A1A12",
+  "colors": [
+   "#FFFFFF",
+   "#D93A1E",
+   "#A8673A",
+   "#2A1A12"
+  ]
+ }
+}
