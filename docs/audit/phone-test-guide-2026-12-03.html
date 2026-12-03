@@ -18,16 +18,10 @@ button{all:unset;cursor:pointer;background:#5A34C4;color:#fff;font-size:13px;fon
 </style>
 </head><body>
 <header><h1>Проверка правок на телефоне</h1>
-<p>Сборка <code>b596fad</code> от 3 декабря 2026 (versionCode 3; ссылка — в чате), гайд от 3 декабря. Проверяем только то, что изменилось после вашего теста 2 декабря: касание образца, вертушку, «живые» награды, спокойный режим, отчёт в PDF и глаз Tali. 12 отметок, около 30 минут.</p>
-<div class="box warn"><b>Перед установкой удалите старое приложение вместе с данными.</b> Экран «Коснись» бывает только в первом занятии, нужен новый профиль.</div>
-<div class="box warn"><b>Открывайте в Chrome или Edge на компьютере</b> (двойной клик по файлу <code>docs/audit/phone-test-guide-2026-12-03.html</code>). Отметки сохраняются только в этом браузере.</div></header>
-<nav><div><a href="#prep">Установка</a><a href="#touch">«Коснись»</a><a href="#pin">Вертушка</a><a href="#rew">Награды</a><a href="#calm">Спокойный режим</a><a href="#rep">Отчёт</a><a href="#know">Известно</a></div></nav>
+<p>Сборка versionCode 3. 12 пунктов. Отмечайте здесь, в конце — «Скопировать отчёт» и в чат.</p></header>
 
-<section id="prep"><h2>Установка и знакомство</h2>
-<div class="box"><b>По дороге</b> (отмечать не нужно): так же, как в прошлый раз.<ol>
-<li>«Для взрослых» → пример → PIN из 6 цифр два раза → «Даю согласие». Имя «Тест», полоса <b>5–6</b>, «Создать профиль».</li>
-<li>«Тест» → PIN → «Прочитать согласие» → «Даю согласие». «Начать знакомство» → три раза «Дальше», «Понятно». Снова «Начать знакомство» → «Родитель», включите «Обучение у специалиста пройдено», «Готово». Третий раз «Начать знакомство» — 4 круга, в каждом коснитесь картинки и 10 секунд ничего не нажимайте.</li>
-<li>«Начать занятие» → обучение карточке «перерыв» (три раза, как раньше). Сначала прочтите карточки 2–4: на «Коснись» время идёт. Выберите награду <b>«Вертушка»</b>.</li></ol></div>
+<section id="prep"><h2>Tali</h2>
+<div class="box">Удалите старое приложение, поставьте новое, создайте профиль (полоса 5–6) и начните первое занятие, как в прошлый раз. Награду выбирайте «Вертушку».</div>
 <div class="item" data-id="1">
   <div class="head"><span class="num">1</span> <span class="title">Глаз Tali</span></div>
   <div class="row"><div class="lbl">Что сделать</div><div><p>На первом экране посмотрите на Tali, который машет лапой.</p></div></div>
@@ -43,12 +37,11 @@ button{all:unset;cursor:pointer;background:#5A34C4;color:#fff;font-size:13px;fon
 </section>
 
 <section id="touch"><h2>«Коснись» — касание картинки</h2>
-<div class="box">Пять картинок подряд, касание каждой — в первые 3 секунды. После каждого засчитанного касания — жетон и игра.</div>
+<div class="box">Пять картинок подряд, касайтесь каждой в первые 3 секунды.</div>
 <div class="item" data-id="2">
   <div class="head"><span class="num">2</span> <span class="title">Смазанное касание</span></div>
   <div class="row"><div class="lbl">Что сделать</div><div><p>На первой картинке положите палец, проведите на 1–2 см и отпустите на ней же. На второй — то же, но отпустите чуть за краем картинки, на 2–3 мм.</p></div></div>
   <div class="row"><div class="lbl">Что должно быть</div><div><p>Оба касания засчитаны: жетон и игра.</p></div></div>
-  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Через 4 секунды вышел значок-подсказка, а жетона нет — дефект. Увели палец далеко за край — не засчитано, это норма.</p></div></div>
   <div class="mark">
     <label><input type="radio" name="2" value="ok"> всё так</label>
     <label><input type="radio" name="2" value="bad"> проблема</label>
@@ -61,7 +54,6 @@ button{all:unset;cursor:pointer;background:#5A34C4;color:#fff;font-size:13px;fon
   <div class="head"><span class="num">3</span> <span class="title">Второй палец</span></div>
   <div class="row"><div class="lbl">Что сделать</div><div><p>На третьей картинке одним пальцем держите пустое место экрана, вторым коснитесь картинки.</p></div></div>
   <div class="row"><div class="lbl">Что должно быть</div><div><p>Картинка под пальцем чуть сжимается, касание засчитано: жетон и игра.</p></div></div>
-  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Именно это не работало 2 декабря. Если опять не сработало — напишите, какой телефон и держали ли палец на экране.</p></div></div>
   <div class="mark">
     <label><input type="radio" name="3" value="ok"> всё так</label>
     <label><input type="radio" name="3" value="bad"> проблема</label>
@@ -73,7 +65,7 @@ button{all:unset;cursor:pointer;background:#5A34C4;color:#fff;font-size:13px;fon
 <div class="item" data-id="4">
   <div class="head"><span class="num">4</span> <span class="title">Одно касание — один жетон</span></div>
   <div class="row"><div class="lbl">Что сделать</div><div><p>Четвёртую и пятую коснитесь обычно и быстро.</p></div></div>
-  <div class="row"><div class="lbl">Что должно быть</div><div><p>На каждое касание — ровно один жетон, не два. После пятой игры приходят фигуры.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>На каждое касание — ровно один жетон, не два.</p></div></div>
   <div class="mark">
     <label><input type="radio" name="4" value="ok"> всё так</label>
     <label><input type="radio" name="4" value="bad"> проблема</label>
@@ -85,7 +77,7 @@ button{all:unset;cursor:pointer;background:#5A34C4;color:#fff;font-size:13px;fon
 </section>
 
 <section id="pin"><h2>Вертушка</h2>
-<div class="box">Выбирайте «Вертушку», когда приложение предлагает награду. Игра идёт 20 секунд; не успели — проверьте на следующей.</div>
+<div class="box">Игра идёт 20 секунд; не успели — доделайте на следующей.</div>
 <div class="item" data-id="5">
   <div class="head"><span class="num">5</span> <span class="title">Тап</span></div>
   <div class="row"><div class="lbl">Что сделать</div><div><p>Коснитесь сцены один раз и подождите. Потом коснитесь 3–4 раза подряд.</p></div></div>
@@ -156,7 +148,6 @@ button{all:unset;cursor:pointer;background:#5A34C4;color:#fff;font-size:13px;fon
   <div class="head"><span class="num">10</span> <span class="title">Спокойный режим</span></div>
   <div class="row"><div class="lbl">Что сделать</div><div><p>«Для взрослых» → PIN → «Возрастная полоса» → включите «Спокойный режим». Проведите одно занятие, в играх выберите «Вертушку» и «Пузыри».</p></div></div>
   <div class="row"><div class="lbl">Что должно быть</div><div><p>Пружин и сплющиваний нет: всё меняется спокойно. Вертушка крутится медленно (не быстрее полуоборота в секунду), частые касания её не разгоняют. Палец по-прежнему крутит её в обе стороны.</p></div></div>
-  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Если в настройках этого переключателя нет — напишите, что видите на экране.</p></div></div>
   <div class="mark">
     <label><input type="radio" name="10" value="ok"> всё так</label>
     <label><input type="radio" name="10" value="bad"> проблема</label>
@@ -172,7 +163,6 @@ button{all:unset;cursor:pointer;background:#5A34C4;color:#fff;font-size:13px;fon
   <div class="head"><span class="num">11</span> <span class="title">Отчёт приходит PDF</span></div>
   <div class="row"><div class="lbl">Что сделать</div><div><p>«Тест» → PIN → вниз до «Для специалиста» → «Отчёт специалисту» → отправьте себе в мессенджер. Откройте файл на телефоне.</p></div></div>
   <div class="row"><div class="lbl">Что должно быть</div><div><p>Пришёл файл <code>talentia-aba-….pdf</code>. Открывается, русские буквы читаются, нет пустых страниц. «Ребёнок: Р1», слова «Тест» нет. «Файл данных» — отдельная строка, это второй файл для компьютера.</p></div></div>
-  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Подпись под строками ещё говорит «страница… в браузере» — старая, исправлена в следующей сборке, не отмечайте.</p></div></div>
   <div class="mark">
     <label><input type="radio" name="11" value="ok"> всё так</label>
     <label><input type="radio" name="11" value="bad"> проблема</label>
@@ -183,16 +173,10 @@ button{all:unset;cursor:pointer;background:#5A34C4;color:#fff;font-size:13px;fon
 
 </section>
 
-<section id="know"><h2>Известно — не отмечайте как дефект</h2>
-<div class="box"><ul>
-<li><b>Порядок заданий</b> бывает разным: «знакомое» — предметы или фигуры, может прийти ещё одна проба цвета (проба переноса). Это случайный порядок, а не ошибка.</li>
-<li><b>В конце игры</b> сцена сразу сворачивается в картинку: вертушка не доигрывает. Это отдельная доработка, делаю следующей.</li>
-<li><b>Награда почти после каждого задания</b> в первых занятиях: на первой ступени доска из одной ячейки. После 2 занятий по 2 обмена ячеек станет больше, игры будут реже.</li>
-<li><b>«Покажи»</b> в этой сборке нет: цель ждёт 6 рисунков (промпты — в <code>docs/assets/aba-identify-stimuli.md</code>).</li>
-<li><b>Горка с шариком</b> осталась как была.</li></ul></div>
+<section id="know"><h2>Общее</h2>
 <div class="item" data-id="12">
   <div class="head"><span class="num">12</span> <span class="title">Общее впечатление</span></div>
-  <div class="row"><div class="lbl">Что сделать</div><div><p>Отметьте «проблема», если что-то видели хоть раз.</p></div></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Вспомните всё занятие целиком.</p></div></div>
   <div class="row"><div class="lbl">Что должно быть</div><div><p>Нет слова «неверно», красного цвета, звука ошибки, отнятых жетонов, английского текста. Занятие не обрывается без «Закончили на сегодня». В заметке — что было непонятно или некрасиво.</p></div></div>
   <div class="mark">
     <label><input type="radio" name="12" value="ok"> всё так</label>
@@ -204,7 +188,7 @@ button{all:unset;cursor:pointer;background:#5A34C4;color:#fff;font-size:13px;fon
 
 </section>
 <section id="send"><h2>Отправить результат</h2>
-<div class="box">Нажмите <b>«Скопировать отчёт»</b> внизу и вставьте в чат со мной. Снимки экрана с проблемами — отдельными картинками.</div></section>
+<div class="box">«Скопировать отчёт» внизу → вставьте в чат. Снимки экрана — отдельно.</div></section>
 
 <div class="bar"><textarea id="report-out" hidden readonly style="max-width:900px;margin:0 auto 8px;min-height:120px"></textarea><div><button type="button" id="copy">Скопировать отчёт</button><span id="stat"></span><button type="button" id="reset" style="background:#9a8f85">Очистить отметки</button></div></div>
 <script>
