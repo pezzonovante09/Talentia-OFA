@@ -648,7 +648,7 @@
       "pauseRetention": "If there are no sessions for 12 months, practice progress data is deleted.",
       "specialist": "For a specialist",
       "exportRow": "Export for a specialist",
-      "exportCaption": "What leaves the device: goals, prompts, session results and reward choices, without the child's name. The report is a page the specialist opens in a browser or prints; the data file holds the same records in full, for processing on a computer. You decide whom to give the files to; the app does not control what happens to them next.",
+      "exportCaption": "What leaves the device: goals, prompts, session results and reward choices, without the child's name. The report is a PDF the specialist can open on any device or print; the data file holds the same records in full, for processing on a computer. You decide whom to give the files to; the app does not control what happens to them next.",
       "exportLater": "Export as a file is turned off for now.",
       "exportUnavailable": "This device cannot share the file: there is no system share sheet.",
       "exportLaterValue": "Later",
