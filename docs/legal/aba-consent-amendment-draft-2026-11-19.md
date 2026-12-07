@@ -5,7 +5,7 @@
 
 ## Почему нужна поправка
 
-Действующий текст согласия `aba_processing` — версия `ru-draft-3` (`talentia-mobile/src/i18n/locales/ru.json`, ключи
+Действующий текст согласия `aba_processing` — версия `ru-draft-3` (`boto-mobile/src/i18n/locales/ru.json`, ключи
 `parent.aba.consentTitle / consentBody / localOnly`; версии — `src/domain/consentTexts.ts`). С 18–19 ноября приложение
 записывает и выгружает то, чего в тексте нет:
 

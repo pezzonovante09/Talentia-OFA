@@ -1,7 +1,7 @@
 # Партия: вторые рисунки предметов для «похожее, но не такое же» (5 файлов)
 
 Скилл `asset-pipeline`. Решение владельца №206 (2026-11-19). Цель — `match-similar-3` в
-`talentia-mobile/src/content/aba/match-level1.ts`: сверху показан **второй рисунок** предмета, в поле — его первый
+`boto-mobile/src/content/aba/match-level1.ts`: сверху показан **второй рисунок** предмета, в поле — его первый
 рисунок из партии `aba-match-stimuli.md`. Стимулы уже записаны в `src/content/aba/stimuli.ts`, в реестре
 `ABA_OBJECT_ART` у них `null` — **пока файлов нет, цель закрыта** и в занятие не попадает.
 
@@ -46,7 +46,7 @@ no text, children's picture-book applique look, palette: #3FC08A #2FA24E #0E8FBF
 
 ## Приёмка первой попытки — 2026-11-20
 
-Файлы — `talentia-mobile/scripts/input/higgsfield-raw-5` (как пришли) и `higgsfield-clean-5` (после чистки), карта —
+Файлы — `boto-mobile/scripts/input/higgsfield-raw-5` (как пришли) и `higgsfield-clean-5` (после чистки), карта —
 `higgsfield-map-2026-11-19.json`. Вид смотрел `design-lead`. В проект и реестр рисунки пойдут одной партией, когда
 будут приняты все.
 
@@ -65,7 +65,7 @@ no text, children's picture-book applique look, palette: <цвета предм�
 
 ## Приёмка второй попытки — 2026-11-20
 
-Файлы — `talentia-mobile/scripts/input/higgsfield-raw-6` и `higgsfield-clean-6`, карта —
+Файлы — `boto-mobile/scripts/input/higgsfield-raw-6` и `higgsfield-clean-6`, карта —
 `higgsfield-map-2026-11-20.json`. Все восемь прошли `npm run assets:check`; вид принял `design-lead`.
 Скрипт чистки дополнен: «перевёрнутый» рисунок (тёмный прямоугольник во весь кадр и белое поле вокруг предмета — так
 пришла машина) приводится к прозрачному фону автоматически.
@@ -78,14 +78,14 @@ no text, children's picture-book applique look, palette: <цвета предм�
 ## Что сделать владельцу
 
 1. Сгенерировать пять SVG по промптам; имена файлов — как в таблице.
-2. Положить в `talentia-mobile/scripts/input/` и написать в чат «рисунки для похожего готовы».
+2. Положить в `boto-mobile/scripts/input/` и написать в чат «рисунки для похожего готовы».
 
 ## Приёмка (делает ассистент, когда файлы придут)
 
 1. `npm run assets:check -- scripts/input` — размер, `viewBox`, нет текста, растра и градиентов, цвета из палитры.
 2. Глазами: второй рисунок рядом с первым — тот же предмет с первого взгляда, но не «тот же рисунок, перекрашенный»;
    контур и размер как у первой партии; силуэт на 24 px.
-3. Файлы — в `talentia-mobile/assets/images/aba/stimuli/`; в `src/assets/registry.ts` заменить `null` на импорты.
+3. Файлы — в `boto-mobile/assets/images/aba/stimuli/`; в `src/assets/registry.ts` заменить `null` на импорты.
 4. `npm test -- src/assets src/content src/domain/__tests__/abaSimilarMatch.test.ts`; тест «в реестре вторых рисунков
    ещё нет — цель не допущена» обновить: цель открывается.
 5. С открытой целью разобрать два сценария лестницы (`ABA.md`, «Длина и разнообразие занятия», «Не проверено»).

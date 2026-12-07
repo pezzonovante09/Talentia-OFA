@@ -87,12 +87,12 @@ process.stdin.on('end', () => {
   );
   if (missing.length === 0) return;
 
-  const marker = path.join(os.tmpdir(), `talentia-legal-ky-reminder-${input.session_id ?? 'none'}`);
+  const marker = path.join(os.tmpdir(), `boto-legal-ky-reminder-${input.session_id ?? 'none'}`);
   if (fs.existsSync(marker)) return;
   fs.writeFileSync(marker, '');
 
   const additionalContext = [
-    'Talentia: правка юридических текстов. Кыргызская версия обязательна к публикации в КР',
+    'Boto: правка юридических текстов. Кыргызская версия обязательна к публикации в КР',
     `(решение №133): нет ${missing.map((n) => `${n}.ky.md`).join(', ')}.`,
     'Перевод — носителем после утверждения ru; изменение ru-текста должно попасть и в ky.',
     'Блокер публикации — docs/legal/README.md, чеклист.',

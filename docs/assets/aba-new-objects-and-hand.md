@@ -1,7 +1,7 @@
 # Партия: пять новых предметов для решения 41 и рука для подсказки (6 файлов)
 
 Скилл `asset-pipeline`. Генерирует владелец (Higgsfield, Recraft V4.1 `vector`, только SVG, квадрат, прозрачный фон —
-`docs/assets/higgsfield-2026-11-06.md`, раздел 3). Файлы — в `talentia-mobile/scripts/input/`.
+`docs/assets/higgsfield-2026-11-06.md`, раздел 3). Файлы — в `boto-mobile/scripts/input/`.
 
 ## 1. Пять новых предметов (решение методиста 41)
 
@@ -36,14 +36,14 @@ no text, children's picture-book applique look, palette: #3FC08A #2FA24E #0E8FBF
 Цифр на часах нет — на картинке не должно быть знаков. Лампа выключена и без лучей: лучи читались бы как жёлтое.
 
 **Когда файлы придут:** приёмка `npm run assets:check -- scripts/input`; файлы — в
-`talentia-mobile/assets/images/aba/stimuli/`; стимулы — в `src/content/aba/stimuli.ts` и `ABA_OBJECT_ART`
+`boto-mobile/assets/images/aba/stimuli/`; стимулы — в `src/content/aba/stimuli.ts` и `ABA_OBJECT_ART`
 (`src/assets/registry.ts`); само правило «три новых набора» в домене ещё не написано — его делает
 `aba-pedagogy-specialist` (`ABA.md`, решение 41).
 
 
 ## Приёмка первой попытки — 2026-11-20
 
-Файлы — `talentia-mobile/scripts/input/higgsfield-raw-5` (как пришли) и `higgsfield-clean-5` (после чистки), карта —
+Файлы — `boto-mobile/scripts/input/higgsfield-raw-5` (как пришли) и `higgsfield-clean-5` (после чистки), карта —
 `higgsfield-map-2026-11-19.json`. Вид смотрел `design-lead`. В проект и реестр рисунки пойдут одной партией, когда
 будут приняты все.
 
@@ -62,12 +62,12 @@ no text, children's picture-book applique look, palette: <цвета предм�
 
 ## Приёмка второй попытки — 2026-11-20
 
-Файлы — `talentia-mobile/scripts/input/higgsfield-raw-6` и `higgsfield-clean-6`, карта —
+Файлы — `boto-mobile/scripts/input/higgsfield-raw-6` и `higgsfield-clean-6`, карта —
 `higgsfield-map-2026-11-20.json`. Все восемь прошли `npm run assets:check`; вид принял `design-lead`.
 Скрипт чистки дополнен: «перевёрнутый» рисунок (тёмный прямоугольник во весь кадр и белое поле вокруг предмета — так
 пришла машина) приводится к прозрачному фону автоматически.
 
-Часы, ботинок, кровать и очки подключены: файлы в `talentia-mobile/assets/images/aba/stimuli/`, стимулы в
+Часы, ботинок, кровать и очки подключены: файлы в `boto-mobile/assets/images/aba/stimuli/`, стимулы в
 `src/content/aba/stimuli.ts`, реестр `ABA_OBJECT_ART`. В цели они пока не входят — правило «три новых набора»
 (решение методиста 41) в домене не написано. Лампа принята третьей попыткой и тоже подключена — все пять предметов в проекте.
 
@@ -78,7 +78,7 @@ no text, children's picture-book applique look, palette: <цвета предм�
 
 | id файла | Куда | Статус |
 |---|---|---|
-| `aba-hand-point.svg` | `talentia-mobile/assets/images/aba/`, реестр `ABA_HAND_POINT` | **принято 2026-11-20** (вторая попытка), **подключена 2026-11-26** — см. ниже |
+| `aba-hand-point.svg` | `boto-mobile/assets/images/aba/`, реестр `ABA_HAND_POINT` | **принято 2026-11-20** (вторая попытка), **подключена 2026-11-26** — см. ниже |
 
 **Что нарисовано:** кисть с тыльной стороны, указательный палец вытянут вверх-влево под ~30° к вертикали, остальные
 пальцы собраны, запястье обрезано в правом нижнем углу; без рукава и руки. **Цвета кожи нет:** одна белая заливка и

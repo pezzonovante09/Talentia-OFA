@@ -1,4 +1,4 @@
-# Talentia — архитектура
+# Boto — архитектура
 
 Обновлено 2026-11-06. Приложение пересобирается с нуля (`REBUILD.md`, «С чего начать новой
 сессии»; решения и находки — `AUDIT.md`). Прежняя версия удалена из кода 2026-10-01: она не
@@ -12,8 +12,8 @@
 
 | Часть | Путь | Что там |
 |---|---|---|
-| Мобильное приложение | `talentia-mobile/` | Expo SDK 54, RN 0.81, React 19, expo-router; экраны в `app/` |
-| AI-прокси | `talentia-ai-proxy-next/` | Next.js на Vercel: `/api/v2/tali`, `/api/account/delete`, `/api/ping` |
+| Мобильное приложение | `boto-mobile/` | Expo SDK 54, RN 0.81, React 19, expo-router; экраны в `app/` |
+| AI-прокси | `boto-ai-proxy-next/` | Next.js на Vercel: `/api/v2/boto`, `/api/account/delete`, `/api/ping` |
 | База | `supabase/migrations/` | PostgreSQL + RLS; тесты RLS в PGlite — `supabase/tests/` |
 
 ## Мобильный пакет
@@ -21,7 +21,7 @@
 ```
 app/                экраны (expo-router): index (первый запуск, профили), map, lesson/[id],
                     atlas/, review, aba/ (index, pairing, session), parent/ (за PIN-гейтом)
-src/ui/             компоненты: lesson/formats (choose, match, order), map, atlas, aba, parent, TaliFigure
+src/ui/             компоненты: lesson/formats (choose, match, order), map, atlas, aba, parent, BotoFigure
 src/state/          zustand-сторы: account, gate, childSession, abaRun, mapModel, parentView, device
 src/types/          схемы: task.ts (уроки), aba.ts (ABA)
 src/domain/         чистая логика без I/O: урок (lessonSession, lessonFlow, lessonAssembly),
@@ -57,9 +57,9 @@ config-плагин): на устройстве — development-сборка EAS
 
 Каждый роут: Supabase JWT, Zod-схема на тело, лимиты на пользователя (Upstash). Всё о ребёнке —
 от имени пользователя (`supabaseAsUser`), согласие — `hasConsent`. Sentry без
-идентификаторов и тел запросов. Фильтры входа и выхода Tali — `src/lib/taliSafety.ts`.
+идентификаторов и тел запросов. Фильтры входа и выхода Boto — `src/lib/botoSafety.ts`.
 Провайдер ИИ не задан (`src/lib/aiConfig.ts`, `AI_PROVIDER = null`, DeepSeek убран решением
-№4): `/api/v2/tali` отвечает 503 `ai_disabled`. Озвучка ответа — ElevenLabs внутри того же роута.
+№4): `/api/v2/boto` отвечает 503 `ai_disabled`. Озвучка ответа — ElevenLabs внутри того же роута.
 
 ## База
 

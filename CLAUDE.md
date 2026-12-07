@@ -1,4 +1,4 @@
-# CLAUDE.md — Talentia
+# CLAUDE.md — Boto
 
 Инструкции для Claude Code по работе с этим репозиторием.
 
@@ -18,8 +18,8 @@
 
 ## О проекте
 
-Talentia — образовательное приложение для детей 5–10 лет (возрастные полосы `5-6`, `7`, `8`, `9-10`)
-на русском, английском и кыргызском, с отдельным ABA-режимом и ИИ-компаньоном Tali.
+Boto — образовательное приложение для детей 5–10 лет (возрастные полосы `5-6`, `7`, `8`, `9-10`)
+на русском, английском и кыргызском, с отдельным ABA-режимом и ИИ-компаньоном — динозавром Boto (у приложения и персонажа одно имя; до 2026-12-07 — Talentia и Tali).
 
 **Идёт пересборка с нуля** — вход «С чего начать новой сессии» в `REBUILD.md`, решения и
 находки — `AUDIT.md`, итоги сессий — `docs/audit/`. Прежнее приложение удалено из кода
@@ -29,8 +29,8 @@ ABA и родительского раздела написаны; контен�
 
 | Часть | Путь | Стек |
 |---|---|---|
-| Мобильное приложение | `talentia-mobile/` | Expo SDK 54, RN 0.81, React 19, expo-router, expo-sqlite |
-| AI-прокси | `talentia-ai-proxy-next/` | Next.js 16 на Vercel: `/api/v2/tali`, `/api/account/delete`, `/api/ping` |
+| Мобильное приложение | `boto-mobile/` | Expo SDK 54, RN 0.81, React 19, expo-router, expo-sqlite |
+| AI-прокси | `boto-ai-proxy-next/` | Next.js 16 на Vercel: `/api/v2/boto`, `/api/account/delete`, `/api/ping` |
 | База | `supabase/migrations/` | Supabase: PostgreSQL + RLS; тесты в PGlite (`npm run test:db`) |
 
 Подробности: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`README.md`](README.md).
@@ -44,7 +44,7 @@ npm run typecheck       # tsc --noEmit в обоих пакетах
 npm test                # Jest (mobile) + Vitest (proxy)
 npm run test:db         # RLS и функции базы в PGlite
 npm run build:api       # сборка прокси
-npm run build:aba       # preview-сборка Android «только ABA» на EAS (eas build из talentia-mobile)
+npm run build:aba       # preview-сборка Android «только ABA» на EAS (eas build из boto-mobile)
 npm run dev             # expo start
 npm run dev:api         # прокси локально
 ```
@@ -54,7 +54,7 @@ npm run dev:api         # прокси локально
 | Ворота | Что закрыто | Как открыть |
 |---|---|---|
 | Прототип | ничего — экраны и контент пишутся сразу; только локально, без облака и ИИ, дети — при взрослом | — |
-| «Данные» | любой выход в сеть из `src/` и `app/` — ESLint `offlineRules` в `talentia-mobile/eslint.config.js` (`eslint-disable` не действует) | раунд `child-privacy-compliance` + `backend-auditor` с 0 блокеров, запись `scope: "data"` в `.claude/audit-gate.json`; запрет снимается для одного адаптера `src/services/remote/**` |
+| «Данные» | любой выход в сеть из `src/` и `app/` — ESLint `offlineRules` в `boto-mobile/eslint.config.js` (`eslint-disable` не действует) | раунд `child-privacy-compliance` + `backend-auditor` с 0 блокеров, запись `scope: "data"` в `.claude/audit-gate.json`; запрет снимается для одного адаптера `src/services/remote/**` |
 | «Выпуск» | сабмит в стор, раздача сборки детям без взрослого | раунд всех девяти с 0 блокеров |
 
 Между воротами — проверка агентами зон изменения по диффу. Блокер — только вред ребёнку, утечка
@@ -69,13 +69,13 @@ npm run dev:api         # прокси локально
 | Агент | Его зона | Не его зона |
 |---|---|---|
 | **backend-auditor** | Архитектура монорепо, качество кода, схема БД и миграции, API-роуты прокси, достаточность покрытия тестами, деплой/CI, масштабируемость | Приватность детских данных → `child-privacy-compliance`. Политики сторов → `release-readiness-auditor`. Написание и прогон тестов → `qa-engineer` |
-| **curriculum-content-reviewer** | Качество заданий, уроков и диалогов Tali: ясность, вовлечённость, прогрессия сложности, разнообразие форматов, соответствие возрастной полосе | ABA-методология → `aba-pedagogy-specialist`. Перевод и локализация → `localization-qa`. Удобство интерфейса → `child-ux-specialist` |
-| **design-lead** | Визуальное направление: палитра, типографика, дизайн-система и токены темы, визуальная айдентика Tali, иллюстрации, тёмная/calm тема | Usability и взаимодействие для детей → `child-ux-specialist`. Качество текстов заданий → `curriculum-content-reviewer` |
+| **curriculum-content-reviewer** | Качество заданий, уроков и диалогов Boto: ясность, вовлечённость, прогрессия сложности, разнообразие форматов, соответствие возрастной полосе | ABA-методология → `aba-pedagogy-specialist`. Перевод и локализация → `localization-qa`. Удобство интерфейса → `child-ux-specialist` |
+| **design-lead** | Визуальное направление: палитра, типографика, дизайн-система и токены темы, визуальная айдентика Boto, иллюстрации, тёмная/calm тема | Usability и взаимодействие для детей → `child-ux-specialist`. Качество текстов заданий → `curriculum-content-reviewer` |
 | **aba-pedagogy-specialist** | Соответствие ABA: task analysis, иерархия подсказок least-to-most и их затухание, режимы подкрепления и токен-экономика, генерализация, корректность сбора данных о прогрессе | Общее качество контента → `curriculum-content-reviewer`. Перевод ABA-текстов → `localization-qa`. Приватность данных → `child-privacy-compliance` |
 | **child-privacy-compliance** | Данные детей: consent-флоу и возрастной гейт, минимизация, что уходит во внешние сервисы, разграничение доступа (RLS под углом «не увидит ли посторонний чужого ребёнка»), safety-блоклисты, право на удаление | Общая архитектура и производительность БД → `backend-auditor`. Требования и формы сторов → `release-readiness-auditor` |
 | **release-readiness-auditor** | Публикация в App Store и Google Play для детских категорий: age rating, Kids Category / Families policy, реклама, IAP, Data Safety и App Privacy, submission checklist. Проверяет актуальные политики веб-поиском | Внутренняя реализация защиты данных → `child-privacy-compliance`. Техническое качество бэкенда → `backend-auditor`. Прогон сборки → `qa-engineer` |
 | **child-ux-specialist** | Usability для детей 4–10: размеры зон нажатия под мелкую моторику, когнитивная нагрузка на экран, навигация без чтения, длина и темп сессии, понятность обратной связи, доступность | Визуальный стиль, цвет, шрифты → `design-lead`. Содержательная ценность заданий → `curriculum-content-reviewer` |
-| **localization-qa** | Консистентность ru / en / ky: полнота перевода, единство тона Tali на всех языках, терминология, плюрализация, культурная адаптация, длина строк под вёрстку | Педагогическая ценность контента в оригинале → `curriculum-content-reviewer`. Сама ABA-процедура → `aba-pedagogy-specialist` |
+| **localization-qa** | Консистентность ru / en / ky: полнота перевода, единство тона Boto на всех языках, терминология, плюрализация, культурная адаптация, длина строк под вёрстку | Педагогическая ценность контента в оригинале → `curriculum-content-reviewer`. Сама ABA-процедура → `aba-pedagogy-specialist` |
 | **qa-engineer** | Функциональное тестирование: написание и прогон unit/integration/e2e, воспроизведение багов, регрессия перед релизом, кросс-платформенная проверка iOS/Android, smoke-чеклист перед EAS-сборкой, починка CI | Статическая оценка качества кода и архитектуры → `backend-auditor`. Политики сторов → `release-readiness-auditor`. Удобство для ребёнка → `child-ux-specialist` |
 
 ## Правило маршрутизации
@@ -125,7 +125,7 @@ npm run dev:api         # прокси локально
 последовательно, а не параллельно.**
 
 1. Сначала **`design-lead`** — задаёт визуальное направление: палитра, типографика, иерархия
-   экрана, айдентика Tali, поведение в calm/focus и тёмной теме.
+   экрана, айдентика Boto, поведение в calm/focus и тёмной теме.
 2. Затем **`child-ux-specialist`** — получает это направление на вход и проверяет его по детским
    критериям: пройдут ли предложенные размеры зон нажатия, не перегружен ли экран, работает ли
    навигация без чтения, укладывается ли темп в лимит внимания возрастной полосы.
@@ -154,7 +154,7 @@ npm run dev:api         # прокси локально
 | `textbook-ingest` | разобрать стандарт, учебник или программу в заметки по темам |
 | `rebuild-log` | записать решение, закрыть или добавить шаг, обновить вход в `REBUILD.md` и таблицу `AUDIT.md` |
 | `db-migration` | новая миграция, таблица, колонка, функция, триггер, RLS-политика — и тесты в PGlite |
-| `tali-lines` | реплики Tali по ситуациям, правила подстановок, сюжетные события, `companionSituations.ts` |
+| `boto-lines` | реплики Boto по ситуациям, правила подстановок, сюжетные события, `companionSituations.ts` |
 | `asset-pipeline` | новые картинки, иконки, предметы и стимулы ABA: промпты Recraft / Nano Banana по ASSETS.md, приёмка `npm run assets:check`, запись в `registry.ts` |
 | `format-screen` | экран одного формата задания (`choose` / `point` / `match` / `order` / `group` / `build`): черновик ответа, компонент, состояния плиток, тесты механики |
 
@@ -176,7 +176,7 @@ npm run dev:api         # прокси локально
 | озвучка корпуса, TTS, ElevenLabs | `voice-build` |
 | EAS-сборка, обновление Expo SDK, нативные модули, `app.json` | внешний: Expo Skills |
 | подключение облачного Supabase, накат миграций на ветку | внешний: Supabase Agent Skills |
-| анимация Tali кодом, Reanimated, производительность карты | внешний: Vercel `react-native-skills` |
+| анимация Boto кодом, Reanimated, производительность карты | внешний: Vercel `react-native-skills` |
 
 ## Соглашения по коду
 

@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "talentia-web",
+      "name": "boto-web",
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "--max-old-space-size=4096",
@@ -12,7 +12,7 @@
         "--port",
         "8081"
       ],
-      "cwd": "talentia-mobile",
+      "cwd": "boto-mobile",
       "port": 8081
     }
   ]

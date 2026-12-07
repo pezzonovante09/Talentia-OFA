@@ -1,11 +1,11 @@
-# Deleting your Talentia data
+# Deleting your Boto data
 
 > DRAFT FOR LEGAL REVIEW. Do not publish. The stores require this page (link in Google Play and App
 > Store) and it must open without signing in. Publication URL: [[OWNER: page URL]].
 
 ## In short
 
-In version 1 **Talentia has no accounts and no cloud**: we do not hold your data and cannot delete it
+In version 1 **Boto has no accounts and no cloud**: we do not hold your data and cannot delete it
 for you - it exists only on your device. You delete it yourself, quickly and irreversibly.
 
 ## How to delete your child's data

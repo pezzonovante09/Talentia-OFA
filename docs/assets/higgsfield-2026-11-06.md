@@ -6,7 +6,7 @@ Higgsfield есть **Recraft V4.1** (режим `vector`, палитра до 1
 принимает образцы), **Nano Banana Pro** (растр с образцами, безлимит), **Image Background Remover**.
 
 Правила приёмки прежние: ASSETS.md «Приёмка», `npm run assets:check -- scripts/input`. Готовые файлы — в
-`talentia-mobile/scripts/input/`, имена — как в таблицах ниже.
+`boto-mobile/scripts/input/`, имена — как в таблицах ниже.
 
 **Готовые промпты на каждый файл** (52 штуки, кнопка «Копировать», переключатель основного и запасного пути) —
 `higgsfield-prompts-2026-11-06.html` рядом. Шаблоны ниже — справочно; копировать с той страницы.
@@ -18,8 +18,8 @@ Higgsfield есть **Recraft V4.1** (режим `vector`, палитра до 1
 `rgb()`-цвета, подложку путём, `<metadata>` и `preserveAspectRatio="none"`. Цвета стимулов ABA на странице
 уточнены под палитру из 10 цветов (серого нет) и разведены по полям пробы `match-level1.ts`.
 
-**Образцы для загрузки** (PNG, уже отрисованы из наших SVG): `docs/assets/ref/tali-hello-1024.png`,
-`tali-idle-1024.png`, `region-numbers-1264.png`, `region-words-1264.png`, `region-nature-1264.png`,
+**Образцы для загрузки** (PNG, уже отрисованы из наших SVG): `docs/assets/ref/boto-hello-1024.png`,
+`boto-idle-1024.png`, `region-numbers-1264.png`, `region-words-1264.png`, `region-nature-1264.png`,
 `region-workshop-1264.png`. Их принимают GPT Image 2.6, Nano Banana Pro и Ideogram Vector (`vectorize`);
 Recraft V4.1 на Higgsfield образцов не принимает, его держит только палитра и текст.
 
@@ -104,7 +104,7 @@ Plain white background, no text, no letters, no frame, no border.
 экране пробы запрещён.
 
 **Запасной путь, если Recraft через Higgsfield не даёт SVG или уводит стиль:** Nano Banana Pro · 1:1 · 1k ·
-образец `tali-hello-1024.png` · промпт тот же с припиской `in exactly the same drawing style, outline weight and
+образец `boto-hello-1024.png` · промпт тот же с припиской `in exactly the same drawing style, outline weight and
 colour palette as the reference character`; затем Ideogram Vector · `operation: vectorize` · `mode: default` ·
 `batch_size: 1`. Затем `assets:check`: цвета могут уйти от палитры на 1–2 единицы — такое перегенерировать, а не
 править в коде (скилл, «Чего не делать»).
@@ -153,7 +153,7 @@ Vector `vectorize`, `mode: default`. Если после векторизаци�
 ## 5. Иконка приложения и заставка — 4 файла PNG
 
 **Модель:** GPT Image 2.6 · `output_format: png` · 1:1 · `resolution: 1k` · `quality: high` · образец
-`tali-hello-1024.png` (для `splash-icon.png` — `tali-idle-1024.png` тоже). Общая приписка ко всем промптам:
+`boto-hello-1024.png` (для `splash-icon.png` — `boto-idle-1024.png` тоже). Общая приписка ко всем промптам:
 
 ```
 Use the reference image as the exact character: same shapes, same colours (body

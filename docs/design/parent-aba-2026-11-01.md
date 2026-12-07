@@ -1,10 +1,10 @@
 # Этап G: режим и «Кто ведёт» у взрослого, цели родителю, файл специалисту — визуальное направление
 
-`design-lead`, 2026-11-01. Вход: `docs/audit/sense-review-2026-10-31.md` (вопросы 59, 66, 67 — решены, №168), `docs/audit/session-2026-10-31-aba.md` «Фазы 7–9» п. 4 и 6, `docs/design/aba-screens-2026-10-25.md` §1 и §2.6, PARENT.md «Визуальный язык», ABA.md «Родителю» (строки 564–568; №95, №96). Токены — `talentia-mobile/src/design/parentTokens.ts`, примитивы — `src/ui/parent/primitives.tsx`. В код ничего не внесено; новые токены и пропсы — предложениями. Бюджет ширины SE 375: `W` 343, внутри карточки `W − 32` = 311.
+`design-lead`, 2026-11-01. Вход: `docs/audit/sense-review-2026-10-31.md` (вопросы 59, 66, 67 — решены, №168), `docs/audit/session-2026-10-31-aba.md` «Фазы 7–9» п. 4 и 6, `docs/design/aba-screens-2026-10-25.md` §1 и §2.6, PARENT.md «Визуальный язык», ABA.md «Родителю» (строки 564–568; №95, №96). Токены — `boto-mobile/src/design/parentTokens.ts`, примитивы — `src/ui/parent/primitives.tsx`. В код ничего не внесено; новые токены и пропсы — предложениями. Бюджет ширины SE 375: `W` 343, внутри карточки `W − 32` = 311.
 
 **Идея одной фразой.** Экран `parent/aba` становится местом, где взрослый *решает и видит*: карточка «Занятие» получает один переключатель и одну строку вместо детского экрана, карточка «Цели» отвечает «как идёт» тремя словами и монохромным глифом без семафора, а файл специалисту — обычная строка с тремя состояниями, а не обещание.
 
-Что неизменно: родительская тональность целиком — `parentColors`, Nunito, hairline, радиус 12, зона 48, одна плавность 140 мс; ни одного нового цвета, ни одной иллюстрации, Tali нет. Контраст считался по WCAG 2.1 (формула `src/design/contrast.ts`), значения ниже.
+Что неизменно: родительская тональность целиком — `parentColors`, Nunito, hairline, радиус 12, зона 48, одна плавность 140 мс; ни одного нового цвета, ни одной иллюстрации, Boto нет. Контраст считался по WCAG 2.1 (формула `src/design/contrast.ts`), значения ниже.
 
 ---
 
@@ -276,7 +276,7 @@
 
 ### Поток
 
-Тап → `guarded('aba_export', …)` (ConfirmPinSheet, если PIN старше 5 минут — как сейчас) → строка «Готовится…» → `exportForSpecialist(db, childId, now)` → JSON во временный файл кэша приложения с именем **без имени и без `childId`**: `talentia-aba-YYYY-MM-DD.json` → системный лист «Поделиться» (`expo-sharing`, `mimeType: application/json`) → по закрытии листа строка снова «доступно»; подтверждения «отправлено» нет — его даёт система. Файл из кэша удалять после закрытия листа.
+Тап → `guarded('aba_export', …)` (ConfirmPinSheet, если PIN старше 5 минут — как сейчас) → строка «Готовится…» → `exportForSpecialist(db, childId, now)` → JSON во временный файл кэша приложения с именем **без имени и без `childId`**: `boto-aba-YYYY-MM-DD.json` → системный лист «Поделиться» (`expo-sharing`, `mimeType: application/json`) → по закрытии листа строка снова «доступно»; подтверждения «отправлено» нет — его даёт система. Файл из кэша удалять после закрытия листа.
 
 Почему «Выгрузить…», а не «Файл для специалиста»: подпись строки-ссылки — глагол, что произойдёт по тапу; «Файл для специалиста» — название вещи, оно годилось для заглушки. Заголовок карточки «Для специалиста» остаётся.
 
@@ -317,13 +317,13 @@
 
 | Файл | Что меняется |
 |---|---|
-| `talentia-mobile/app/parent/aba/index.tsx` | карточка «Занятие»: сегменты, слот подсказки, «Кто ведёт», лист; новая карточка «Цели»; строка экспорта с тремя состояниями |
-| `talentia-mobile/app/aba/index.tsx` | остаётся гейт `abaTierFor` и редиректы; карточки, `Figures`, лист — удалить |
-| `talentia-mobile/src/ui/parent/primitives.tsx` | `Segmented.disabled`, `Row.selected`, `Row.leading`, `GoalGlyph` |
-| `talentia-mobile/src/ui/parent/WhoLeadsSheet.tsx` | новый, перенос из детского экрана |
-| `talentia-mobile/src/design/parentTokens.ts` | `parentGoalGlyph` (предложение); остальное — существующие токены |
-| `talentia-mobile/src/services/local/abaStart.ts` | `AbaOverview.aloneAvailable`, `.suggestAdult`; селектор целей и итога (чтение) |
-| `talentia-mobile/src/i18n/locales/{ru,en,ky}.json` | ключи G1–G3 выше |
+| `boto-mobile/app/parent/aba/index.tsx` | карточка «Занятие»: сегменты, слот подсказки, «Кто ведёт», лист; новая карточка «Цели»; строка экспорта с тремя состояниями |
+| `boto-mobile/app/aba/index.tsx` | остаётся гейт `abaTierFor` и редиректы; карточки, `Figures`, лист — удалить |
+| `boto-mobile/src/ui/parent/primitives.tsx` | `Segmented.disabled`, `Row.selected`, `Row.leading`, `GoalGlyph` |
+| `boto-mobile/src/ui/parent/WhoLeadsSheet.tsx` | новый, перенос из детского экрана |
+| `boto-mobile/src/design/parentTokens.ts` | `parentGoalGlyph` (предложение); остальное — существующие токены |
+| `boto-mobile/src/services/local/abaStart.ts` | `AbaOverview.aloneAvailable`, `.suggestAdult`; селектор целей и итога (чтение) |
+| `boto-mobile/src/i18n/locales/{ru,en,ky}.json` | ключи G1–G3 выше |
 | `docs/design/aba-screens-2026-10-25.md` | §1 обновить, §2.6 — ссылка сюда |
 | Тесты `app/parent/__tests__/`, `app/__tests__/` | 2.6 (`aba-config-*`, `aba-who-leads`) переезжают на родительский экран — `qa-engineer` |
 

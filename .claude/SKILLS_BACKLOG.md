@@ -33,7 +33,7 @@
 сборке контента, а не в приложении; уникальные ключи, а не вхождения; 32 kbps;
 отчёт по недостающим файлам. Опора — существующие `fetch-lesson-audio-elevenlabs.mjs`
 и `generate-lesson-voice-map.mjs`, переведённые на новую схему. Ключ ElevenLabs в
-приложение не попадает. Число с предметом (TALI.md, «Число»; Р16): на каждый предмет —
+приложение не попадает. Число с предметом (BOTO.md, «Число»; Р16): на каждый предмет —
 файл формы для каждого числа 1–10 на каждый язык (ru — с родом: «одна ягода», «два
 гриба»), реплика с `{{object_count}}` записывается без вставки и собирается вокруг неё.
 
@@ -48,4 +48,4 @@
 |---|---|---|
 | Expo Skills (официальный, `expo/skills`) | EAS-сборка, обновление SDK, `expo-local-authentication`, нативный модуль, конфиг `app.json` | `/plugin install expo@claude-plugins-official` |
 | Supabase Agent Skills (`supabase/agent-skills`) | подключение облачного Supabase, накат миграций на ветку, Realtime, производительность запросов | `npx skills add supabase/agent-skills` |
-| Vercel `react-native-skills` (`vercel-labs/agent-skills`) | анимация Tali кодом (Reanimated), карта-лента, производительность списков | из `vercel-labs/agent-skills`, скилл `react-native-skills` |
+| Vercel `react-native-skills` (`vercel-labs/agent-skills`) | анимация Boto кодом (Reanimated), карта-лента, производительность списков | из `vercel-labs/agent-skills`, скилл `react-native-skills` |

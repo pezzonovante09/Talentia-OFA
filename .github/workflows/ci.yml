@@ -16,14 +16,14 @@ permissions:
 
 jobs:
   # Ворота по риску (№121): сеть из приложения закрывает ESLint (`offlineRules` в
-  # talentia-mobile/eslint.config.js) — это шаг Lint джоба mobile; отдельного джоба ворот нет.
+  # boto-mobile/eslint.config.js) — это шаг Lint джоба mobile; отдельного джоба ворот нет.
   mobile:
-    name: talentia-mobile (lint, typecheck, test)
+    name: boto-mobile (lint, typecheck, test)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: talentia-mobile
+        working-directory: boto-mobile
     steps:
       - uses: actions/checkout@v4
 
@@ -31,7 +31,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: talentia-mobile/package-lock.json
+          cache-dependency-path: boto-mobile/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -53,12 +53,12 @@ jobs:
         run: npm test -- --ci
 
   proxy:
-    name: talentia-ai-proxy-next (lint, typecheck, test, build)
+    name: boto-ai-proxy-next (lint, typecheck, test, build)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: talentia-ai-proxy-next
+        working-directory: boto-ai-proxy-next
     steps:
       - uses: actions/checkout@v4
 
@@ -66,7 +66,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: talentia-ai-proxy-next/package-lock.json
+          cache-dependency-path: boto-ai-proxy-next/package-lock.json
 
       - name: Install dependencies
         run: npm ci

@@ -4,7 +4,7 @@
       "Edit(/.claude/audit-gate.json)",
       "Edit(/.claude/settings.json)",
       "Edit(/.claude/hooks/**)",
-      "Edit(/talentia-mobile/eslint.config.js)",
+      "Edit(/boto-mobile/eslint.config.js)",
       "mcp__plugin_desktop-commander_desktop-commander__write_file",
       "mcp__plugin_desktop-commander_desktop-commander__edit_block",
       "mcp__plugin_desktop-commander_desktop-commander__move_file",

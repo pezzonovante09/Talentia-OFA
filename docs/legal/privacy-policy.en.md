@@ -1,4 +1,4 @@
-# Talentia Privacy Policy
+# Boto Privacy Policy
 
 > DRAFT FOR LEGAL REVIEW. Do not publish. App version: 1.0 (no cloud, no AI).
 > Effective date: [[OWNER: effective date]]
@@ -12,7 +12,7 @@ Governing law and region: [[OWNER/LAWYER: operator's jurisdiction and the childr
 apply (COPPA, GDPR-K, Russian 152-FZ, Kyrgyz personal-data law, etc.); countries where the app will be
 available]].
 
-Talentia is an educational app for children aged 5-10 and their parents. A child uses the app;
+Boto is an educational app for children aged 5-10 and their parents. A child uses the app;
 settings, reports and data are available only to an adult behind a PIN.
 
 ## 2. In short
@@ -21,7 +21,7 @@ settings, reports and data are available only to an adult behind a PIN.
   send your child's data to our servers or to any third party.
 - The app has no ads, no third-party analytics or advertising SDKs, no in-app purchases and no
   contact with other people. [[OWNER: confirm against the final dependency list before publishing.]]
-- Tali (the helper) answers with ready-made lines stored in the app. No AI model is used.
+- Boto (the helper) answers with ready-made lines stored in the app. No AI model is used.
 - The microphone and camera are not used; the app has no access to contacts, location or photos.
 - You can export or delete your child's data inside the app at any time.
   [[OWNER: there is no parent export screen yet, only the `exportChild` function (question 83, No. 184).
@@ -63,7 +63,7 @@ the consoles.]]
 
 ## 5. What may come later (not enabled in version 1)
 
-A cloud copy and adult sign-in by email, talking with Tali through AI, voice answers, specialist
+A cloud copy and adult sign-in by email, talking with Boto through AI, voice answers, specialist
 access. Each such feature will be switched on **only by an adult, with a separate consent, and is off
 by default**; before it ships this policy will be updated to name recipients, countries and retention
 periods. Your child's data is not sent until you agree to the new version.
@@ -77,7 +77,7 @@ is a barrier against accidental entry by a child, **not** verified proof of age 
 
 ## 7. Children
 
-- Talentia is an app for children aged 5-10, used by a child under an adult's supervision.
+- Boto is an app for children aged 5-10, used by a child under an adult's supervision.
 - A child's data does not leave the device: version 1 has no cloud, no accounts and no AI.
 - The parent manages the child's data in the For adults section behind a PIN: export, clear progress, delete
   the profile, withdraw consents. The child has no access to these actions. [[OWNER: see the export note in section 2.]]

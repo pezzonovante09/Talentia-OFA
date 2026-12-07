@@ -19,9 +19,9 @@ const path = require('path');
 const REMINDERS = [
   {
     id: 'aba-content',
-    match: /talentia-mobile\/src\/(content\/aba|aba\/)/i,
+    match: /boto-mobile\/src\/(content\/aba|aba\/)/i,
     text: [
-      'Talentia, контент ABA. Первая версия (решение №54): ступень 1 целиком + из ступени 2 —',
+      'Boto, контент ABA. Первая версия (решение №54): ступень 1 целиком + из ступени 2 —',
       'match по категориям, LRFFC и say по картинке; ступень 3 — позже. Цели только на русском,',
       'кыргызские — позже, с логопедом-носителем (№57). Самообслуживание (№58) — цепочки do_action',
       'с картинками шагов: мыть руки, чистить зубы, надеть обувь на липучке, убрать игрушки,',
@@ -30,9 +30,9 @@ const REMINDERS = [
   },
   {
     id: 'aba-screens',
-    match: /talentia-mobile\/(app|src\/screens|src\/components)\/.*aba/i,
+    match: /boto-mobile\/(app|src\/screens|src\/components)\/.*aba/i,
     text: [
-      'Talentia, экраны ABA. Журнал взрослого (просьба словом или жестом, отклик на имя, перенос',
+      'Boto, экраны ABA. Журнал взрослого (просьба словом или жестом, отклик на имя, перенос',
       'вне экрана) — не в первой версии, но запланирован (решение №55): напомни владельцу, когда',
       'дойдёт дело; это расширяет данные о здоровье — проектировать вместе с',
       'child-privacy-compliance. Карточка перерыва — событие, а не цель с критерием.',
@@ -52,7 +52,7 @@ process.stdin.on('end', () => {
   const file = String(input?.tool_input?.file_path ?? '').replace(/\\/g, '/');
   const due = REMINDERS.filter((r) => {
     if (!r.match.test(file)) return false;
-    const marker = path.join(os.tmpdir(), `talentia-${r.id}-${input.session_id ?? 'none'}`);
+    const marker = path.join(os.tmpdir(), `boto-${r.id}-${input.session_id ?? 'none'}`);
     if (fs.existsSync(marker)) return false;
     fs.writeFileSync(marker, '');
     return true;

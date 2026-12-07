@@ -1,12 +1,12 @@
 ---
 name: format-screen
-description: Пишет экран одного формата задания Talentia — choose / point / match / order / group / build — по SCREENS.md и оркестратору domain/lessonSession.ts одним конвейером: чистый черновик ответа «ткнул → ткнул» в src/domain/taskDraft.ts с тестами, компонент формата в src/ui/lesson/formats/, состояния плиток и ход ошибки из общих примитивов, тесты механики и сужения. Используй, когда просят «сделай экран формата», «реализуй choose / match / order», «добавь формат group». Не для каркаса урока и не для содержания заданий (это lesson-author), не для проверки готового экрана (design-lead → child-ux-specialist).
+description: Пишет экран одного формата задания Boto — choose / point / match / order / group / build — по SCREENS.md и оркестратору domain/lessonSession.ts одним конвейером: чистый черновик ответа «ткнул → ткнул» в src/domain/taskDraft.ts с тестами, компонент формата в src/ui/lesson/formats/, состояния плиток и ход ошибки из общих примитивов, тесты механики и сужения. Используй, когда просят «сделай экран формата», «реализуй choose / match / order», «добавь формат group». Не для каркаса урока и не для содержания заданий (это lesson-author), не для проверки готового экрана (design-lead → child-ux-specialist).
 ---
 
 # Экран формата
 
-Один формат — один компонент в `talentia-mobile/src/ui/lesson/formats/<Format>Task.tsx` и один
-редьюсер черновика в `talentia-mobile/src/domain/taskDraft.ts`. Экран ничего не решает сам:
+Один формат — один компонент в `boto-mobile/src/ui/lesson/formats/<Format>Task.tsx` и один
+редьюсер черновика в `boto-mobile/src/domain/taskDraft.ts`. Экран ничего не решает сам:
 что показать — говорит `LessonStep` (`domain/lessonSession.ts`, `lessonStepOf`), что ребёнок
 собрал — черновик, проверяет ответ только `applyLessonEvent({type:'answer'})`.
 
@@ -19,7 +19,7 @@ description: Пишет экран одного формата задания Ta
 
 1. Прочитай в `SCREENS.md`: 1.1–1.5 (каркас), 2.1–2.7 (плитка, значки, состояния, ход ошибки,
    сужение, проба), раздел своего формата в 3, 3.8 и 3.8.1 если формат несёт кучки или
-   карточки-числа, 4 (calm / focus / тёмная / reduce motion), 5 (Tali), 6 (доступность), 7
+   карточки-числа, 4 (calm / focus / тёмная / reduce motion), 5 (Boto), 6 (доступность), 7
    (чего быть не должно). `docs/design/slice-screens-2026-10-24.md` §3 — раскладки на SE.
 2. В коде: тип `LessonStep` и `LessonAnswer` (`domain/lessonSession.ts`), `Narrowing`,
    `activeResponseAfterShow`, `feedbackFor` (`domain/lessonFlow.ts`), тип задания в
@@ -82,7 +82,7 @@ description: Пишет экран одного формата задания Ta
 ## 3. Подключение в каркас
 
 `ui/lesson/LessonFrame.tsx` уже ведёт таймлайн ошибки (2.4), кнопку действия (1.5), пузырь и
-Tali. Формат регистрируется в `ui/lesson/formats/index.ts` — таблица `format → { Component,
+Boto. Формат регистрируется в `ui/lesson/formats/index.ts` — таблица `format → { Component,
 emptyDraft, tap, answerOf, afterNarrowing, shown, wrongOf }`. Каркас с форматом не знаком иначе.
 
 ## 4. Тесты экрана — `ui/lesson/__tests__/<Format>Task.test.tsx`
@@ -95,7 +95,7 @@ RNTL (`renderWithProviders`, всё `await`): выбор → «Проверит�
 
 ## 5. Проверка
 
-`npm test`, `npm run typecheck`, `npm run lint`; Expo Web (`talentia-web` в `.claude/launch.json`)
+`npm test`, `npm run typecheck`, `npm run lint`; Expo Web (`boto-web` в `.claude/launch.json`)
 на 375×667 в светлой, тёмной, calm. Затем агенты последовательно: `design-lead` (вид по
 токенам и SCREENS.md) → `child-ux-specialist` (зоны, отклики, нагрузка). Блокер UX — назад к
 `design-lead` с конкретным ограничением, не правь дизайн сам. Запись в журнал — `rebuild-log`.

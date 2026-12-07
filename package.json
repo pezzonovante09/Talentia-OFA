@@ -1,21 +1,21 @@
 {
-  "name": "talentia-monorepo",
+  "name": "boto-monorepo",
   "version": "1.0.0",
   "private": true,
-  "description": "Talentia — monorepo: Expo mobile app + Vercel AI proxy (Next.js)",
+  "description": "Boto — monorepo: Expo mobile app + Vercel AI proxy (Next.js)",
   "engines": {
     "node": ">=22.13"
   },
   "scripts": {
-    "dev": "npm run start --prefix talentia-mobile",
-    "dev:tunnel": "npm run start:tunnel --prefix talentia-mobile",
-    "dev:api": "npm run dev --prefix talentia-ai-proxy-next",
-    "build:api": "npm run build --prefix talentia-ai-proxy-next",
-    "build:aba": "npm run build:aba --prefix talentia-mobile",
-    "lint": "npm run lint --prefix talentia-mobile && npm run lint --prefix talentia-ai-proxy-next",
-    "typecheck": "npm run typecheck --prefix talentia-mobile && npm run typecheck --prefix talentia-ai-proxy-next",
-    "test": "npm run test --prefix talentia-mobile && npm run test --prefix talentia-ai-proxy-next",
+    "dev": "npm run start --prefix boto-mobile",
+    "dev:tunnel": "npm run start:tunnel --prefix boto-mobile",
+    "dev:api": "npm run dev --prefix boto-ai-proxy-next",
+    "build:api": "npm run build --prefix boto-ai-proxy-next",
+    "build:aba": "npm run build:aba --prefix boto-mobile",
+    "lint": "npm run lint --prefix boto-mobile && npm run lint --prefix boto-ai-proxy-next",
+    "typecheck": "npm run typecheck --prefix boto-mobile && npm run typecheck --prefix boto-ai-proxy-next",
+    "test": "npm run test --prefix boto-mobile && npm run test --prefix boto-ai-proxy-next",
     "test:db": "npm test --prefix supabase",
-    "install:all": "npm install --prefix talentia-mobile && npm install --prefix talentia-ai-proxy-next && npm install --prefix supabase"
+    "install:all": "npm install --prefix boto-mobile && npm install --prefix boto-ai-proxy-next && npm install --prefix supabase"
   }
 }

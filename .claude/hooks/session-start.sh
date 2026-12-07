@@ -11,6 +11,6 @@ cd "$CLAUDE_PROJECT_DIR"
 
 # npm install, а не npm ci: состояние контейнера кешируется после хука,
 # и повторный запуск только досинхронизирует изменения.
-for pkg in talentia-mobile talentia-ai-proxy-next supabase; do
+for pkg in boto-mobile boto-ai-proxy-next supabase; do
   npm install --prefix "$pkg" --no-audit --no-fund --loglevel=error --update-notifier=false
 done

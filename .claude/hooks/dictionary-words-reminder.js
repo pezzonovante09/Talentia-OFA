@@ -23,14 +23,14 @@ process.stdin.on('end', () => {
     return;
   }
   const file = String(input?.tool_input?.file_path ?? '').replace(/\\/g, '/');
-  if (!/talentia-mobile\/src\/content\/words-[^/]+\.ts$|docs\/sources\/dictionary-words\.md$/.test(file)) return;
+  if (!/boto-mobile\/src\/content\/words-[^/]+\.ts$|docs\/sources\/dictionary-words\.md$/.test(file)) return;
 
-  const marker = path.join(os.tmpdir(), `talentia-dictionary-reminder-${input.session_id ?? 'none'}`);
+  const marker = path.join(os.tmpdir(), `boto-dictionary-reminder-${input.session_id ?? 'none'}`);
   if (fs.existsSync(marker)) return;
   fs.writeFileSync(marker, '');
 
   const additionalContext = [
-    'Talentia: правка контента Побережья слов. Список словарных слов ещё не получен от',
+    'Boto: правка контента Побережья слов. Список словарных слов ещё не получен от',
     'владельца (решение №51): уроки «Словарные слова» (тема «Проверяем букву», полоса 8,',
     'навык dictionary-words-2) и словарные слова в других темах не писать и слова не',
     'придумывать — спросить владельца список и положить его в docs/sources/dictionary-words.md.',

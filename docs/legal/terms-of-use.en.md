@@ -1,4 +1,4 @@
-# Talentia Terms of Use
+# Boto Terms of Use
 
 > DRAFT FOR LEGAL REVIEW. Do not publish. App version: 1.0.
 > Effective date: [[OWNER: effective date]]
@@ -6,7 +6,7 @@
 ## 1. Parties and subject
 
 Licensor: [[OWNER: full legal name of the operator, address]] ("we"). You are a parent or legal
-guardian of a child ("you"). We grant you a non-exclusive, non-transferable right to use the Talentia
+guardian of a child ("you"). We grant you a non-exclusive, non-transferable right to use the Boto
 educational app on your devices for personal, non-commercial purposes.
 Governing law and venue: [[LAWYER: jurisdiction, courts, consumer-rights carve-outs]].
 
@@ -38,7 +38,7 @@ system cloud is disabled on purpose.
 
 ## 6. Content rights
 
-Tasks, texts, illustrations, the Tali character and the code belong to us or our licensors. You may
+Tasks, texts, illustrations, the Boto character and the code belong to us or our licensors. You may
 not copy, distribute or decompile the app or use its content commercially without written consent,
 except where the law allows. [[LAWYER: licences of third-party fonts, illustrations (including
 AI-generated ones) and voice; attribution list.]]

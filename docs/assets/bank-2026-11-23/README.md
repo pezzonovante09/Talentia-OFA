@@ -5,7 +5,7 @@
 Vector, иконки и руки — GPT Image 2.6 с образцом, руки переведены в SVG через Ideogram Vector. Слова и назначение —
 `aba-pedagogy-specialist`, стиль и приёмка вида — `design-lead`. **Иконка и заставка подключены 2026-11-24; остальное не подключено:** нет в `registry.ts` и
 `stimuli.ts`, целей не открывает. Промпты — `../higgsfield-last-day-2026-11-23.html` и `prompts-retries.json`. Исходники
-и отвергнутые варианты — `talentia-mobile/scripts/input/higgsfield-raw-8` и `-clean-8` (не в git). Все 105 SVG прошли
+и отвергнутые варианты — `boto-mobile/scripts/input/higgsfield-raw-8` и `-clean-8` (не в git). Все 105 SVG прошли
 `npm run assets:check`. Кредиты Higgsfield потрачены полностью (587,5 → 0,25).
 
 **Последние переделки `design-lead` повторно не смотрел:** coat-3, tidy-1, wash-2, wash-5, apple-d, spoon-d, sheep-c,

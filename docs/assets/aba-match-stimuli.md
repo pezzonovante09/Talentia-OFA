@@ -1,10 +1,10 @@
 # Партия: стимулы ABA `match`, ступень 1 (24 предмета)
 
-Скилл `asset-pipeline`. Цели — `talentia-mobile/src/content/aba/match-level1.ts`, стимулы — `src/content/aba/stimuli.ts`,
+Скилл `asset-pipeline`. Цели — `boto-mobile/src/content/aba/match-level1.ts`, стимулы — `src/content/aba/stimuli.ts`,
 реестр — `ABA_OBJECT_ART` в `src/assets/registry.ts`. **Партия принята 2026-11-06**: все 24 файла из Higgsfield лежат в
-`talentia-mobile/assets/images/aba/stimuli/` и подключены в реестре; цвета подогнаны к палитре скриптом (№178).
+`boto-mobile/assets/images/aba/stimuli/` и подключены в реестре; цвета подогнаны к палитре скриптом (№178).
 
-**Инструмент:** Recraft, вектор, **Style Lock** от эталона Tali (ASSETS.md шаг 0–1). Растр не годится: на экране пробы
+**Инструмент:** Recraft, вектор, **Style Lock** от эталона Boto (ASSETS.md шаг 0–1). Растр не годится: на экране пробы
 ABA он запрещён. Квадрат, прозрачный фон. С 2026-11-06 генерация идёт через Higgsfield: модель, палитра из 10 цветов
 и запасной путь через Ideogram Vector — `docs/assets/higgsfield-2026-11-06.md`, раздел 3. **Полные промпты — на странице
 `docs/assets/higgsfield-prompts-2026-11-06.html`**; там цвета предметов уточнены под палитру (серого в ней нет: ложка и
@@ -53,4 +53,4 @@ no text, children's picture-book applique look, palette: #3FC08A #2FA24E #0E8FBF
 
 **Приёмка** — по скиллу: `npm run assets:check -- scripts/input`, затем глазами (плотность узором, прозрачный
 фон на цветной подложке, контур как у соседних, силуэт на 24 px). Принятое — в
-`talentia-mobile/assets/images/aba/stimuli/`, импорт и запись в `ABA_OBJECT_ART`, статус здесь — «принято».
+`boto-mobile/assets/images/aba/stimuli/`, импорт и запись в `ABA_OBJECT_ART`, статус здесь — «принято».
