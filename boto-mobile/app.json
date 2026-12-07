@@ -94,7 +94,10 @@
       "reactCompiler": true
     },
     "extra": {
-      "router": {}
+      "router": {},
+      "eas": {
+        "projectId": "0861f5bb-c260-4661-a621-b4453720b89e"
+      }
     },
     "owner": "pezzonovante"
   }
