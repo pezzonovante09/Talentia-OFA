@@ -29,9 +29,14 @@ export function BreakView({
   phase,
   onReturn,
   schedule = null,
+  onPause,
+  pausePending = false,
 }: {
   phase: Extract<Phase, { kind: "break" }>;
   onReturn: (at: number) => void;
+  /** Пауза взрослого (2026-12-08): принимается на перерыве, наступает в конце кольца — вместо приглашения. */
+  onPause?: () => void;
+  pausePending?: boolean;
   /** Расписание ребёнку под кольцом (решение методиста 34, `ChildSchedule`); `null` — его нет. */
   schedule?: ReactNode;
 }) {
@@ -45,6 +50,8 @@ export function BreakView({
     <View style={{ flex: 1 }} testID="aba-break">
       {/* обучающий перерыв ждёт взрослого (№169): со второго приглашения — подпись взрослому (Ц3.9) */}
       <TopBar
+        onPause={onPause}
+        pausePending={pausePending}
         breakCard={null}
         caption={
           phase.training && phase.invite === 2

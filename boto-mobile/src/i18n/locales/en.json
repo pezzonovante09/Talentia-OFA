@@ -1061,6 +1061,15 @@
     "regularLessons": "Regular lessons",
     "exit": "Leave the session",
     "exitHint": "Hold to leave",
+    "pause": "Pause",
+    "pauseHint": "Hold to pause",
+    "pausePending": "Pausing after this screen",
+    "held": {
+      "title": "The session is paused",
+      "resume": "Continue",
+      "resumeHint": "Hold to continue",
+      "refusalHint": "Child doesn’t want to continue? Use “Refused”, not pause."
+    },
     "whoLeads": "Who leads the session?",
     "asLastTime": "Same as last time",
     "role": {

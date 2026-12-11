@@ -16,7 +16,7 @@ import type { PromptVisualPlan } from '../../../domain/abaPrompting';
 import type { PanelButton } from '../../../domain/abaScoring';
 import { BotoFigure } from '../../BotoFigure';
 import { useAbaClock } from '../clock';
-import { ChildPressable, ControlLip, ExitHold, PlaceholderGlyph, PressOnly, useAbaColors } from '../parts';
+import { ChildPressable, ControlLip, ExitHold, HoldButton, PlaceholderGlyph, PressOnly, useAbaColors } from '../parts';
 import { ReinforcerArt, TokenCell } from '../reinforcer';
 import { StimulusPlate } from '../StimulusPlate';
 import { abaSpring } from '../motion';
@@ -58,6 +58,8 @@ function PraiseMark({ still }: { still: boolean }) {
 
 export function TopBar({
   onExit,
+  onPause,
+  pausePending = false,
   breakCard,
   caption,
   calm = false,
@@ -65,6 +67,10 @@ export function TopBar({
   still = false,
 }: {
   onExit?: () => void;
+  /** Пауза взрослого удержанием (2026-12-08) — справа от выхода; без пропа места нет. */
+  onPause?: () => void;
+  /** Пауза принята на кадре подкрепления или перерыва — наступит в его конце: строка взрослому у кнопки. */
+  pausePending?: boolean;
   /**
    * `null` — карточки на этом экране нет (перерыв, конец). `highlight` — статичный контур 6 (пауза после «Отказ»,
    * принятая просьба). `onHold` — палец лёг / снят: смена кадра на обмен его ждёт (Ц4, огр. 1).
@@ -85,11 +91,27 @@ export function TopBar({
   return (
     <View style={{ height: abaLayout.topBar, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       {praiseMark && <PraiseMark still={still} />}
-      {onExit ? (
-        <ExitHold onExit={onExit} label={t('abaSession.exit')} hintLabel={t('abaSession.exitHint')} calm={calm} />
-      ) : (
-        <View style={{ width: abaControls.exitSize, height: abaControls.exitSize }} />
-      )}
+      {/* выход и пауза — одной группой слева: `space-between` полосы не уводит паузу в середину */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: abaControls.pauseGap }}>
+        {onExit ? (
+          <ExitHold onExit={onExit} label={t('abaSession.exit')} hintLabel={t('abaSession.exitHint')} calm={calm} />
+        ) : (
+          <View style={{ width: abaControls.exitSize, height: abaControls.exitSize }} />
+        )}
+        {onPause && <HoldButton onDone={onPause} label={t('abaSession.pause')} hintLabel={t('abaSession.pauseHint')} glyph="word" testID="aba-pause" calm={calm} />}
+        {onPause && pausePending && !praiseMark && (
+          // поверх соседей, как подсказка «держите»: строка не сдвигает подпись взрослому и карточку; пока виден знак
+          // «принято», строки нет — она закрыла бы последствие ребёнку (child-ux-specialist 2026-12-11)
+          <View
+            testID="aba-pause-pending"
+            style={{ position: 'absolute', left: 2 * abaControls.exitSize + abaControls.pauseGap + 8, padding: 4, borderRadius: radii.sm, backgroundColor: c.background }}
+          >
+            <AbaText type={typography.caption} color={c.ink} max={1.2} lines={2}>
+              {t('abaSession.pausePending')}
+            </AbaText>
+          </View>
+        )}
+      </View>
       {caption !== undefined && (
         <AbaText
           testID="aba-adult-caption"

@@ -265,11 +265,15 @@ export default function AbaParentScreen() {
     await finishInProgressSession(db, profile.childId, Date.now());
     await reload();
   });
-  /** Просроченное занятие (фаза 8): закрывается `app_backgrounded` моментом ухода; дальше — обычная карточка «Можно начинать». */
+  /**
+   * Просроченное занятие (фаза 8): закрывается `app_backgrounded` моментом ухода, а пауза взрослого до другого дня —
+   * `adult_stopped` моментом паузы, как на экране сессии (№217); дальше — обычная карточка «Можно начинать».
+   */
   const closeStale = safely(async () => {
     const leftAt = Date.parse(ov?.inProgressLeftAt ?? '');
     const now = Date.now();
-    await abandonInProgressSession(db, profile.childId, { reason: 'app_backgrounded', at: Number.isFinite(leftAt) ? leftAt : now, now });
+    const reason = ov?.inProgress?.adultPause === true ? 'adult_stopped' : 'app_backgrounded';
+    await abandonInProgressSession(db, profile.childId, { reason, at: Number.isFinite(leftAt) ? leftAt : now, now });
     await reload();
   });
 

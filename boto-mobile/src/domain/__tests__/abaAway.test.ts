@@ -51,6 +51,21 @@ describe('возврат после сворачивания', () => {
     expect([chosen.reinforcerId, chosen.reinforcerStale, chosen.rechooseNow]).toEqual([OPTIONS[1], undefined, undefined]);
   });
 
+  it('пауза взрослого (2026-12-08): срока внутри дня нет — дольше 30 мин новый выбор, другой день — брошено', () => {
+    expect(awayOutcome(AWAY_RECHOOSE_MS - 1, true, true)).toBe('same_trial');
+    expect(awayOutcome(AWAY_ABANDON_MS + 1, true, true)).toBe('rechoose');
+    expect(awayOutcome(5 * 60 * 60_000, true, true)).toBe('rechoose');
+    expect(awayOutcome(1000, false, true)).toBe('abandon');
+  });
+
+  it('пауза взрослого дольше 30 мин — выбор из трёх сразу (не «та же проба»), метка паузы снята', () => {
+    const st = { ...beginSession(), adultPause: true as const };
+    const r = resumeAbaSession(st, LIVE, { routineExchanged: false, awayMs: 45 * 60_000, options: OPTIONS });
+    expect(r.rechooseNow).toBe(true);
+    expect(r.adultPause).toBeUndefined();
+    expect(r.pausedMs).toBe(st.pausedMs + 45 * 60_000);
+  });
+
   it('новый выбор без вариантов — ошибка программы', () => {
     expect(() => resumeAbaSession(beginSession(), LIVE, { routineExchanged: false, awayMs: 5 * 60_000 })).toThrow();
   });

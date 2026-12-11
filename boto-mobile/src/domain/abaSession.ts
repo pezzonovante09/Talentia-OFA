@@ -381,6 +381,11 @@ export type AbaSessionState = {
   workStartedAt: number | null;
   timeLimitMs: number;
   pausedMs: number;
+  /**
+   * Взрослый поставил занятие на паузу (кнопка «Пауза», владелец 2026-12-08): снимок паузы. Пока флаг стоит, возврат
+   * не закрывает занятие по `AWAY_ABANDON_MS` (`awayOutcome`, `held`); `resumeAbaSession` его снимает.
+   */
+  adultPause?: true;
   breakStartedAt: number | null;
   accessStartedAt: number | null;
   /** Остановка после решённого конца (отказ): причина остаётся, но ребёнка нет — обмена в конце и цикла сопряжения не будет. */
@@ -1552,13 +1557,15 @@ export function resumeAbaSession(
   const away = Math.max(0, ctx.awayMs ?? 0);
   // свёрнутое время — не рабочее; в перерыве и доступе его и так не считают (`workedMs`)
   const pausedMs = state.breakStartedAt === null && state.accessStartedAt === null ? state.pausedMs + away : state.pausedMs;
+  // возврат снимает паузу взрослого: следующее сворачивание — снова обычное, с пределом
+  const { adultPause: _held, ...rest } = state;
   const next: AbaSessionState = {
-    ...state,
+    ...rest,
     board: { size: state.board.size, earned: live.earned, nonContingent: live.nonContingent, ...(live.returned ? { returned: live.returned } : {}) },
     boardRev: live.rev,
     pausedMs,
   };
-  const rechoose = awayOutcome(away) === 'rechoose' && state.reinforcerId !== null;
+  const rechoose = awayOutcome(away, true, state.adultPause === true) === 'rechoose' && state.reinforcerId !== null;
   if (!ctx.routineExchanged && !rechoose) return next;
   if (!ctx.options?.length) throw new Error('Нужны варианты подкрепителя для нового выбора');
   return {
@@ -1593,8 +1600,9 @@ export const AWAY_ABANDON_MS = 30 * 60_000;
  * затем та же проба; дольше или другой локальный день — экран зовёт `stopSession(…, 'app_backgrounded', момент ухода)`
  * без экрана конца (фаза 8; до неё — `'abandoned'`). `sameDay` считает вызывающий: `state.day === abaLocalDay(now)`.
  */
-export function awayOutcome(awayMs: number, sameDay = true): 'same_trial' | 'rechoose' | 'abandon' {
-  if (!sameDay || awayMs > AWAY_ABANDON_MS) return 'abandon';
+export function awayOutcome(awayMs: number, sameDay = true, held = false): 'same_trial' | 'rechoose' | 'abandon' {
+  // пауза взрослого (2026-12-08): без предела внутри дня — обратного отсчёта у неё нет; другой день закрывает и её
+  if (!sameDay || (!held && awayMs > AWAY_ABANDON_MS)) return 'abandon';
   return awayMs >= AWAY_RECHOOSE_MS ? 'rechoose' : 'same_trial';
 }
 

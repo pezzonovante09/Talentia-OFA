@@ -10,7 +10,8 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { abaColors, abaControlLip, abaControls, abaNonTrialRow, ABA_CONTROL_STROKE, abaSampleTap, abaTouchCommits, inactiveChoice, type AbaColors } from '../../design/abaTokens';
 import { useDesign } from '../../design';
-import { radii } from '../../design/tokens';
+import { radii, typography } from '../../design/tokens';
+import { AbaText } from './AbaText';
 import { useAbaClock } from './clock';
 import { Icon } from '../Icon';
 
@@ -272,16 +273,41 @@ export function ControlLip({ radius, calm = false, testID }: { radius: number; c
  * `accessibilityAction` без удержания. Белая кнопка с контуром `controlInk` и бортом `controlLip` (№203).
  */
 export function ExitHold({ onExit, label, hintLabel, calm = false }: { onExit: () => void; label: string; hintLabel: string; /** Calm: борт 2 вместо 4. */ calm?: boolean }) {
+  return <HoldButton onDone={onExit} label={label} hintLabel={hintLabel} calm={calm} glyph="back" testID="aba-exit" />;
+}
+
+/**
+ * Кнопка взрослого с удержанием — та же, что выход (`ExitHold`): 1500 мс, первые 300 без отклика, короткий тап —
+ * подсказка «держите». Пауза и «Продолжить» (2026-12-08): ребёнок до конца не удержит, поэтому пауза не становится
+ * способом уйти от задания. `testID` — у кнопки; у борта и подсказки — с суффиксами `-lip`, `-hint`.
+ */
+export function HoldButton({
+  onDone,
+  label,
+  hintLabel,
+  glyph,
+  testID,
+  calm = false,
+}: {
+  onDone: () => void;
+  label: string;
+  hintLabel: string;
+  /** `word` — подпись `label` вместо значка (пауза взрослого). */
+  glyph: 'back' | 'play' | 'word';
+  testID: string;
+  /** Calm: борт 2 вместо 4. */
+  calm?: boolean;
+}) {
   const c = useAbaColors();
   const clock = useAbaClock();
   const [holding, setHolding] = useState(false);
   const [hint, setHint] = useState(false);
   const cancel = useRef<(() => void) | null>(null);
   const hintCancel = useRef<(() => void) | null>(null);
-  // выход в конце удержания видит экран на этот момент, а не на момент касания: за 1500 мс доступ мог дойти до T, и
+  // действие в конце удержания видит экран на этот момент, а не на момент касания: за 1500 мс доступ мог дойти до T, и
   // время сцены в журнале (№171) кончается в T, а не в момент выхода
-  const onExitRef = useRef(onExit);
-  onExitRef.current = onExit;
+  const onExitRef = useRef(onDone);
+  onExitRef.current = onDone;
   useEffect(
     () => () => {
       cancel.current?.();
@@ -314,37 +340,48 @@ export function ExitHold({ onExit, label, hintLabel, calm = false }: { onExit: (
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <View style={{ width: abaControls.exitSize, height: abaControls.exitSize }}>
-        <ControlLip radius={radii.md} calm={calm} testID="aba-exit-lip" />
+        <ControlLip radius={radii.md} calm={calm} testID={`${testID}-lip`} />
         <Pressable
           onPressIn={start}
           onPressOut={stop}
           accessibilityRole="button"
           accessibilityLabel={label}
           accessibilityActions={[{ name: 'activate', label }]}
-          onAccessibilityAction={onExit}
-          testID="aba-exit"
+          onAccessibilityAction={onDone}
+          testID={testID}
           style={{
             width: abaControls.exitSize,
             height: abaControls.exitSize,
             borderRadius: radii.md,
-            borderWidth: ABA_CONTROL_STROKE,
+            // у слова кольца удержания нет — удержание видно утолщением контура
+            borderWidth: glyph === 'word' && holding ? ABA_CONTROL_STROKE * 2 : ABA_CONTROL_STROKE,
             borderColor: c.controlInk,
             backgroundColor: c.controlFill,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Svg width={28} height={28} viewBox="0 0 24 24">
-            <Path d="M15 5l-7 7 7 7" stroke={c.controlInk} strokeWidth={3} fill="none" strokeLinecap="round" />
-            {holding && <Circle cx={12} cy={12} r={11} stroke={c.controlInk} strokeWidth={2} fill="none" />}
-          </Svg>
+          {glyph === 'word' ? (
+            // пауза взрослого — словом, не двумя столбиками: столбики — карточка «перерыв» ребёнка (`pause_bars`)
+            <AbaText testID={`${testID}-word`} type={typography.caption} color={c.controlInk} max={1} lines={1} adjustsFontSizeToFit>
+              {label}
+            </AbaText>
+          ) : (
+            <Svg width={28} height={28} viewBox="0 0 24 24">
+              {glyph === 'back' && <Path d="M15 5l-7 7 7 7" stroke={c.controlInk} strokeWidth={3} fill="none" strokeLinecap="round" />}
+              {glyph === 'play' && <Path d="M9 6.5l8 5.5-8 5.5z" stroke={c.controlInk} strokeWidth={3} fill="none" strokeLinejoin="round" />}
+              {holding && <Circle cx={12} cy={12} r={11} stroke={c.controlInk} strokeWidth={2} fill="none" />}
+            </Svg>
+          )}
         </Pressable>
       </View>
       {hint && (
         // поверх соседей, а не в ряду: подсказка не сдвигает заголовок, кольцо и подпись взрослому
         <View
-          testID="aba-exit-hint"
+          testID={`${testID}-hint`}
           accessibilityLabel={hintLabel}
+          // подсказка не глушит соседнюю кнопку (выход рядом с паузой, child-ux-specialist 2026-12-11)
+          pointerEvents="none"
           style={{ position: 'absolute', left: abaControls.exitSize + 8, padding: 4, borderRadius: radii.sm, backgroundColor: c.background }}
         >
           <Icon name="fingerRing" size={32} color="text" tint={c.ink} outline={c.ink} />

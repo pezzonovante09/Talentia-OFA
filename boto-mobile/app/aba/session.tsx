@@ -15,7 +15,7 @@
  */
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ReactNode, type SetStateAction } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -94,6 +94,7 @@ import {
   gateOnRelease,
   gateWait,
   participationPhase,
+  pausesNow,
   phaseDueAt,
   type AccessScene,
   type FullBoardGate,
@@ -110,6 +111,7 @@ import { startChoice, stepChoice } from '../../src/ui/aba/model/reinforcerChoice
 import { ExitHold, useAbaColors, useReduceMotion } from '../../src/ui/aba/parts';
 import { AccessView } from '../../src/ui/aba/session/AccessView';
 import { AwayFrame } from '../../src/ui/aba/session/AwayFrame';
+import { HeldFrame } from '../../src/ui/aba/session/HeldFrame';
 import { BreakView } from '../../src/ui/aba/session/BreakView';
 import { ChildSchedule } from '../../src/ui/aba/session/ChildSchedule';
 import { ChooseFrame } from '../../src/ui/aba/session/ChooseFrame';
@@ -165,6 +167,14 @@ export default function AbaSessionScreen() {
   const lastPhase = useRef<Phase>({ kind: 'loading' });
   const finished = useRef(false);
   const exiting = useRef(false);
+  /** Пауза взрослого (2026-12-08): занятие стоит, пока взрослый не удержит «Продолжить». */
+  const adultHeld = useRef(false);
+  /**
+   * Пауза принята на кадре подкрепления или перерыва (методист 2026-12-08, п. 2): купленное и попрошенное не обрывается —
+   * пауза наступает в конце кадра, перед следующим SD, выбором или приглашением вернуться. Ref — для хода экрана, state — для строки.
+   */
+  const pausePending = useRef(false);
+  const [pauseQueued, setPauseQueued] = useState(false);
   /** Обмен прошёл (сразу, на перерыве): следующий доступ начинается с экрана обмена, а до него доска видна полной. */
   const exchangePending = useRef(false);
   /** Просьба «перерыв» уже в домене: заранее взятый шаг участия (`then`) устарел — следующий берётся заново. */
@@ -208,7 +218,7 @@ export default function AbaSessionScreen() {
   /** Конец без кадра: на пустом кадре (свёрнуто, холодный возврат) — момент ухода и выданные отрезки, иначе сейчас и сцена кадра. */
   const stopPoint = () => {
     const shown = lastPhase.current;
-    const gone = away.current || shown.kind === 'away' || shown.kind === 'loading' ? leftAt.current : null;
+    const gone = away.current || shown.kind === 'away' || shown.kind === 'held' || shown.kind === 'loading' ? leftAt.current : null;
     return gone === null ? { at: clock.now(), scenes: accessSceneOnStop(shown) } : { at: gone, scenes: accessLeft.current?.scenes, endedAt: gone };
   };
   /**
@@ -423,9 +433,13 @@ export default function AbaSessionScreen() {
     });
   }
 
-  /** Незаконченное занятие просрочено (фаза 8, Ц2.11): закрыть `app_backgrounded` моментом ухода, без экрана конца — на карту. */
-  async function abandonAndLeave(at: number) {
-    if (db && childId) await abandonInProgressSession(db, childId, { reason: 'app_backgrounded', at, now: clock.now(), soundOn: startOpts.current.settings.soundEffects, adultReward: startOpts.current.settings.adultReward });
+  /**
+   * Незаконченное занятие просрочено (фаза 8, Ц2.11): закрыть `app_backgrounded` моментом ухода, без экрана конца — на карту.
+   * Пауза взрослого до другого дня — `adult_stopped` моментом паузы: занятие остановил взрослый (методист 2026-12-08, п. 5).
+   */
+  async function abandonAndLeave(at: number, byAdult = false) {
+    const reason = byAdult ? 'adult_stopped' : 'app_backgrounded';
+    if (db && childId) await abandonInProgressSession(db, childId, { reason, at, now: clock.now(), soundOn: startOpts.current.settings.soundEffects, adultReward: startOpts.current.settings.adultReward });
     finished.current = true;
     useAbaRun.getState().reset();
     leaveAba(router);
@@ -470,14 +484,25 @@ export default function AbaSessionScreen() {
     const now = clock.now();
     void (async () => {
       // незаконченное занятие — продолжить, закрыть как просроченное или закончить без записи (пауза, отзыв)
-      const r = await loadAbaResume(db, childId, { soundOn: o.settings.soundEffects, adultReward: o.settings.adultReward, now });
+      const r = await loadAbaResume(db, childId, { soundOn: o.settings.soundEffects, adultReward: o.settings.adultReward, now, keepHeld: true });
       if (unmounted.current) return;
       if (r.kind === 'blocked') {
         latest.current.endWithoutWrite();
         return;
       }
       if (r.kind === 'abandon') {
-        await latest.current.abandonAndLeave(r.leftAt);
+        await latest.current.abandonAndLeave(r.leftAt, r.state.adultPause === true);
+        return;
+      }
+      if (r.kind === 'held') {
+        // процесс убит на паузе взрослого (методист 2026-12-08, п. 7): снова кадр паузы, снимок не тронут; «Продолжить» —
+        // обычный возврат (`onReturn`); обучение карточке не повторяется, как на холодном старте (`resumeFrom`, `cold`)
+        st.current = r.state;
+        leftAt.current = r.leftAt;
+        cardLeft.current = 0;
+        away.current = true;
+        adultHeld.current = true;
+        showPhase({ kind: 'held' });
         return;
       }
       if (r.kind === 'resume') {
@@ -516,7 +541,9 @@ export default function AbaSessionScreen() {
   // сворачивание и возврат (фаза 8): уход — снимок с моментом ухода (или строка хвоста) и пустой экран; возврат —
   // `loadAbaResume`: та же проба / новый выбор / просрочка; ветки возврата не начинают новую сессию
   const bgOn = phase.kind !== 'loading' && phase.kind !== 'ended';
-  const onLeave = (now: number) => {
+  const onLeave = (now: number, o?: { byAdult?: boolean }) => {
+    // на паузе взрослого сворачивание и сжатие окна ничего не меняют: пауза уже снимок с моментом паузы
+    if (adultHeld.current) return;
     // лежащего пальца и следов касаний после возврата не существует (`child-ux-specialist`, огр. 7)
     held.current = null;
     releasedAt.current = -Infinity;
@@ -524,10 +551,12 @@ export default function AbaSessionScreen() {
     fromFullBoard.current = false;
     const p = phase;
     leaves.current += 1;
-    showPhase({ kind: 'away' });
+    if (o?.byAdult) adultHeld.current = true;
+    showPhase(o?.byAdult ? { kind: 'held' } : { kind: 'away' });
     away.current = true;
     // возврат не успел показать кадр: это тот же уход, момент — первый, иначе фон первого ухода стал бы рабочим временем
-    if (p.kind === 'away') return;
+    // то же — свернули между «Продолжить» и кадром возврата: момент — пауза, иначе время паузы стало бы рабочим
+    if (p.kind === 'away' || p.kind === 'held') return;
     leftAt.current = now;
     if (finished.current) {
       tail.leaveOn(p, now);
@@ -542,7 +571,9 @@ export default function AbaSessionScreen() {
       .then(() =>
         boardRetry(async () => {
           if (!st.current || finished.current) return;
-          st.current = await markAbaSessionLeft(db, childId, unseen ? exchangeUnseen(st.current, now) : st.current, new Date(now).toISOString());
+          const left = unseen ? exchangeUnseen(st.current, now) : st.current;
+          // пауза взрослого — в снимке: возврат после неё (и холодный старт) не закрывает занятие по сроку сворачивания
+          st.current = await markAbaSessionLeft(db, childId, o?.byAdult ? { ...left, adultPause: true } : left, new Date(now).toISOString());
         }),
       )
       .catch((e: unknown) => {
@@ -550,6 +581,8 @@ export default function AbaSessionScreen() {
       });
   };
   const onReturn = (now: number) => {
+    // на паузе взрослого занятие продолжает только «Продолжить» (`resumeHeld`), а не возврат приложения
+    if (adultHeld.current) return;
     if (squeezed.current) return; // окно ещё сжато (№182): продолжит возврат размера окна
     const mine = leaves.current;
     run(
@@ -574,7 +607,7 @@ export default function AbaSessionScreen() {
           return;
         }
         if (r.kind === 'abandon') {
-          await latest.current.abandonAndLeave(r.leftAt);
+          await latest.current.abandonAndLeave(r.leftAt, r.state.adultPause === true);
           return;
         }
         // тёплый возврат: обучение карточке продолжается (refs целы) — `cardLeft` не трогаем
@@ -588,6 +621,39 @@ export default function AbaSessionScreen() {
     );
   };
   useAbaBackground({ enabled: bgOn, onLeave, onReturn });
+  // пауза взрослого (2026-12-08): тот же путь, что сворачивание, — снимок с моментом паузы, прерванная проба не пишется и
+  // на возврате повторяется с SD; кадр «Пауза» без срока, продолжает только удержание «Продолжить»
+  const pauseByAdult = () => {
+    if (finished.current || closing.current || !st.current || away.current || adultHeld.current) return;
+    if (!pausesNow(phase)) {
+      pausePending.current = true;
+      setPauseQueued(true);
+      return;
+    }
+    onLeave(clock.now(), { byAdult: true });
+  };
+  /** Отложенная пауза наступает: кадр пробы, обучения карточке, выбора или конец кольца перерыва. */
+  const firePendingPause = (at: number) => {
+    pausePending.current = false;
+    setPauseQueued(false);
+    if (finished.current || closing.current || !st.current || away.current || adultHeld.current) return;
+    onLeave(at, { byAdult: true });
+  };
+  // следующий SD или выбор показан — отложенная пауза снимает его до отрисовки: проба без ответа не пишется и на возврате
+  // повторяется с SD (как сворачивание)
+  useLayoutEffect(() => {
+    if (pausePending.current && pausesNow(phase)) firePendingPause(clock.now());
+  });
+  const resumeHeld = () => {
+    if (!adultHeld.current) return;
+    adultHeld.current = false;
+    // окно сжато (№182): кадр сжатого окна, продолжит возврат размера (`onRelease`), а не молчащая кнопка
+    if (squeezed.current) {
+      showPhase({ kind: 'away' });
+      return;
+    }
+    onReturn(clock.now());
+  };
   // окно перестало вмещать раскладку тира (№182) — тем же путём, что уход в фон; вместило снова — тот же возврат
   const [, retiered] = useState(0);
   const squeezed = useWindowSqueeze({
@@ -704,7 +770,10 @@ export default function AbaSessionScreen() {
           else run(endBreak(at));
         }
         else if (p.invite === 0 && at < p.until) setPhase({ ...p, tick: at });
-        else if (p.invite === 0) {
+        else if (p.invite === 0 && pausePending.current) {
+          // кольцо кончилось, взрослый попросил паузу — пауза вместо приглашения: без взрослого «не вернулся» стал бы отказом
+          firePendingPause(at);
+        } else if (p.invite === 0) {
           // кольцо кончилось — первое приглашение: статичный контур 6 у «Вернуться» и один тихий сигнал
           voice.say('abaSession.sound.invite');
           setPhase({ ...p, invite: 1, inviteAt: at });
@@ -1112,6 +1181,9 @@ export default function AbaSessionScreen() {
   if (!config && !st.current && phase.kind === 'loading') return <Redirect href="/parent/aba" />;
 
   const s = st.current;
+  // пауза — кнопка взрослого: в «Сам» её нет
+  const onPause = s?.config === 'with_adult' ? pauseByAdult : undefined;
+  const pauseProps = { onPause, pausePending: pauseQueued };
   // панель взрослого сама добавляет нижний inset: корень его тогда не добавляет (иначе «Отказ» прыгает на 34 pt)
   const shownKind = phase.kind === 'busy' ? lastPhaseKind.current : phase.kind;
   const withPanel =
@@ -1175,6 +1247,9 @@ export default function AbaSessionScreen() {
     case 'away':
       body = <AwayFrame squeezed={squeezed.current} />;
       break;
+    case 'held':
+      body = <HeldFrame onResume={resumeHeld} />;
+      break;
     case 'ended':
       body = <AbaEnd variant={phase.variant} board={phase.board ?? undefined} onDone={() => leaveAba(router)} />;
       break;
@@ -1184,7 +1259,7 @@ export default function AbaSessionScreen() {
         coaching.current && phase.gesture ? t('abaSession.offerCardHint') : t(`abaSession.breakTraining.${phase.step === 'independent' && phase.gesture ? 'gesture' : phase.step}`);
       body = (
         <>
-          <TopBar breakCard={{ frameShownAt: phase.shownAt, onTap: () => cardOpportunity(true), onHold: holdCard }} />
+          <TopBar {...pauseProps} breakCard={{ frameShownAt: phase.shownAt, onTap: () => cardOpportunity(true), onHold: holdCard }} />
           {strip}
           <View style={{ height: layout.gapAfterBoard }} />
           {instruction(null)}
@@ -1213,7 +1288,7 @@ export default function AbaSessionScreen() {
       const praising = phase.praise !== null;
       body = (
         <>
-          <TopBar praiseMark={phase.praise?.mark === true} still={still} breakCard={{
+          <TopBar {...pauseProps} praiseMark={phase.praise?.mark === true} still={still} breakCard={{
               frameShownAt: r.shownAt,
               // проба пишется — карточка молчит; идёт похвала — просьба ставит перерыв на место следующей пробы шага
               onTap: () => (!r.done ? breakInTouch() : phase.praise ? breakInTouchPraise() : undefined),
@@ -1257,7 +1332,7 @@ export default function AbaSessionScreen() {
         // жетон за участие от `nextStep` (закрытие блока вне пробы): полоса видна — жетон не «тихий»
         body = (
           <>
-            <TopBar breakCard={{ frameShownAt: 0, onTap: breakInParticipation, highlight: phase.kind === 'participation' && phase.breakAsked, onHold: holdCard }} />
+            <TopBar {...pauseProps} breakCard={{ frameShownAt: 0, onTap: breakInParticipation, highlight: phase.kind === 'participation' && phase.breakAsked, onHold: holdCard }} />
             {strip}
             <View style={{ flex: 1 }} testID="aba-participation" />
             {panel(['refusal'], null, refuseOutsideTrial)}
@@ -1284,6 +1359,7 @@ export default function AbaSessionScreen() {
           onBreakCard={() => (phase.kind === 'pause' ? breakInPause() : phase.kind === 'participation' ? breakInParticipation() : breakInConsequence())}
           onHoldCard={holdCard}
           onRefuse={refuseOutsideTrial}
+          {...pauseProps}
         />
       );
       break;
@@ -1296,7 +1372,7 @@ export default function AbaSessionScreen() {
         const hint = (phase.tick ?? phase.shownAt) < phase.startedAt + phase.step.offerCardMs!;
         body = (
           <>
-            <TopBar breakCard={{ frameShownAt: phase.shownAt, onTap: takeCard, highlight: true, onHold: holdCard }} />
+            <TopBar {...pauseProps} breakCard={{ frameShownAt: phase.shownAt, onTap: takeCard, highlight: true, onHold: holdCard }} />
             {strip}
             <View style={{ flex: 1 }} testID="aba-refusal-pause" />
             {panel(['refusal'], null, refuseOutsideTrial, hint ? t('abaSession.offerCardHint') : undefined)}
@@ -1304,7 +1380,7 @@ export default function AbaSessionScreen() {
         );
       } else {
         // расписание ребёнку (решение методиста 34) — только здесь, не на паузе после «Отказ»
-        body = <BreakView phase={phase} onReturn={(at) => run(endBreak(at))} schedule={s && <ChildSchedule {...childSchedule(s)} />} />;
+        body = <BreakView phase={phase} onReturn={(at) => run(endBreak(at))} schedule={s && <ChildSchedule {...childSchedule(s)} />} {...pauseProps} />;
       }
       break;
     }

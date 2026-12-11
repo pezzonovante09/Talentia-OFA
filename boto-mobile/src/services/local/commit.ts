@@ -280,7 +280,7 @@ export async function resumeAbaSession(db: SqlDb, childId: string, reinforcerPoo
     const exchangedByRoutine = await routineExchangedSince(tx, childId, since);
     const openOffer = await openRoutineOfferOf(tx, childId, state.day);
     const routineExchanged = exchangedByRoutine || openOffer !== null;
-    const rechoose = awayOutcome(awayMs) === 'rechoose' && state.reinforcerId !== null;
+    const rechoose = awayOutcome(awayMs, true, state.adultPause === true) === 'rechoose' && state.reinforcerId !== null;
     const options = routineExchanged || rechoose
       ? (openOffer?.options ??
         reinforcerChoices(reinforcerPool, await reinforcerHistoryOf(tx, childId), seeded(state.seed + boardRevOf(live)).rng, REINFORCER_APART))

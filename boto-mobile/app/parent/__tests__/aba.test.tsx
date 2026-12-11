@@ -142,11 +142,13 @@ async function pair(childId = KID) {
 }
 
 /** Незаконченное занятие: вход → старт → первый шаг → снимок, как пишет экран занятия. */
-async function sessionInProgress(childId = KID) {
+/** `held` — снимок на паузе взрослого (№217). */
+async function sessionInProgress(childId = KID, held = false) {
   const now = Date.now();
   const r = await loadAbaStart(db, childId, { config: 'with_adult', band: '5-6', soundOn: true, observers: OBS, primaryObserverId: 'obs-1', now, art: DEV_PLACEHOLDER_ART, randomBytes: bytes });
   if (r.kind !== 'ready') throw new Error(`занятие не стартовало: ${r.reason}`);
-  await saveAbaSessionStep(db, childId, nextStep(startAbaSession(r.input), now).state, iso(now));
+  const state = nextStep(startAbaSession(r.input), now).state;
+  await saveAbaSessionStep(db, childId, held ? { ...state, adultPause: true } : state, iso(now));
 }
 
 /** Наблюдатели прошлой сессии — предвыбор строки «Кто ведёт». */
@@ -989,18 +991,18 @@ describe('«Занятия ABA»: просроченное занятие', () =
   const FAILED = 'Не получилось. Попробуйте ещё раз';
 
   /** Занятие свёрнуто `ago` мс назад: снимок пишется на тех часах, его `updated_at` — момент ухода. */
-  async function leftAgo(ago: number, childId = KID) {
+  async function leftAgo(ago: number, childId = KID, held = false) {
     const now = Date.now();
     jest.setSystemTime(now - ago);
-    await sessionInProgress(childId);
+    await sessionInProgress(childId, held);
     jest.setSystemTime(now);
     return (await childStateUpdatedAt(db, childId, 'abaSessionInProgress'))!;
   }
 
   /** Занятие через полночь: начато и свёрнуто в 23:58, сейчас 00:03 — прошло 5 минут, но день уже другой. */
-  async function leftBeforeMidnight() {
+  async function leftBeforeMidnight(held = false) {
     jest.setSystemTime(new Date(2026, 10, 6, 23, 58));
-    await sessionInProgress();
+    await sessionInProgress(KID, held);
     jest.setSystemTime(new Date(2026, 10, 7, 0, 3));
     return (await childStateUpdatedAt(db, KID, 'abaSessionInProgress'))!;
   }
@@ -1058,6 +1060,14 @@ describe('«Занятия ABA»: просроченное занятие', () =
       expect(present('aba-continue', 'aba-finish')).toEqual([]);
     });
 
+    it('пауза взрослого 45 минут в тот же день — не просрочено: «Продолжить» есть (№217)', async () => {
+      await leftAgo(45 * MIN, KID, true);
+      await renderAba();
+      await waitStatus(FRESH);
+      expect(screen.getByTestId('aba-continue')).toBeTruthy();
+      expect(present('aba-close-stale')).toEqual([]);
+    });
+
     it('снимку 29 минут — ещё обычное незаконченное занятие: «Продолжить» есть, «Закрыть занятие» нет', async () => {
       await leftAgo(29 * MIN);
       await renderAba();
@@ -1092,6 +1102,15 @@ describe('«Занятия ABA»: просроченное занятие', () =
       await fireEvent.press(screen.getByTestId('aba-close-stale'));
       await waitStatus(READY);
       expect(await ended()).toEqual([['app_backgrounded', leftAt]]);
+    });
+
+    it('пауза взрослого до другого дня закрывается adult_stopped моментом паузы, как на экране занятия (№217)', async () => {
+      const leftAt = await leftBeforeMidnight(true);
+      await renderAba();
+      await waitStatus(STALE);
+      await fireEvent.press(screen.getByTestId('aba-close-stale'));
+      await waitStatus(READY);
+      expect(await ended()).toEqual([['adult_stopped', leftAt]]);
     });
 
     it('вчерашний снимок закрывается моментом ухода вчера', async () => {

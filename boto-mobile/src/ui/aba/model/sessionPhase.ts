@@ -122,6 +122,11 @@ export type Phase =
   | { kind: 'busy' }
   /** Приложение свёрнуто (фаза 8): пустой фон, на возврате кадр строится заново из снимка — прежний кадр не мигает. */
   | { kind: 'away' }
+  /**
+   * Пауза взрослого (2026-12-08): как свёрнуто — снимок с моментом паузы, кадр заново на возврате, — но на экране строка
+   * «Пауза» и «Продолжить» удержанием. Срока нет: ни таймера, ни обратного отсчёта.
+   */
+  | { kind: 'held' }
   /** «Закончили» — один раз, в самом конце. */
   | { kind: 'ended'; variant: 'normal' | 'neutral'; board: EndBoard };
 
@@ -251,4 +256,28 @@ export function accessSceneOnStop(phase: Phase): { startedAt: number; endedAt?: 
 /** Все отрезки сцены доступа к концу шага: выданные до сворачивания и текущий (от `sceneFrom` до T). */
 export function accessScenesAtEnd(phase: Extract<Phase, { kind: 'access' }>, endedAt: number): AccessScene[] {
   return phase.sceneFrom === null ? phase.scenes : [...phase.scenes, { startedAt: phase.sceneFrom, endedAt: phase.sceneEndedAt ?? endedAt }];
+}
+
+/**
+ * Пауза взрослого наступает сразу (методист 2026-12-08, п. 2): идёт проба без ответа, пауза перед SD, обучение карточке,
+ * касание образца без «принято», выбор, приглашение вернуться после перерыва (кольцо уже выдано, а без взрослого
+ * «не вернулся» записался бы отказом — `qa-engineer` 2026-12-08). На последствии, жетоне за участие, кольце перерыва,
+ * тихой паузе после «Отказ», обмене и доступе — в конце кадра: купленное и попрошенное не обрывается, а ответ, данный до
+ * конца удержания, пишется с последствием (п. 3).
+ */
+export function pausesNow(p: Phase): boolean {
+  switch (p.kind) {
+    case 'trial':
+      return !p.run.done;
+    case 'touch':
+      return !p.run.done && p.praise === null;
+    case 'pause':
+    case 'card':
+    case 'choose':
+      return true;
+    case 'break':
+      return p.step.offerCardMs === undefined && p.invite > 0;
+    default:
+      return false;
+  }
 }

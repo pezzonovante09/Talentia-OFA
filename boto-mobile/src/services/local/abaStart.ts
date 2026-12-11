@@ -186,7 +186,7 @@ export function inProgressStale(o: Pick<AbaOverview, 'inProgress' | 'inProgressL
   if (!o.inProgress || o.inProgressLeftAt === null) return false;
   const leftAt = Date.parse(o.inProgressLeftAt);
   if (!Number.isFinite(leftAt)) return false;
-  return awayOutcome(Math.max(0, now - leftAt), o.inProgress.day === localDay(now)) === 'abandon';
+  return awayOutcome(Math.max(0, now - leftAt), o.inProgress.day === localDay(now), o.inProgress.adultPause === true) === 'abandon';
 }
 
 /**

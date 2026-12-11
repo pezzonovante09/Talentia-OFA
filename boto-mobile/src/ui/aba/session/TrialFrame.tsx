@@ -32,9 +32,13 @@ type Props = {
   onBreakCard: () => void;
   onHoldCard: (down: boolean) => void;
   onRefuse: () => void;
+  /** Пауза взрослого (2026-12-08): кнопка удержанием в верхней полосе. */
+  onPause?: () => void;
+  /** Пауза принята на последствии — наступит перед следующим SD. */
+  pausePending?: boolean;
 };
 
-export function TrialFrame({ phase, step, session: s, layout, zone, calm, still, strip, sdKey, instruction, panel, adultCaption, onTrial, onBreakCard, onHoldCard, onRefuse }: Props) {
+export function TrialFrame({ phase, step, session: s, layout, zone, calm, still, strip, sdKey, instruction, panel, adultCaption, onTrial, onBreakCard, onHoldCard, onRefuse, onPause, pausePending }: Props) {
   const r = phase.kind === 'trial' ? phase.run : null;
   const empty = phase.kind === 'pause' || phase.kind === 'participation' || (phase.kind === 'consequence' && phase.empty);
   const overlayH = layout.tokenBoard + layout.gapAfterBoard + layout.instruction + layout.hintBand + zone.sample + 24 + zone.choice;
@@ -43,6 +47,8 @@ export function TrialFrame({ phase, step, session: s, layout, zone, calm, still,
   return (
     <>
       <TopBar
+        onPause={onPause}
+        pausePending={pausePending}
         praiseMark={phase.kind === 'consequence' && phase.praiseMark === true}
         still={still}
         breakCard={{

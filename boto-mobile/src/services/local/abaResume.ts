@@ -28,10 +28,23 @@ export type AbaResume =
   | { kind: 'blocked'; reason: Extract<AbaBlock, 'no_consent' | 'outdated' | 'paused'> }
   /** Свёрнуто дольше `AWAY_ABANDON_MS` или до другого дня: закрыть `app_backgrounded` моментом ухода, без экрана конца. */
   | { kind: 'abandon'; state: AbaSessionState; leftAt: number }
+  /**
+   * Снимок на паузе взрослого (`adultPause`), холодный старт (`keepHeld`): снимок не тронут — экран встаёт на кадр
+   * паузы, а продолжит его удержание «Продолжить» обычным `loadAbaResume`.
+   */
+  | { kind: 'held'; state: AbaSessionState; leftAt: number }
   /** Продолжить: состояние уже по живой доске, с `rechooseNow` при 2–30 мин (и высоковероятной пробой). */
   | { kind: 'resume'; state: AbaSessionState; leftAt: number; awayMs: number; outcome: 'same_trial' | 'rechoose' };
 
-export type ResumeOptions = { soundOn: boolean; now: number; art?: Readonly<Record<string, unknown>>; /** «Награда от взрослого» (решение 14). */ adultReward?: boolean };
+export type ResumeOptions = {
+  soundOn: boolean;
+  now: number;
+  art?: Readonly<Record<string, unknown>>;
+  /** «Награда от взрослого» (решение 14). */
+  adultReward?: boolean;
+  /** Холодный старт: снимок на паузе взрослого не возобновлять (`held`) — возобновление пишет снимок и снимает метку. */
+  keepHeld?: boolean;
+};
 
 /**
  * Что делать со снимком при старте экрана сессии и при возврате из фона. `leftAt` — `updated_at` снимка; без него
@@ -46,8 +59,9 @@ export async function loadAbaResume(db: SqlDb, childId: string, o: ResumeOptions
   const parsed = Date.parse(ov.inProgressLeftAt ?? '');
   const leftAt = Number.isFinite(parsed) ? Math.min(parsed, o.now) : o.now;
   const awayMs = Math.max(0, o.now - leftAt);
-  const outcome = awayOutcome(awayMs, ov.inProgress.day === abaLocalDay(o.now));
+  const outcome = awayOutcome(awayMs, ov.inProgress.day === abaLocalDay(o.now), ov.inProgress.adultPause === true);
   if (outcome === 'abandon') return { kind: 'abandon', state: ov.inProgress, leftAt };
+  if (o.keepHeld && ov.inProgress.adultPause === true) return { kind: 'held', state: ov.inProgress, leftAt };
   const state = await resumeAbaSession(db, childId, resumePoolFor(ov.inProgress, o.soundOn, o.art, o.adultReward), awayMs);
   if (!state) return { kind: 'none' };
   return { kind: 'resume', state, leftAt, awayMs, outcome };
