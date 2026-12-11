@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка Boto на телефоне</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}#report-out{display:block}body{margin:0;background:#FFF3E3;color:#2A1A12;font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,section{max-width:900px;margin:auto;padding:18px 20px 6px}h1{font-size:24px;margin:0 0 6px;text-wrap:balance}h2{font-size:19px;margin:18px 0 8px;text-wrap:balance}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:#FFF3E3f2;padding:8px 20px;border-bottom:1px solid #e0d8cd}nav div{max-width:900px;margin:auto;display:flex;gap:6px 14px;flex-wrap:wrap}nav a{color:#5A34C4;font-weight:600;text-decoration:none;font-size:14px}
+.box{background:#fff;border:1px solid #e0d8cd;border-radius:12px;padding:10px 14px;margin:0 0 12px}.warn{border-color:#D93A1E;background:#FFF0EC}
+.box p,.row p{margin:0 0 6px}.row p:last-child,.box p:last-child{margin-bottom:0}ul,ol{margin:4px 0 6px;padding-left:22px}li{margin:0 0 4px}
+code{font:13px Consolas,monospace;background:#fff;border:1px solid #e8dfd3;border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
+.cmd{display:flex;gap:8px;align-items:center;background:#FAF6F0;border:1px solid #ece4d8;border-radius:10px;padding:8px 10px;margin:6px 0}.cmd code{flex:1;min-width:0;border:0;background:none}
+button{all:unset;cursor:pointer;background:#5A34C4;color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0E8FBF;outline-offset:2px}
+.item{background:#fff;border:1px solid #e0d8cd;border-radius:12px;padding:10px 14px;margin:0 0 10px}.item.ok{border-color:#12855A;background:#F1FBF5}.item.bad{border-color:#D93A1E;background:#FFF3F0}.item.skip{opacity:.7}
+.head{font-weight:700;margin-bottom:6px}.num{display:inline-block;min-width:28px;color:#5A34C4;font-variant-numeric:tabular-nums}.row{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px;font-size:14px;margin:2px 0}.lbl{color:#6b5a4f}
+.hint{background:#F3EEFF;border-radius:8px;padding:4px 6px}.mark{display:flex;gap:16px;margin:8px 0 6px;font-size:14px;flex-wrap:wrap}textarea{width:100%;min-height:42px;border:1px solid #e0d8cd;border-radius:8px;padding:6px;font:14px inherit;background:#fff;color:#2A1A12}
+.scroll{overflow-x:auto;margin:6px 0 10px}table{border-collapse:collapse;font-size:13px;min-width:560px;background:#fff}th,td{border:1px solid #e0d8cd;padding:5px 8px;text-align:left;vertical-align:top}th{background:#FAF6F0}
+.bar{position:sticky;bottom:0;background:#FFF3E3f2;border-top:1px solid #e0d8cd;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px))}.bar div{max-width:900px;margin:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+@media (max-width:600px){.row{grid-template-columns:1fr}header,section,nav,.bar{padding-left:16px;padding-right:16px}}
+</style>
+</head><body>
+<header><h1>Проверка Boto на телефоне</h1>
+<p>Первая сборка под именем Boto. 24 пунктов. Отмечайте здесь, в конце — «Скопировать отчёт» и в чат.</p></header>
+
+<section id="prep"><h2>Boto</h2>
+<div class="box">Удалите старое приложение Talentia, если оно стоит. Поставьте Boto по ссылке из чата. Включите на телефоне тёмную тему. Создайте профиль «Тест» (полоса 5–6), начните занятие. Награду выбирайте «Вертушку».</div>
+<div class="item" data-id="1">
+  <div class="head"><span class="num">1</span> <span class="title">Имя и значок</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Посмотрите на значок на рабочем столе и на экраны приложения.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Под значком — «Boto». Нигде нет слов «Talentia» и «Tali».</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="1" value="ok"> всё так</label>
+    <label><input type="radio" name="1" value="bad"> проблема</label>
+    <label><input type="radio" name="1" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-1" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="2">
+  <div class="head"><span class="num">2</span> <span class="title">Светлые экраны</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Тёмная тема телефона включена. Пройдите задание, выбор игры, игру и раздел для взрослых.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Все экраны светлые, как при светлой теме телефона.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="2" value="ok"> всё так</label>
+    <label><input type="radio" name="2" value="bad"> проблема</label>
+    <label><input type="radio" name="2" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-2" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="3">
+  <div class="head"><span class="num">3</span> <span class="title">Глаз Boto</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На первом экране посмотрите на Boto, который машет лапой.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>У глаза справа (если смотреть на картинку) нет лишнего незакрашенного круга — глаз как у Boto в других позах.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="3" value="ok"> всё так</label>
+    <label><input type="radio" name="3" value="bad"> проблема</label>
+    <label><input type="radio" name="3" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-3" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="touch"><h2>«Коснись» — касание картинки</h2>
+<div class="box">Пять картинок подряд, касайтесь каждой в первые 3 секунды.</div>
+<div class="item" data-id="4">
+  <div class="head"><span class="num">4</span> <span class="title">Смазанное касание</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На первой картинке положите палец, проведите на 1–2 см и отпустите на ней же. На второй — то же, но отпустите чуть за краем картинки, на 2–3 мм.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Оба касания засчитаны: жетон и игра.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="4" value="ok"> всё так</label>
+    <label><input type="radio" name="4" value="bad"> проблема</label>
+    <label><input type="radio" name="4" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-4" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="5">
+  <div class="head"><span class="num">5</span> <span class="title">Второй палец</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На третьей картинке одним пальцем держите пустое место экрана, вторым коснитесь картинки.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Картинка под пальцем чуть сжимается, касание засчитано: жетон и игра.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="5" value="ok"> всё так</label>
+    <label><input type="radio" name="5" value="bad"> проблема</label>
+    <label><input type="radio" name="5" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-5" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="6">
+  <div class="head"><span class="num">6</span> <span class="title">Одно касание — один жетон</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Четвёртую и пятую коснитесь обычно и быстро.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>На каждое касание — ровно один жетон, не два.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="6" value="ok"> всё так</label>
+    <label><input type="radio" name="6" value="bad"> проблема</label>
+    <label><input type="radio" name="6" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-6" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="pin"><h2>Вертушка</h2>
+<div class="box">Игра идёт 20 секунд; не успели — доделайте на следующей.</div>
+<div class="item" data-id="7">
+  <div class="head"><span class="num">7</span> <span class="title">Тап</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Коснитесь сцены один раз и подождите. Потом коснитесь 3–4 раза подряд.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>От одного касания вертушка крутится по часовой стрелке около оборота и сама встаёт за 1,5–2 секунды. От нескольких — быстрее, но не быстрее примерно оборота в секунду: лопасти видны по отдельности.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="7" value="ok"> всё так</label>
+    <label><input type="radio" name="7" value="bad"> проблема</label>
+    <label><input type="radio" name="7" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-7" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="8">
+  <div class="head"><span class="num">8</span> <span class="title">Палец — в обе стороны</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Положите палец на головку у края и ведите по кругу <b>против</b> часовой, отпустите на ходу. Когда встанет — один раз коснитесь. Потом ведите <b>по</b> часовой.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Головка идёт за пальцем в ту же сторону; отпустили — крутится сама и плавно встаёт. Касание после «против часовой» толкает тоже против часовой. Быстрый взмах в обратную сторону не дёргает головку, она разворачивается плавно.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="8" value="ok"> всё так</label>
+    <label><input type="radio" name="8" value="bad"> проблема</label>
+    <label><input type="radio" name="8" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-8" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="9">
+  <div class="head"><span class="num">9</span> <span class="title">Смазанный тап и второй палец</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Коснитесь так, чтобы палец соскользнул к центру на 1–2 см. Потом, ведя головку пальцем, положите на экран второй палец.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Соскользнувший тап всё равно крутит вертушку. Второй палец не бросает её — она докручивается с той скоростью, что была.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="9" value="ok"> всё так</label>
+    <label><input type="radio" name="9" value="bad"> проблема</label>
+    <label><input type="radio" name="9" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-9" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="rew"><h2>Награды «живее»</h2>
+<div class="item" data-id="10">
+  <div class="head"><span class="num">10</span> <span class="title">Пузыри, калейдоскоп, капля, танец Boto</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>В следующих играх выберите по очереди «Пузыри», «Калейдоскоп», «Каплю краски», «Танец Boto». Касайтесь как обычно.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Новый пузырь появляется «желе» и, поднимаясь, чуть отходит в сторону. Новый узор калейдоскопа чуть дорастает. Капля в полёте вытягивается, пятно мягко сплющивается. Boto прыгает и пружинисто садится. Нигде нет мелькания, вспышек и движения без касания. Напишите: стало живее? не слишком ли?</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="10" value="ok"> всё так</label>
+    <label><input type="radio" name="10" value="bad"> проблема</label>
+    <label><input type="radio" name="10" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-10" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="11">
+  <div class="head"><span class="num">11</span> <span class="title">Жетон и обмен</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Смотрите на жетон после верного ответа и на обмен жетонов на игру, когда доска полная.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Жетон падает в ячейку и чуть сплющивается, без отскока. На обмене жетоны летят в карточку дугой, карточка чуть подрастает и возвращается.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="11" value="ok"> всё так</label>
+    <label><input type="radio" name="11" value="bad"> проблема</label>
+    <label><input type="radio" name="11" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-11" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="pause"><h2>Пауза взрослого</h2>
+<div class="box">Кнопка «Пауза» — вверху слева, рядом с выходом.</div>
+<div class="item" data-id="12">
+  <div class="head"><span class="num">12</span> <span class="title">Пауза на задании</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На экране задания коснитесь «Пауза» коротко. Потом держите её 1,5 секунды.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Короткое касание ничего не делает. Удержание — экран «Занятие на паузе»: без таймера и без Boto, кнопка «Продолжить» и строка про «Отказ».</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="12" value="ok"> всё так</label>
+    <label><input type="radio" name="12" value="bad"> проблема</label>
+    <label><input type="radio" name="12" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-12" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="13">
+  <div class="head"><span class="num">13</span> <span class="title">Продолжить сразу</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Меньше чем через 2 минуты держите «Продолжить».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>То же задание начинается сначала. Жетоны на доске на месте. Игру заново не выбирают.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="13" value="ok"> всё так</label>
+    <label><input type="radio" name="13" value="bad"> проблема</label>
+    <label><input type="radio" name="13" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-13" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="14">
+  <div class="head"><span class="num">14</span> <span class="title">Пауза дольше 2 минут</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Поставьте паузу, подождите больше 2 минут, держите «Продолжить».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Сначала выбор игры, потом задание.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="14" value="ok"> всё так</label>
+    <label><input type="radio" name="14" value="bad"> проблема</label>
+    <label><input type="radio" name="14" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-14" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="15">
+  <div class="head"><span class="num">15</span> <span class="title">Пауза во время жетона</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Ответьте верно и сразу держите «Пауза», пока летит жетон.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Появляется «Пауза — после этого экрана». Жетон засчитан, после него — экран паузы.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="15" value="ok"> всё так</label>
+    <label><input type="radio" name="15" value="bad"> проблема</label>
+    <label><input type="radio" name="15" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-15" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="16">
+  <div class="head"><span class="num">16</span> <span class="title">Свернули на паузе</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На экране паузы нажмите «Домой». Через полминуты откройте Boto.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Снова «Занятие на паузе», занятие не закончилось.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="16" value="ok"> всё так</label>
+    <label><input type="radio" name="16" value="bad"> проблема</label>
+    <label><input type="radio" name="16" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-16" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="17">
+  <div class="head"><span class="num">17</span> <span class="title">Пауза на перерыве</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>В задании нажмите карточку «Перерыв», как ребёнок. Пока идёт перерыв, держите «Пауза».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Появляется «Пауза — после этого экрана». Когда перерыв кончится — экран паузы, а не приглашение вернуться. Занятие не кончается отказом.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="17" value="ok"> всё так</label>
+    <label><input type="radio" name="17" value="bad"> проблема</label>
+    <label><input type="radio" name="17" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-17" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="18">
+  <div class="head"><span class="num">18</span> <span class="title">Где паузы нет</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Посмотрите на выбор игры, саму игру и обмен жетонов.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Там кнопки «Пауза» нет. На следующем экране задания она снова есть.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="18" value="ok"> всё так</label>
+    <label><input type="radio" name="18" value="bad"> проблема</label>
+    <label><input type="radio" name="18" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-18" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="calm"><h2>Спокойный режим</h2>
+<div class="item" data-id="19">
+  <div class="head"><span class="num">19</span> <span class="title">Спокойный режим</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Для взрослых» → PIN → «Возрастная полоса» → включите «Спокойный режим». Проведите одно занятие, в играх выберите «Вертушку» и «Пузыри».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Пружин и сплющиваний нет: всё меняется спокойно. Вертушка крутится медленно (не быстрее полуоборота в секунду), частые касания её не разгоняют. Палец по-прежнему крутит её в обе стороны.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="19" value="ok"> всё так</label>
+    <label><input type="radio" name="19" value="bad"> проблема</label>
+    <label><input type="radio" name="19" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-19" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="rep"><h2>Отчёт специалисту — PDF</h2>
+<div class="item" data-id="20">
+  <div class="head"><span class="num">20</span> <span class="title">Отчёт приходит PDF</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Тест» → PIN → вниз до «Для специалиста» → «Отчёт специалисту» → отправьте себе в мессенджер. Откройте файл на телефоне.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Пришёл файл <code>boto-aba-….pdf</code>. Открывается, русские буквы читаются, нет пустых страниц. «Ребёнок: Р1», слова «Тест» нет. «Файл данных» — отдельная строка, это второй файл для компьютера.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="20" value="ok"> всё так</label>
+    <label><input type="radio" name="20" value="bad"> проблема</label>
+    <label><input type="radio" name="20" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-20" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="meas"><h2>Замеры для новых игр</h2>
+<div class="box">Здесь нет правильного ответа — отметьте, что было.</div>
+<div class="item" data-id="21">
+  <div class="head"><span class="num">21</span> <span class="title">Знак за 5 секунд до конца</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Звук телефона включён. В игре последние 10 секунд не трогайте экран, смотрите и слушайте.</p></div></div>
+  <div class="row"><div class="lbl">Что записать</div><div><p>Было ли что-то примерно за 5 секунд до конца: звук, затихание, знак на экране? Что именно — в заметке.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="21" value="yes"> было</label>
+    <label><input type="radio" name="21" value="no"> не было</label>
+    <label><input type="radio" name="21" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-21" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="22">
+  <div class="head"><span class="num">22</span> <span class="title">Ладонь и второй палец</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>В «Пузырях» и «Вертушке» положите ребро ладони на край экрана и коснитесь сцены пальцем другой руки. Потом держите один палец на сцене и касайтесь вторым.</p></div></div>
+  <div class="row"><div class="lbl">Что записать</div><div><p>Отвечает ли сцена на касание при ладони на краю и на второй палец. Что именно — в заметке.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="22" value="yes"> отвечает</label>
+    <label><input type="radio" name="22" value="no"> не отвечает</label>
+    <label><input type="radio" name="22" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-22" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="23">
+  <div class="head"><span class="num">23</span> <span class="title">Касание сразу после игры</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>В последние 2 секунды игры часто стучите по центру экрана и не останавливайтесь, когда игра кончится.</p></div></div>
+  <div class="row"><div class="lbl">Что записать</div><div><p>Засчиталось ли случайное касание на следующем экране (выбрана картинка без вашего желания).</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="23" value="yes"> засчиталось</label>
+    <label><input type="radio" name="23" value="no"> нет</label>
+    <label><input type="radio" name="23" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-23" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="know"><h2>Общее</h2>
+<div class="item" data-id="24">
+  <div class="head"><span class="num">24</span> <span class="title">Общее впечатление</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Вспомните всё занятие целиком.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Нет слова «неверно», красного цвета, звука ошибки, отнятых жетонов, английского текста. Занятие не обрывается без «Закончили на сегодня». В заметке — что было непонятно или некрасиво.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="24" value="ok"> всё так</label>
+    <label><input type="radio" name="24" value="bad"> проблема</label>
+    <label><input type="radio" name="24" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-24" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="send"><h2>Отправить результат</h2>
+<div class="box">«Скопировать отчёт» внизу → вставьте в чат. Снимки экрана — отдельно.</div></section>
+
+<div class="bar"><textarea id="report-out" hidden readonly style="max-width:900px;margin:0 auto 8px;min-height:120px"></textarea><div><button type="button" id="copy">Скопировать отчёт</button><span id="stat"></span><button type="button" id="reset" style="background:#9a8f85">Очистить отметки</button></div></div>
+<script>
+const KEY = 'boto-phone-test-2026-12-11';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+let state = load();
+const items = [...document.querySelectorAll('.item')];
+function paint() {
+  let ok = 0, bad = 0, skip = 0;
+  for (const el of items) {
+    const v = state[el.dataset.id] || {};
+    el.className = 'item' + (v.mark ? ' ' + v.mark : '');
+    el.querySelectorAll('input').forEach((i) => (i.checked = i.value === v.mark));
+    const ta = el.querySelector('textarea'); if (ta && ta.value !== (v.note || '')) ta.value = v.note || '';
+    if (v.mark) ok++; if (v.mark === 'bad') bad++;
+  }
+  document.getElementById('stat').textContent = 'отмечено ' + ok + ' из ' + items.length + ' · проблем: ' + bad;
+}
+for (const el of items) {
+  const id = el.dataset.id;
+  el.querySelectorAll('input').forEach((i) => i.addEventListener('change', () => { state[id] = { ...(state[id] || {}), mark: i.value }; save(state); paint(); }));
+  el.querySelector('textarea').addEventListener('input', (e) => { state[id] = { ...(state[id] || {}), note: e.target.value }; save(state); });
+}
+
+document.getElementById('copy').addEventListener('click', () => {
+  const lines = ['Отчёт: проверка первой сборки Boto на телефоне (гайд 2026-12-11, 24 отметки)'];
+  for (const el of items) {
+    const v = state[el.dataset.id] || {};
+    const title = el.querySelector('.title').textContent.trim();
+    lines.push(el.querySelector('.num').textContent + '. ' + title + ' — ' + (v.mark ? (v.mark === 'bad' ? 'ПРОБЛЕМА' : el.querySelector('input[value="' + v.mark + '"]').parentNode.textContent.trim()) : 'не отмечено') + (v.note ? ': ' + v.note.trim() : ''));
+  }
+  const text = lines.join('\n'); const b = document.getElementById('copy');
+  const fallback = () => { const o = document.getElementById('report-out'); o.hidden = false; o.value = text; o.focus(); o.select(); b.textContent = 'Выделено — скопируйте'; };
+  try { navigator.clipboard.writeText(text).then(() => { b.textContent = 'Скопировано'; setTimeout(() => (b.textContent = 'Скопировать отчёт'), 1500); }, fallback); } catch { fallback(); }
+});
+{ const r = document.getElementById('reset'); let armed = 0;
+  r.addEventListener('click', () => {
+    if (!armed) { armed = 1; r.textContent = 'Точно очистить?'; setTimeout(() => { armed = 0; r.textContent = 'Очистить отметки'; }, 3000); return; }
+    armed = 0; r.textContent = 'Очистить отметки'; state = {}; save(state); paint();
+  }); }
+document.addEventListener('click', (e) => { const b = e.target.closest('.cp'); if (!b) return; const done = (t) => { b.textContent = t; setTimeout(() => (b.textContent = 'Копировать'), 1500); };
+  try { navigator.clipboard.writeText(b.dataset.copyText).then(() => done('Скопировано'), () => done('Выделите вручную')); } catch { done('Выделите вручную'); } });
+paint();
+</script>
+</body></html>
