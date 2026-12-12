@@ -1,0 +1,829 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+</head><body>
+<title>Проверка сборки Talentia</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}#report-out{display:block}body{margin:0;background:#FFF3E3;color:#2A1A12;font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,section{max-width:900px;margin:auto;padding:18px 20px 6px}h1{font-size:24px;margin:0 0 6px;text-wrap:balance}h2{font-size:19px;margin:18px 0 8px;text-wrap:balance}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:#FFF3E3f2;padding:8px 20px;border-bottom:1px solid #e0d8cd}nav div{max-width:900px;margin:auto;display:flex;gap:6px 14px;flex-wrap:wrap}nav a{color:#5A34C4;font-weight:600;text-decoration:none;font-size:14px}
+.box{background:#fff;border:1px solid #e0d8cd;border-radius:12px;padding:10px 14px;margin:0 0 12px}.warn{border-color:#D93A1E;background:#FFF0EC}
+.box p,.row p{margin:0 0 6px}.row p:last-child,.box p:last-child{margin-bottom:0}ul,ol{margin:4px 0 6px;padding-left:22px}li{margin:0 0 4px}
+code{font:13px Consolas,monospace;background:#fff;border:1px solid #e8dfd3;border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
+.cmd{display:flex;gap:8px;align-items:center;background:#FAF6F0;border:1px solid #ece4d8;border-radius:10px;padding:8px 10px;margin:6px 0}.cmd code{flex:1;min-width:0;border:0;background:none}
+button{all:unset;cursor:pointer;background:#5A34C4;color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0E8FBF;outline-offset:2px}
+.item{background:#fff;border:1px solid #e0d8cd;border-radius:12px;padding:10px 14px;margin:0 0 10px}.item.ok{border-color:#12855A;background:#F1FBF5}.item.bad{border-color:#D93A1E;background:#FFF3F0}.item.skip{opacity:.7}
+.head{font-weight:700;margin-bottom:6px}.num{display:inline-block;min-width:28px;color:#5A34C4;font-variant-numeric:tabular-nums}.row{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px;font-size:14px;margin:2px 0}.lbl{color:#6b5a4f}
+.hint{background:#F3EEFF;border-radius:8px;padding:4px 6px}.mark{display:flex;gap:16px;margin:8px 0 6px;font-size:14px;flex-wrap:wrap}textarea{width:100%;min-height:42px;border:1px solid #e0d8cd;border-radius:8px;padding:6px;font:14px inherit;background:#fff;color:#2A1A12}
+.scroll{overflow-x:auto;margin:6px 0 10px}table{border-collapse:collapse;font-size:13px;min-width:560px;background:#fff}th,td{border:1px solid #e0d8cd;padding:5px 8px;text-align:left;vertical-align:top}th{background:#FAF6F0}
+.bar{position:sticky;bottom:0;background:#FFF3E3f2;border-top:1px solid #e0d8cd;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px))}.bar div{max-width:900px;margin:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+@media (max-width:600px){.row{grid-template-columns:1fr}header,section,nav,.bar{padding-left:16px;padding-right:16px}}
+</style>
+<header><h1>Проверка сборки на телефоне</h1>
+<p>Версия «только ABA, со взрослым», сборка <code>61fa2f6</code> от 24 ноября 2026 (гайд от 2026-11-23). 56 шагов, около двух часов. <b>Для первой проверки хватит короткого гайда</b> — <a href="phone-test-guide-short-2026-11-24.html">phone-test-guide-short-2026-11-24.html</a>. Отмечайте каждый шаг «всё так / проблема / пропущено» и пишите, что увидели. В конце — кнопка <b>«Скопировать отчёт»</b>: вставьте его в чат со мной.</p>
+<p><b>Внимание (27 ноября):</b> гайд написан под сборку <code>61fa2f6</code>. Для новой сборки первая проверка — по <a href="phone-test-guide-short-2026-11-24.html">короткому гайду</a>; отсюда берите только отложенные шаги, числа в них сверяйте с коротким гайдом. В новой сборке подсказка приходит через 5 секунд, на «Коснись» вместо точки рука, плановый перерыв сразу после игры заменяется игрой.</p>
+<div class="box warn"><b>Открывайте эту страницу в Chrome или Edge на компьютере</b> (двойной клик по файлу <code>docs/audit/phone-test-guide-2026-11-23.html</code>). Отметки сохраняются только в этом браузере. Во встроенном просмотрщике Claude кнопки и отметки не работают.</div>
+</header>
+<nav><div><a href="#intro">0. Сначала прочтите</a><a href="#prep">1. Перед началом</a><a href="#s2">Занятие 1</a><a href="#s3">Занятие 2</a><a href="#s4">Занятие 3</a><a href="#s5">Между занятиями 3 и 4</a><a href="#s6">Занятия 4–6</a><a href="#s7">Занятие 7</a><a href="#s8">Раздел «Для специалиста»: вторая часть</a><a href="#s9">Второй профиль «Тест 2»</a><a href="#s10">Отчёт</a><a href="#s11">Чего быть не должно</a><a href="#s12">Повтор прежних проверок</a><a href="#s12b">Две проверки правок</a><a href="#s13">Занятие → что увидите</a><a href="#s14">Что из нового за один вечер не увидеть и почему</a><a href="#send">Отправить</a></div></nav>
+
+<section id="intro"><h2>Вводная для владельца</h2>
+<div class="box"><p><b>Сколько времени.</b> Основной маршрут — 7 коротких занятий на профиле «Тест» (около часа с установкой), затем 4–5 коротких занятий на втором профиле «Тест 2» (20 минут), раздел специалиста и отчёт (15 минут). В конце — две проверки правок этой сборки (шаги 55–56): ещё одно занятие на «Тест» и три коротких на третьем профиле, около 15 минут.</p>
+<p><b>Что понадобится.</b> Бумага и ручка для PIN, калькулятор, мессенджер и почта на этом телефоне, секундомер (часы с секундами).</p>
+<p><b>Как отвечать в задании.</b> Сначала коснитесь картинки сверху, потом такой же внизу. На каждое касание приложение ждёт около 5 секунд. Нижние плитки нажимайте без сдвига пальца. Картинку сверху теперь можно нажимать как угодно: со сдвигом, вторым пальцем — лишь бы отпустили палец на ней.</p>
+<p><b>Выход из занятия</b> — только удержанием стрелки слева вверху 1,5 секунды. Кнопка «Назад» телефона в занятии не работает.</p>
+<p><b>Идеально проходить не нужно.</b> Ошибка не ломает проверку — приложение идёт по другой ветке. Ошибок бывает две, и они ведут в разные стороны:</p>
+<div class="scroll"><table><thead><tr><th>Что вы сделали</th><th>Как это видит приложение</th><th>Что будет дальше</th></tr></thead><tbody><tr><td>Коснулись картинки сверху, внизу нажали <b>не ту</b></td><td>«Ошибка»</td><td>В первом занятии проверка сразу заканчивается; следующее занятие — проверка задания попроще. В занятии с цветом — приложение начнёт учить цвету (так и задумано в шаге 21). В обучении — следующий показ с подсказкой и повтор идут на той же картинке сверху (шаги 23 и 55).</td></tr><tr><td><b>Не коснулись картинки сверху</b> (или вообще ничего не нажали). Верхней коснулись, а внизу не успели — считается как ошибка, строка выше</td><td>«Не посмотрел на картинку» — не ошибка</td><td>Один раз за занятие: задание просто заменяется другим (заданий станет на одно больше). Два раза: проверка закрывается, следующее занятие снова начнётся с экрана «Коснись».</td></tr></tbody></table></div>
+<p>В каждом шаге ниже есть строка «Если пошло иначе» — по ней видно, нормальная это ветка или дефект. В конце — таблица «занятие → что увидите» для разных путей.</p>
+<p><b>Правило остановки.</b> Если в шаге 6 или 19 данные не пережили закрытие или перезагрузку — дальше не идите, пришлите результат в чат.</p>
+<p><b>Слова.</b> Задание — один показ «найди такую же». Подсказка — помощь приложения (значок над картинкой, убрать лишние плитки, оставить одну верную). Жетон — звёздочка в ячейке сверху. Игра-награда — короткая игра за полную доску жетонов. Занятие-проверка — занятие без подсказок: приложение смотрит, что ребёнок уже умеет. Знак «принято» — тёмный квадрат вверху экрана на 1 секунду: «ответ принят», но жетона за него нет.</p></div>
+
+</section>
+
+<section id="prep"><h2>Перед началом</h2>
+<div class="box"><b>Установочный файл</b> — ссылку пришлю в чате (в гайде её нет: репозиторий публичный).</div>
+<div class="item" data-id="1">
+  <div class="head"><span class="num">1</span> <span class="title">Установка</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Удалите все старые Talentia. Откройте ссылку на <code>.apk</code>, скачайте и установите (на предупреждение защиты — «Всё равно установить»).</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Приложение установилось, на значке — зелёный динозавр Tali с очками на лбу, голова не срезана. При первом открытии на секунду появляется заставка: Tali целиком на светлом (на тёмной теме телефона — тёмном) фоне.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Не ставится поверх старой — старая не удалена. Старый тестовый профиль в любом случае не годится: задание «По цвету» заменено.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="1" value="ok"> всё так</label>
+    <label><input type="radio" name="1" value="bad"> проблема</label>
+    <label><input type="radio" name="1" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-1" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="2">
+  <div class="head"><span class="num">2</span> <span class="title">Первый экран</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Откройте приложение.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Заставка, затем «Позови взрослого»: Tali, карточка с плюсом, внизу серая строка «Для взрослых». Экран светлый даже при тёмной теме телефона. Русские буквы без квадратиков.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Тёмный экран или квадратики вместо букв — дефект, снимок экрана.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="2" value="ok"> всё так</label>
+    <label><input type="radio" name="2" value="bad"> проблема</label>
+    <label><input type="radio" name="2" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-2" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="3">
+  <div class="head"><span class="num">3</span> <span class="title">Настройка взрослого и PIN</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Для взрослых» → решите пример на калькуляторе → «Дальше» → придумайте PIN из 6 цифр (запишите), повторите → «Даю согласие».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Клавиатура телефона не выезжает, цифры PIN перемешаны, после шестой цифры экран идёт дальше сам. После согласия — «Новый профиль».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>«Не получилось» после согласия — дефект.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="3" value="ok"> всё так</label>
+    <label><input type="radio" name="3" value="bad"> проблема</label>
+    <label><input type="radio" name="3" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-3" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="4">
+  <div class="head"><span class="num">4</span> <span class="title">Профиль «Тест»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Имя «Тест», полоса 5–6, «Создать профиль».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Первый экран с карточкой «Тест».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Выбрали другую полосу — числа в гайде (секунды, число заданий) не совпадут; удалите профиль и создайте заново.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="4" value="ok"> всё так</label>
+    <label><input type="radio" name="4" value="bad"> проблема</label>
+    <label><input type="radio" name="4" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-4" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="5">
+  <div class="head"><span class="num">5</span> <span class="title">Вход в раздел занятий</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Нажмите карточку «Тест», введите PIN.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Карта уроков не открывается: сразу PIN, потом экран «Занятия ABA».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Открылась карта с уроками — это не сборка «только ABA», дальше не идите.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="5" value="ok"> всё так</label>
+    <label><input type="radio" name="5" value="bad"> проблема</label>
+    <label><input type="radio" name="5" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-5" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="6">
+  <div class="head"><span class="num">6</span> <span class="title">Данные переживают закрытие</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Смахните приложение из недавних и откройте снова.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Карточка «Тест» на месте, настройку заново не просит.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p><b>Профиль пропал — дальше не идите.</b></p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="6" value="ok"> всё так</label>
+    <label><input type="radio" name="6" value="bad"> проблема</label>
+    <label><input type="radio" name="6" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-6" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="7">
+  <div class="head"><span class="num">7</span> <span class="title">Согласие на данные практики</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Тест» → PIN → «Прочитать согласие» → «Даю согласие».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>До согласия — «Нужно согласие на данные практики». После — «Сначала знакомство с жетонами — короткое занятие без заданий», «Кто ведёт» — «Не выбрано», кнопка «Начать знакомство». В карточке «Где мы сейчас»: «Знакомство с жетонами: 1 из 2. …».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>«Цели ждут картинок» — дефект сборки, пришлите снимок экрана и дальше не идите.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="7" value="ok"> всё так</label>
+    <label><input type="radio" name="7" value="bad"> проблема</label>
+    <label><input type="radio" name="7" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-7" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="8">
+  <div class="head"><span class="num">8</span> <span class="title">Введение и «Кто ведёт»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Начать знакомство». Если открылось «Как проходят занятия» — пролистайте («Дальше» … «Понятно») и снова нажмите «Начать знакомство». В листе «Кто ведёт занятие?» выберите «Родитель», включите «Обучение у специалиста пройдено», «Готово». Снова «Начать знакомство».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Введение показывается один раз — при первом «Начать». В строке «Кто ведёт» — «Родитель · с обучением». Затем песочный экран «За что играем сегодня?» с тремя разными картинками.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Во введении написано «Занятие длится 5–10 минут» — на деле занятия этой сборки 1–4 минуты; это известное расхождение текста, не дефект проверки.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="8" value="ok"> всё так</label>
+    <label><input type="radio" name="8" value="bad"> проблема</label>
+    <label><input type="radio" name="8" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-8" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="9">
+  <div class="head"><span class="num">9</span> <span class="title">Знакомство с жетонами</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>4 круга, около 3 минут: в каждом коснитесь одной картинки (берите разные) и 10 секунд ничего не нажимайте. Один раз нажмите системную «Назад».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>В каждом круге: выбор, 10 секунд ожидания, жетон въезжает в ячейку и летит в картинку, игра-награда на весь экран около 20 секунд с убывающим кольцом, кончается сама. «Назад» ничего не делает. В конце Tali, «Закончили на сегодня», «Готово».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Не выбрали картинку за 30 секунд — выбирает взрослый («Ребёнок не выбирает — выберите сами»), такое знакомство не засчитывается; это норма.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="9" value="ok"> всё так</label>
+    <label><input type="radio" name="9" value="bad"> проблема</label>
+    <label><input type="radio" name="9" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-9" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="10">
+  <div class="head"><span class="num">10</span> <span class="title">Второе знакомство пропускаем</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Тест» → PIN. Под кнопкой нажмите тихую строку «Знакомство с жетонами уже пройдено».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Статус «Можно начинать», кнопка «Начать занятие». «Где мы сейчас»: «Сначала ребёнок научится просить перерыв карточкой с двумя полосками.» и «Перед первыми заданиями ребёнок учится касаться картинки сверху: на экране только она. Ждите молча — подсказку покажет приложение.»</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Строки нет — в шаге 8 не включено «Обучение у специалиста пройдено». Вместо текста про касание написано «Проверяем, что ребёнок уже умеет: „По форме“» — дефект (экран «Коснись» пропущен).</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="10" value="ok"> всё так</label>
+    <label><input type="radio" name="10" value="bad"> проблема</label>
+    <label><input type="radio" name="10" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-10" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+
+<section id="s2"><h2>Занятие 1 — карточка «перерыв», экран «Коснись», первая проверка</h2>
+
+<div class="item" data-id="11">
+  <div class="head"><span class="num">11</span> <span class="title">Обучение карточке «перерыв»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Начать занятие». Три раза коснитесь квадрата с двумя полосками справа вверху, каждый раз на открывшемся экране нажмите «Возвращаемся». «Пропустить» не нажимайте.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Внизу панель взрослого с подсказками («Коснитесь карточки „перерыв“ сами», «Покажите на неё жестом», «Подождите 10 секунд, потом жест»). Касание открывает перерыв: полоски в кольце 15 секунд, «Возвращаемся». После трёх раз — «За что играем сегодня?».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Порядок «сначала выбор награды, потом карточка» — запишите, это не дефект: порядок относительно выбора награды в этом гайде не перепроверялся.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="11" value="ok"> всё так</label>
+    <label><input type="radio" name="11" value="bad"> проблема</label>
+    <label><input type="radio" name="11" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-11" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="12">
+  <div class="head"><span class="num">12</span> <span class="title">Экран «Коснись»: что на экране</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Выберите награду. На следующем экране ничего не нажимайте и включите секундомер.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Сверху одна картинка (предмет или цветной круг), нижних плиток нет. В панели взрослого две кнопки: «Была подсказка» и «Отказ». Через 4 секунды над картинкой появляется значок-подсказка. Варежки на этом экране не бывает.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Внизу сразу три плитки с фигурами — экран «Коснись» пропущен, дефект.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="12" value="ok"> всё так</label>
+    <label><input type="radio" name="12" value="bad"> проблема</label>
+    <label><input type="radio" name="12" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-12" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="13">
+  <div class="head"><span class="num">13</span> <span class="title">«Коснись»: касание после значка — знак «принято»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На первой картинке, когда значок над ней появился, коснитесь <b>значка</b>, а не картинки.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Касание засчитано. Жетона нет. Вверху по центру на 1 секунду появляется тёмный квадрат — знак «принято». Примерно через 2 секунды после касания — следующая картинка.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Касание значка не сработало — дефект (правка 2026-11-19). Упал жетон — дефект: жетон только за касание без подсказки.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="13" value="ok"> всё так</label>
+    <label><input type="radio" name="13" value="bad"> проблема</label>
+    <label><input type="radio" name="13" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-13" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="14">
+  <div class="head"><span class="num">14</span> <span class="title">«Коснись»: карточка «перерыв» во время похвалы</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На второй картинке снова дождитесь значка (4 секунды), коснитесь <b>картинки</b> и, пока виден квадрат «принято», сразу коснитесь карточки «перерыв» справа вверху.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Вместо следующей картинки открывается перерыв (полоски в кольце, «Возвращаемся»). После «Возвращаемся» экран «Коснись» продолжается с новой картинки.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Касание карточки потерялось и пришла следующая картинка — дефект (правка 2026-11-19). Занятие закончилось сразу после касания карточки — запишите: возможно, сработало правило «просьба о перерыве сразу после прошлого перерыва заканчивает занятие»; для этого места оно не прогонялось.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="14" value="ok"> всё так</label>
+    <label><input type="radio" name="14" value="bad"> проблема</label>
+    <label><input type="radio" name="14" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-14" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="15">
+  <div class="head"><span class="num">15</span> <span class="title">«Коснись»: самостоятельное касание — жетон и игра</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На третьей картинке коснитесь её сразу, в первые 1–3 секунды. Это первое из пяти касаний «сам».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Жетон падает в ячейку (плашки «Держи жетон!» на этом экране нет), и сразу игра-награда на 20 секунд: доска из одной ячейки — игра после каждого жетона. После игры — следующая картинка.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Жетон есть, игры нет — дефект. Игра после каждого касания — норма, хотя экран из-за этого длинный (5 игр по 20 секунд).</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="15" value="ok"> всё так</label>
+    <label><input type="radio" name="15" value="bad"> проблема</label>
+    <label><input type="radio" name="15" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-15" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="16">
+  <div class="head"><span class="num">16</span> <span class="title">«Коснись»: смазанное касание и второй палец</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На четвёртой и пятой картинках (это второе и третье касание «сам»): (а) положите палец на картинку, проведите на сантиметр и отпустите на ней же; (б) держите один палец на пустом месте экрана и вторым коснитесь картинки. Делайте это в первые 3 секунды.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Оба касания засчитаны: жетон и игра, как в шаге 15.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Касание молча не сработало и через 4 секунды вышел значок — дефект (именно это исправляли 2026-11-19). Отпустили палец за пределами картинки — не засчитано, это норма; серия «сам» при этом начнётся заново, запас картинок есть.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="16" value="ok"> всё так</label>
+    <label><input type="radio" name="16" value="bad"> проблема</label>
+    <label><input type="radio" name="16" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-16" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="17">
+  <div class="head"><span class="num">17</span> <span class="title">«Коснись»: когда экран заканчивается</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Ещё два раза коснитесь новой картинки сразу (четвёртое и пятое «сам»).</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Экран пройден после <b>5 самостоятельных касаний подряд</b> (без значка, без «Была подсказка») — сразу после пятого жетона и игры приходят задания с фигурами. Касание после значка серию обнуляет. Всего картинок на экране «Коснись» за занятие — не больше 10; по шагам 13–17 уходит 7, три в запасе.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Израсходовали 10 картинок, а 5 подряд не набралось — заданий в этом занятии не будет: ещё 1–2 картинки с сильной подсказкой и «Закончили на сегодня». Это норма; следующее занятие снова начнётся с «Коснись» (см. таблицу в конце). Чтобы идти по гайду дальше, в следующем занятии коснитесь 5 раз подряд сразу.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="17" value="ok"> всё так</label>
+    <label><input type="radio" name="17" value="bad"> проблема</label>
+    <label><input type="radio" name="17" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-17" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="18">
+  <div class="head"><span class="num">18</span> <span class="title">Первая проверка: фигуры без подсказок</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>5 заданий с фигурами (три плитки внизу). Отвечайте верно: картинка сверху, потом такая же внизу.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Пока не нажата верхняя, нижние в штриховку и не отвечают. Фигуры одного цвета, различаются формой. Верная плитка каждый раз на другом месте, соседние фигуры меняются от задания к заданию. После ответа <b>ничего не происходит</b> (ни жетона, ни квадрата) и примерно <b>через 2 секунды</b> приходит следующее задание. После пятого задания падает <b>жетон за участие</b> (без «Держи жетон!») и начинается игра 20 секунд. Затем «Закончили на сегодня».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><ul><li>Не ту плитку — проверка сразу обрывается: одно задание, где светлая только верная плитка, после него жетон и игра, конец. Норма; дальше по столбцу «неверная плитка в занятии 1» таблицы в конце.</li><li>Один раз не коснулись верхней картинки — заданий будет 6, остальное так же. Верхней коснулись, а внизу не успели — проверка обрывается, как от неверной плитки. Норма.</li><li>Ничего не нажали два раза — проверка закрывается, задание с подсказкой, жетон, игра, конец; следующее занятие начнётся с «Коснись». Норма.</li><li>Пауза между заданиями 5 секунд вместо 2 — дефект (или в разделе специалиста включено «5 с»).</li></ul></div></div>
+  <div class="mark">
+    <label><input type="radio" name="18" value="ok"> всё так</label>
+    <label><input type="radio" name="18" value="bad"> проблема</label>
+    <label><input type="radio" name="18" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-18" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="19">
+  <div class="head"><span class="num">19</span> <span class="title">Перезагрузка</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Перезагрузите телефон. Talentia → «Тест» → PIN.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Профиль, PIN и согласие на месте, «Можно начинать». В «Целях»: «Занятие сегодня: проб — 5, самостоятельно — 5» (при ошибках числа другие — например, «проб — 4»). Строки «Похожие предметы» в «Целях» <b>нет</b> — целей четыре: «Одинаковые из двух», «Одинаковые из трёх», «По форме», «По цвету». «Где мы сейчас»: «Первые попытки „По цвету“ без помощи и без жетонов — чтобы понять, с чего начать учить.»</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p><b>Профиль или пробы пропали — дальше не идите.</b> Есть «Похожие предметы» — дефект. Текст «Проверяем, что ребёнок уже умеет: „Одинаковые из трёх“» — в шаге 18 была неверная плитка, это норма.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="19" value="ok"> всё так</label>
+    <label><input type="radio" name="19" value="bad"> проблема</label>
+    <label><input type="radio" name="19" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-19" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+
+<section id="s3"><h2>Занятие 2 — проверка цвета и одна нарочная ошибка</h2>
+
+<div class="item" data-id="20">
+  <div class="head"><span class="num">20</span> <span class="title">Цвет из трёх, знакомое вперемешку</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Начать занятие», выберите награду. Первые два задания (фигуры) ответьте верно.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Экрана «Коснись» больше нет. Всего в занятии 13 заданий: 2 с фигурами, потом цветные круги чередуются с фигурами (5 с цветом, 4 с фигурами), в конце 2 с предметами (из двух плиток и из трёх). У цвета три круга внизу из пяти цветов (красно-оранжевый, синий, зелёный, фиолетовый, голубой); синий и голубой вместе не стоят. После верного ответа на <b>фигуры</b> — квадрат «принято» на 1 секунду; после ответа на <b>цвет</b> — ничего. Пауза между заданиями около 2 секунд.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Снова экран «Коснись» — в занятии 1 он не был пройден или было два «не нажал»; норма, пройдите его. Заданий около 5 и все с предметами — в занятии 1 была неверная плитка; норма.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="20" value="ok"> всё так</label>
+    <label><input type="radio" name="20" value="bad"> проблема</label>
+    <label><input type="radio" name="20" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-20" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="21">
+  <div class="head"><span class="num">21</span> <span class="title">Нарочная ошибка на первом задании с цветом</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На третьем задании занятия (первые цветные круги) коснитесь круга сверху, а внизу нажмите <b>не тот</b> цвет. Остальные задания отвечайте верно.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>После ошибки ничего не происходит, занятие продолжается (ещё 10 заданий). После последнего задания с цветом — жетон за участие и игра 20 секунд, потом два задания с предметами и «Закончили на сегодня». Жетон в занятии один; иногда второй жетон с игрой приходит после последнего задания — норма.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Занятие оборвалось сразу после ошибки — запишите номер задания; в этом занятии ошибка проверку обрывать не должна. Ответили всё верно — тоже норма, но тогда приложение не будет учить цвету: вы на пути «всё верно», переходите к разделу «Второй профиль» (вперемешку будет в занятии 3), а подсказки, перерыв и «освоенное вперемешку» на этом профиле не увидите.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="21" value="ok"> всё так</label>
+    <label><input type="radio" name="21" value="bad"> проблема</label>
+    <label><input type="radio" name="21" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-21" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+
+<section id="s4"><h2>Занятие 3 — обучение с подсказкой, жетоны, игра перед перерывом, расписание</h2>
+
+<div class="item" data-id="22">
+  <div class="head"><span class="num">22</span> <span class="title">«Где мы сейчас» перед занятием</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Тест» → PIN, прочтите карточку «Где мы сейчас».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>«Учимся: „По цвету“. Приложение само подсказывает и постепенно убирает подсказки. За верные ответы — жетоны и игра.», «В середине — перерыв до минуты.», «На этом занятии будут жетоны.» В «Целях» у «По цвету» — «учим».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>«Повторяем освоенное: По форме, По цвету.» — в шаге 21 ошибки не было (путь «всё верно»).</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="22" value="ok"> всё так</label>
+    <label><input type="radio" name="22" value="bad"> проблема</label>
+    <label><input type="radio" name="22" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-22" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="23">
+  <div class="head"><span class="num">23</span> <span class="title">Подсказка и жетон за каждый ответ</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Начать занятие», награда. Два задания с предметами (три плитки) ответьте верно. Дальше 5 заданий с цветом: на первых двух над кругом сверху сразу стоит значок-подсказка — отвечайте верно.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>После предметов — квадрат «принято». После каждого верного ответа на цвет — «Держи жетон!», жетон в ячейку и игра 20 секунд. На третьем–пятом задании с цветом значка уже нет.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Ошиблись в обучении — следующий показ идёт с <b>той же картинкой сверху</b>: светлая только верная плитка, соседние цвета могут быть другими; после ответа квадрат «принято», жетона нет. Затем одно задание-отвлечение с предметами и повтор — <b>снова та же картинка сверху</b>: если ошибка была на первых двух цветах, повтор со значком, если на третьем — уже без подсказки; за верный ответ жетон и игра. Заданий в занятии станет 11 вместо 8. Норма. Сверху в показе с подсказкой или в повторе другая картинка — дефект (правка 2026-11-23).</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="23" value="ok"> всё так</label>
+    <label><input type="radio" name="23" value="bad"> проблема</label>
+    <label><input type="radio" name="23" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-23" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="24">
+  <div class="head"><span class="num">24</span> <span class="title">Игра перед перерывом, потом перерыв с расписанием</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>После пятого задания с цветом ничего не нажимайте.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Порядок: жетон → <b>игра 20 секунд</b> → <b>потом</b> экран перерыва. На перерыве: полоски в убывающем кольце (60 секунд), под кольцом полоса-расписание — картинка «задание → доска жетонов с картинкой награды» и мини-плитки оставшихся отрезков (здесь одна — «последнее»). Расписание не кнопка: на касание чуть сжимается и ничего не делает. «Возвращаемся» работает сразу, через 60 секунд у неё толстая рамка.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Сначала перерыв, а игра после него — дефект (порядок решения 16). Расписания под кольцом нет — дефект. Таймера-цифр в расписании быть не должно.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="24" value="ok"> всё так</label>
+    <label><input type="radio" name="24" value="bad"> проблема</label>
+    <label><input type="radio" name="24" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-24" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="25">
+  <div class="head"><span class="num">25</span> <span class="title">Конец занятия 3</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Возвращаемся», ответьте на последнее задание (фигуры).</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>«Закончили на сегодня» с Tali. Всего 8 заданий, 5 жетонов, 5 игр, около 4 минут вместе с перерывом. «Готово» первую секунду не нажимается.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Занятие оборвалось без экрана «Закончили на сегодня» — дефект, снимок экрана. Экран «Закончили» показан дважды — дефект.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="25" value="ok"> всё так</label>
+    <label><input type="radio" name="25" value="bad"> проблема</label>
+    <label><input type="radio" name="25" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-25" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+
+<section id="s5"><h2>Между занятиями 3 и 4 — раздел «Для специалиста»: первая часть</h2>
+
+<div class="item" data-id="26">
+  <div class="head"><span class="num">26</span> <span class="title">Вход в раздел</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Тест» → PIN → прокрутите «Занятия ABA» вниз до карточки «Для специалиста» → «Настройки специалиста» → PIN.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Под строкой подпись «Параметры занятий, наблюдатели и отметки специалиста — за PIN.» Открывается экран «Для специалиста», сверху: «Изменения записываются от имени специалиста на доверии: приложение не проверяет, кто держит телефон.» Карточки: «Параметры занятия», «Награда и наблюдатели», «Отметки», «Что видит приложение», «Журнал изменений».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Строки «Настройки специалиста» нет — проверьте, что согласие «Действует». Вошли без PIN сразу после входа в раздел занятий — норма (PIN свежий).</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="26" value="ok"> всё так</label>
+    <label><input type="radio" name="26" value="bad"> проблема</label>
+    <label><input type="radio" name="26" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-26" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="27">
+  <div class="head"><span class="num">27</span> <span class="title">Переключатели — что есть</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Ничего не меняя, прочтите карточку «Параметры занятия».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Шесть переключателей: «Полоса параметров» (Как в профиле / 5–6 / 7 / 8 / 9–10); «Длительность занятия» (По умолчанию / 5 мин / 10 мин / 15 мин); «Целей в обучении за занятие» (1 / 2, выбрано 2); <b>«Пауза после ответа без жетона» (2 с / 5 с, выбрано 2 с)</b>; <b>«Освоенное вперемешку в блоке» (Да / Нет, выбрано Да)</b>; «Время на ответ: сопоставить» (По умолчанию и значения в секундах). Внизу: «Не меняются: критерий освоения, размер блока, потолок ожидания подсказки, усиление подсказок, правила жетонов.»</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Нет двух выделенных переключателей — сборка старее <code>26d57a1</code>.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="27" value="ok"> всё так</label>
+    <label><input type="radio" name="27" value="bad"> проблема</label>
+    <label><input type="radio" name="27" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-27" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="28">
+  <div class="head"><span class="num">28</span> <span class="title">«Что видит приложение» и пустой журнал</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Прокрутите вниз.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>«Доска жетонов: ступень 1». Строки целей, например «По цвету — обучение» и под ней «Старт с подсказки уровня 0 из 4 · задержка до подсказки … с». «Особых событий в занятиях не было.» В «Отметках» — «Сейчас отмечать нечего.» В «Журнале изменений» — одна-две строки с пометкой «(родитель)» (вы включали «Обучение у специалиста пройдено» в шаге 8) или «Изменений пока не было.»</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Любой английский текст или ключ вида <code>parent.aba.spec…</code> на экране — дефект.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="28" value="ok"> всё так</label>
+    <label><input type="radio" name="28" value="bad"> проблема</label>
+    <label><input type="radio" name="28" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-28" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="29">
+  <div class="head"><span class="num">29</span> <span class="title">Включить «Награду от взрослого»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>В карточке «Награда и наблюдатели» включите «Награда от взрослого» (PIN попросит, если он уже не свежий).</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Подпись: «В занятии „Со взрослым“ среди наград появится ваша: что дать, решаете вы; что именно вы дали, приложение не записывает». В «Журнале изменений» новая строка: «&lt;сегодняшняя дата&gt; · награда от взрослого: было нет, стало да». В журнале — только день, без часов и минут.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Строки в журнале нет — дефект.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="29" value="ok"> всё так</label>
+    <label><input type="radio" name="29" value="bad"> проблема</label>
+    <label><input type="radio" name="29" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-29" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+
+<section id="s6"><h2>Занятия 4–6 — «награда от взрослого», доска растёт</h2>
+
+<div class="item" data-id="30">
+  <div class="head"><span class="num">30</span> <span class="title">«Награда от взрослого» в занятии (4, 5 или 6 — где появится)</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Начать занятие». Если среди трёх картинок есть значок-подарок «Награда от взрослого» — выберите его. Отвечайте верно. Удобнее всего проверять на занятии 5 или 6: в занятии 4 доска из одной ячейки, и подарок придёт до шести раз; удержать «Готово» достаточно один раз, остальные кончатся сами через 20 секунд.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>После полной доски вместо игры — экран со значком-подарком и подсказкой взрослому: «Дайте ребёнку свою награду: игрушку, лакомство, игру. Удерживайте „Готово“, когда закончите». Короткое нажатие «Готово» не заканчивает — в кнопке появляется «Держите, чтобы закончить». Удержание <b>1,5 секунды</b> (первые 0,3 секунды без отклика) возвращает к заданиям.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Подарка среди трёх картинок нет — норма: он попадает в выбор не каждый раз и не больше одного раза в тройке. Не появился за три занятия — запишите. «Готово» сработало от короткого касания — дефект.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="30" value="ok"> всё так</label>
+    <label><input type="radio" name="30" value="bad"> проблема</label>
+    <label><input type="radio" name="30" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-30" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="31">
+  <div class="head"><span class="num">31</span> <span class="title">Занятие 4: без подсказок, задание на новых карточках</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Пройдите занятие верно до конца.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>9 заданий: 2 с предметами, 5 с цветом <b>без значка</b>, перерыв (перед ним — игра), после перерыва одно задание с цветными <b>квадратами</b> вместо кругов (новые карточки) и одно с предметами или фигурами. Жетон и игра после каждого верного ответа на цвет.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Значок-подсказка остался — в занятии 3 были ошибки на цвете; норма.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="31" value="ok"> всё так</label>
+    <label><input type="radio" name="31" value="bad"> проблема</label>
+    <label><input type="radio" name="31" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-31" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="32">
+  <div class="head"><span class="num">32</span> <span class="title">Занятие 5: доска из двух ячеек, пауза после жетона 5 секунд</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Начать занятие», отвечайте верно. Засеките паузу после жетона, который <b>не</b> заполнил доску.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Сверху две ячейки. Игра — после каждого второго жетона. После жетона, не заполнившего доску, следующее задание приходит примерно <b>через 5 секунд</b>; после ответа без жетона (квадрат «принято» или ничего) — <b>через 2 секунды</b>. Первое задание занятия (предметы) даёт жетон «Держи жетон!» — один раз за занятие. Перерыв — после пятого задания с цветом; если доска к нему полна — сначала игра.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Ячейка всё ещё одна — в занятиях 3–4 было меньше двух игр или занятие прерывалось; пройдите ещё одно. Пауза после жетона 2 секунды — дефект.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="32" value="ok"> всё так</label>
+    <label><input type="radio" name="32" value="bad"> проблема</label>
+    <label><input type="radio" name="32" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-32" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="33">
+  <div class="head"><span class="num">33</span> <span class="title">Занятие 6: то же, доска вырастет до трёх</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Пройдите занятие верно.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Как занятие 5 (9 заданий, 4 игры), но одна ячейка занята с самого начала, и игра приходит уже после первого задания. После него в разделе специалиста — «Доска жетонов: ступень 3».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Ступень осталась 2 — нужно ещё одно-два занятия с двумя играми в каждом; норма. Шаг 34 начинайте, только когда ступень 3.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="33" value="ok"> всё так</label>
+    <label><input type="radio" name="33" value="bad"> проблема</label>
+    <label><input type="radio" name="33" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-33" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+
+<section id="s7"><h2>Занятие 7 — «освоенное вперемешку»</h2>
+
+<div class="item" data-id="34">
+  <div class="head"><span class="num">34</span> <span class="title">Освоенное между заданиями с цветом</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Начать занятие», отвечайте верно и считайте задания.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Сверху три ячейки, одна уже занята с прошлого занятия. 10 заданий в таком порядке: 2 с предметами (разминка) → 2 с цветом → <b>1 с предметами</b> → 2 с цветом → <b>1 с предметами</b> → 1 с цветом → игра → перерыв → 1 с цветными квадратами. Два выделенных задания — и есть «освоенное вперемешку»: предметы посреди цветов, после них квадрат «принято», жетона нет. Жетоны — за цвет. Доска из трёх заполняется, но <b>игра одна — перед перерывом, 40 секунд</b>.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Заданий 8 и предметов посреди цвета нет — либо доска ещё не из трёх ячеек (шаг 33), либо в разделе специалиста стоит «Нет», либо на цвете были ошибки и вернулась подсказка сильнее значка. Всё это норма; дефект — только если ячеек три, переключатель «Да», подсказок нет, а вставок нет.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="34" value="ok"> всё так</label>
+    <label><input type="radio" name="34" value="bad"> проблема</label>
+    <label><input type="radio" name="34" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-34" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="35">
+  <div class="head"><span class="num">35</span> <span class="title">Жетоны сверх полной доски — записать, что видно</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>В том же занятии следите за доской после третьего жетона.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Находка прогона, а не ожидание: до единственной игры на доске из трёх ячеек набирается 7 жетонов (один с прошлого занятия, один за разминку, пять за цвет). Доска полна уже после первого верного цвета; дальше по коду видны «Держи жетон!» и три полные ячейки, ничего не падает. Проверять необязательно — вопрос методисту.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Запишите, что именно было на 4–6-м верном ответе на цвет: плашка «Держи жетон!» при уже полной доске, жетон без ячейки или ничего. Это вопрос к разбору (передан в отчёте разработчику), занятие продолжайте.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="35" value="ok"> всё так</label>
+    <label><input type="radio" name="35" value="bad"> проблема</label>
+    <label><input type="radio" name="35" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-35" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+
+<section id="s8"><h2>Раздел «Для специалиста»: вторая часть — «5 с» и «Нет»</h2>
+
+<div class="item" data-id="36">
+  <div class="head"><span class="num">36</span> <span class="title">Переключить паузу и «вперемешку»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Настройки специалиста» → PIN. «Пауза после ответа без жетона» → «5 с». «Освоенное вперемешку в блоке» → «Нет».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>В «Журнале изменений» две новые строки: «&lt;дата&gt; · пауза после ответа без жетона: было 2 с, стало 5 с» и «&lt;дата&gt; · освоенное вперемешку: было Да, стало Нет». Значения словами, не «по умолчанию» и не <code>true/false</code>.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>«было по умолчанию, стало да» — дефект (исправлялось в №206).</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="36" value="ok"> всё так</label>
+    <label><input type="radio" name="36" value="bad"> проблема</label>
+    <label><input type="radio" name="36" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-36" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="37">
+  <div class="head"><span class="num">37</span> <span class="title">Занятие 8 с новыми условиями</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Начать занятие», отвечайте верно, засеките паузу после <b>второго</b> задания с предметами в начале (за первое бывает жетон, за второе — только квадрат «принято»).</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>После ответа без жетона следующее задание приходит через <b>5 секунд</b> (квадрат «принято» гаснет через 1 секунду, задание стоит до четвёртой секунды, пустые плитки — только последнюю секунду). Заданий <b>8</b> вместо 10: предметов посреди цвета нет. Остальное как в занятии 7.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Пауза осталась 2 секунды или вставки остались — дефект: параметры специалиста не дошли до занятия.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="37" value="ok"> всё так</label>
+    <label><input type="radio" name="37" value="bad"> проблема</label>
+    <label><input type="radio" name="37" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-37" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="38">
+  <div class="head"><span class="num">38</span> <span class="title">Вернуть условия</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Верните «2 с» и «Да».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Ещё две строки в журнале: «было 5 с, стало 2 с», «было Нет, стало Да». Всего в журнале теперь не меньше пяти ваших строк.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Старые строки пропали — дефект: журнал только дописывается.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="38" value="ok"> всё так</label>
+    <label><input type="radio" name="38" value="bad"> проблема</label>
+    <label><input type="radio" name="38" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-38" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+
+<section id="s9"><h2>Второй профиль «Тест 2» — «Отказ» на экране «Коснись» и блок «форма + цвет»</h2>
+<p>Смешанный блок «форма + цвет» появляется только когда и форма, и цвет освоены. На профиле «Тест» цвет теперь в обучении (освоение — не раньше трёх занятий в разные дни), поэтому блок смотрим на втором профиле, где на все задания отвечаем верно.</p>
+<div class="item" data-id="39">
+  <div class="head"><span class="num">39</span> <span class="title">Создать «Тест 2» и дойти до занятия</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На первом экране карточка с плюсом → «Тест 2», полоса 5–6. Дальше как шаги 5, 7–11: согласие, «Кто ведёт» с обучением, одно знакомство, «Знакомство с жетонами уже пройдено», карточка «перерыв».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Всё как на первом профиле; введение «Как проходят занятия» второй раз не показывается.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Карточки с плюсом нет или второй профиль не создаётся — запишите. Запасной ход: после отчёта (шаги 45–48) удалите приложение, поставьте заново и пройдите этот раздел на новом профиле.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="39" value="ok"> всё так</label>
+    <label><input type="radio" name="39" value="bad"> проблема</label>
+    <label><input type="radio" name="39" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-39" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="40">
+  <div class="head"><span class="num">40</span> <span class="title">«Отказ» во время похвалы на экране «Коснись»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>В первом занятии «Тест 2» на первой картинке экрана «Коснись» дождитесь значка (4 секунды), коснитесь картинки и, пока виден квадрат «принято», нажмите «Отказ».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Во время похвалы в панели остаётся одна кнопка «Отказ», она нажимается. Занятие сразу заканчивается («Закончили на сегодня»), новых картинок и заданий нет. В «Целях»: «Занятие сегодня: без проб». Следующее занятие снова начнётся с «Коснись».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Нажатие «Отказ» во время похвалы ничего не сделало и пришла следующая картинка — дефект (правка 2026-11-19). Вместо конца занятия — пустой экран на 30 секунд с толстой рамкой у карточки «перерыв» — запишите: по коду это поведение «Отказа» до касания (шаг 41), а не во время похвалы.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="40" value="ok"> всё так</label>
+    <label><input type="radio" name="40" value="bad"> проблема</label>
+    <label><input type="radio" name="40" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-40" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="41">
+  <div class="head"><span class="num">41</span> <span class="title">«Отказ» до касания (необязательно, +1 короткое занятие)</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>В следующем занятии «Тест 2» на первой же картинке «Коснись», ничего не касаясь, нажмите «Отказ». Если пропускаете этот шаг — номера занятий в шагах 42–43 уменьшите на один.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Картинка исчезает, у карточки «перерыв» толстая рамка, пустой экран 30 секунд; первые 10 секунд в панели «Покажите на карточку жестом, не уговаривайте». Затем занятие заканчивается — заданий в нём нет («Закончили на сегодня», меньше минуты).</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>После паузы пошли задания с фигурами — дефект: без пройденного экрана «Коснись» заданий быть не должно.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="41" value="ok"> всё так</label>
+    <label><input type="radio" name="41" value="bad"> проблема</label>
+    <label><input type="radio" name="41" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-41" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="42">
+  <div class="head"><span class="num">42</span> <span class="title">Занятия 3 и 4 на «Тест 2» — всё верно</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Занятие 3: 5 касаний сразу на «Коснись», 5 фигур верно. Занятие 4: все 13 заданий верно (на цвете не ошибаться).</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Занятие 3 — как шаги 15, 17, 18 (6 жетонов, 6 игр). Занятие 4 — как шаг 20, один жетон за участие. После него в «Целях» у «По форме» и «По цвету» — «освоено отдельно, ждёт проверки вперемешку»; «Где мы сейчас»: «Повторяем освоенное: По форме, По цвету.»</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>У «По цвету» — «учим»: была ошибка на цвете; блок на этом профиле сегодня не появится.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="42" value="ok"> всё так</label>
+    <label><input type="radio" name="42" value="bad"> проблема</label>
+    <label><input type="radio" name="42" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-42" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="43">
+  <div class="head"><span class="num">43</span> <span class="title">Занятие 5 на «Тест 2» — блок «форма + цвет»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Начать занятие», отвечайте верно.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>12 заданий: 2 с предметами (из двух плиток), затем <b>10 заданий, где фигуры и цвета идут вперемешку</b> — 5 и 5, одно и то же не больше двух раз подряд, без подсказок. Жетон не за каждый ответ (2–4 за блок), после каждого жетона игра 20 секунд; после ответа без жетона — квадрат «принято». Планового перерыва в этом занятии может не быть.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Ошибка в блоке — приложение ничего не говорит; блок в этот день просто не засчитается. «Освоено» у формы и цвета появится только после двух таких блоков в <b>разные дни</b> — в один вечер не увидеть.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="43" value="ok"> всё так</label>
+    <label><input type="radio" name="43" value="bad"> проблема</label>
+    <label><input type="radio" name="43" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-43" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="44">
+  <div class="head"><span class="num">44</span> <span class="title">Короткие занятия после блока — норма</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Если начнёте в тот же день ещё занятие на «Тест 2» — посмотрите его длину и карточку «Где мы сейчас».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Следующие два занятия в тот же день — по 4 задания, дальше — по 2 задания без жетонов и без игры (10–15 секунд), сразу «Закончили на сегодня». В карточке «Где мы сейчас» текста о следующем занятии может не быть вовсе — только строка «Как проходят занятия».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Это не поломка, но запишите впечатление: пустая карточка и занятие из двух заданий — находка для разбора.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="44" value="ok"> всё так</label>
+    <label><input type="radio" name="44" value="bad"> проблема</label>
+    <label><input type="radio" name="44" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-44" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+
+<section id="s10"><h2>Отчёт</h2>
+
+<div class="item" data-id="45">
+  <div class="head"><span class="num">45</span> <span class="title">Выгрузить «Отчёт специалисту»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Вернитесь на профиль «Тест» → PIN → карточка «Для специалиста» → «Отчёт специалисту» → отправьте себе в мессенджер.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Попросит PIN, «Готовится…», системное окно «Поделиться». Файл <code>talentia-aba-&lt;сегодня&gt;.html</code>. После возврата снова спросит PIN — так и задумано; подпись «Файл передан…» вы, скорее всего, не застанете. Под строками подпись, начинающаяся с «Что уходит: цели, подсказки, итоги занятий и выбор наград — без имени ребёнка…».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>«Не удалось собрать файл» — дефект. «Сначала обновите согласие» — прочитайте согласие заново.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="45" value="ok"> всё так</label>
+    <label><input type="radio" name="45" value="bad"> проблема</label>
+    <label><input type="radio" name="45" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-45" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="46">
+  <div class="head"><span class="num">46</span> <span class="title">Выгрузить «Файл данных»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Сразу нажмите вторую строку «Файл данных» → отправьте себе на почту.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Файл <code>talentia-aba-&lt;сегодня&gt;.json</code>, размер не нулевой. Первый файл (отчёт) при этом в мессенджере открывается — вторая кнопка его не стирает.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Один из файлов пришёл пустым — дефект, напишите, в какое приложение отправляли.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="46" value="ok"> всё так</label>
+    <label><input type="radio" name="46" value="bad"> проблема</label>
+    <label><input type="radio" name="46" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-46" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="47">
+  <div class="head"><span class="num">47</span> <span class="title">Что в отчёте (лист)</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Откройте <code>.html</code> в браузере телефона или компьютера.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Заголовок «Отчёт по домашней практике». «Ребёнок: Р1 (имени в файле нет)» — слова «Тест» нигде нет. Период, «занятий: N», «ведёт: …», строка про знакомство с жетонами. Строка условий: «условия занятий: по умолчанию для полосы профиля» (вы вернули 2 с и «Да»). Раздел «Задания» — по каждому заданию состояние и столбики по занятиям, на графике точечная вертикальная линия с датой в день смены условий. Таблица «Занятия»: Дата, Длительность, Обучающих попыток, Проб на новых карточках, Перерывов, Отмечен „Отказ“, Заметка. «Сигналы». Таблица <b>«Изменения условий»</b>: столбцы «Кто / Что изменено / Было / Стало», в ней ваши строки: «пауза после ответа без жетона — 2 с → 5 с» и обратно, «освоенное вперемешку — да → нет» и обратно, «награда от взрослого — нет → да»; в столбце «Кто» — «специалист (со слов)» или «родитель (со слов)». Внизу: «Полные записи — в файле данных talentia-aba-….json».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Строки «Похожие предметы» в «Заданиях» быть не должно. Задание с названием вида «Задание „match-…“ (нет в каталоге этой версии)» — дефект.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="47" value="ok"> всё так</label>
+    <label><input type="radio" name="47" value="bad"> проблема</label>
+    <label><input type="radio" name="47" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-47" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="48">
+  <div class="head"><span class="num">48</span> <span class="title">Только дни, без времени</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>В отчёте просмотрите все даты. В <code>.json</code> поищите «Тест».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Даты вида «19.11» или «19.11.2026», часов и минут нет нигде; есть пояснение «Время суток в файле не хранится — только дни». Поиск «Тест» в <code>.json</code> ничего не находит.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Нашли время суток (вида <code>T18:30</code> или «18:30») — пришлите строку: это вопрос приватности.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="48" value="ok"> всё так</label>
+    <label><input type="radio" name="48" value="bad"> проблема</label>
+    <label><input type="radio" name="48" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-48" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+
+<section id="s11"><h2>Чего быть не должно</h2>
+
+<div class="item" data-id="49">
+  <div class="head"><span class="num">49</span> <span class="title">«Похожие предметы»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>За весь вечер следите за «Целями», занятиями и отчётом.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Цели «Похожие предметы» нет нигде: ни в «Целях» (даже «впереди»), ни в занятиях (картинка сверху всегда точно такая же, как верная внизу), ни в отчёте, ни в разделе специалиста.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Появилась — дефект: цель закрыта, пока нет вторых рисунков.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="49" value="ok"> всё так</label>
+    <label><input type="radio" name="49" value="bad"> проблема</label>
+    <label><input type="radio" name="49" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-49" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="50">
+  <div class="head"><span class="num">50</span> <span class="title">Общий список</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Отметьте, если видели хоть раз.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><ul><li>тёмный экран;</li><li>переключатель «Со взрослым» / «Сам»;</li><li>жетон или «Держи жетон!» за задание занятия-проверки (кроме одного жетона за участие в конце блока и последнего задания занятия 2);</li><li>квадрат «принято» дольше 1–1,5 секунды или одновременно с жетоном;</li><li>слова «неверно», красный цвет, звук ошибки после неверной плитки;</li><li>отнятые жетоны;</li><li>одна и та же тройка плиток два задания подряд у одного вида заданий; яблоко и груша или варежка и носок в одном задании;</li><li>при выборе из двух — верная больше трёх раз подряд на одной стороне;</li><li>синий и голубой круг в одном задании;</li><li>время суток в журнале специалиста и в файлах;</li><li>английский текст или служебные ключи на экране;</li><li>обрыв занятия без экрана «Закончили на сегодня» (кроме выхода удержанием).</li></ul></div></div>
+  
+  <div class="mark">
+    <label><input type="radio" name="50" value="ok"> всё так</label>
+    <label><input type="radio" name="50" value="bad"> проблема</label>
+    <label><input type="radio" name="50" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-50" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+
+<section id="s12"><h2>Повтор прежних проверок — по желанию</h2>
+<p>15 ноября по прежнему гайду (<code>docs/audit/phone-test-guide-2026-11-13.html</code>, разделы 4–6) проверены семь игр-наград (их код не менялся), сворачивание и смахивание. Выход удержанием, плановый перерыв, обмен, «Назад» в перерыве, спокойный режим и тёмная тема тогда пропущены или не увидены, а экран занятия с тех пор изменился — поэтому четыре проверки ниже пройти нужно.</p>
+<div class="item" data-id="51">
+  <div class="head"><span class="num">51</span> <span class="title">Свернуть и вернуться</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>В любом занятии на задании запомните картинки, сверните приложение кнопкой «Домой», через 30 секунд вернитесь из списка недавних и ответьте.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>То же задание с теми же плитками, PIN не спрашивает, ответ принят, занятие идёт дальше.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Вернулись позже чем через 2 минуты — сначала будет новый выбор награды, потом то же задание; это норма. Приложение перезапустилось или задание другое — дефект.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="51" value="ok"> всё так</label>
+    <label><input type="radio" name="51" value="bad"> проблема</label>
+    <label><input type="radio" name="51" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-51" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="52">
+  <div class="head"><span class="num">52</span> <span class="title">Смахнуть приложение посреди занятия</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Посреди занятия смахните приложение из списка недавних. Откройте заново → «Тест» → PIN.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>В «Занятиях ABA» — «Занятие не закончено» и кнопки «Продолжить занятие» / «Закончить без продолжения». «Продолжить» открывает занятие.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Занятие пропало без этой карточки — дефект.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="52" value="ok"> всё так</label>
+    <label><input type="radio" name="52" value="bad"> проблема</label>
+    <label><input type="radio" name="52" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-52" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="53">
+  <div class="head"><span class="num">53</span> <span class="title">Выход удержанием и «Назад»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>В занятии нажмите системную «Назад» и проведите от края экрана; потом коротко коснитесь стрелки слева вверху; потом удержите её: почти сразу появится кольцо — не отпускайте, пока экран не сменится (1,5 секунды).</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>«Назад» и жест ничего не делают. Короткое касание стрелки — значок пальца («держите»). Удержание — выход на первый экран «Позови взрослого».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Занятие закрылось от «Назад» или короткого касания — дефект.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="53" value="ok"> всё так</label>
+    <label><input type="radio" name="53" value="bad"> проблема</label>
+    <label><input type="radio" name="53" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-53" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="54">
+  <div class="head"><span class="num">54</span> <span class="title">Спокойный режим</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Первый экран → серая строка «Для взрослых» → PIN → если профилей несколько — выберите ребёнка сверху → под заголовком «Настройки ребёнка» строка «Возрастная полоса» → включите «Спокойный режим». Начните новое занятие (режим действует со следующего занятия).</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Жетон появляется в ячейке без полёта, экраны меняются без анимации, игры-награды спокойнее (вертушка медленнее, пузырей не больше трёх). Квадрат «принято» появляется так же, на 1 секунду.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Анимации остались прежними — запишите, в каком занятии включали режим. После проверки режим можно выключить.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="54" value="ok"> всё так</label>
+    <label><input type="radio" name="54" value="bad"> проблема</label>
+    <label><input type="radio" name="54" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-54" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+
+<section id="s12b"><h2>Две проверки правок сборки 2026-11-23</h2>
+<div class="box">В этой сборке две правки по итогам аудита заданий: (А) после неверного ответа показ с подсказкой и повтор идут на той же картинке сверху; (Б) занятие «Со взрослым» не кончается на ошибке без награды. Шаг 55 — на профиле «Тест», шаг 56 — на новом профиле, три коротких занятия (около 10 минут).</div>
+<div class="item" data-id="55">
+  <div class="head"><span class="num">55</span> <span class="title">Правка А: исправление ошибки — на той же картинке</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На профиле «Тест» начните ещё одно занятие (по счёту девятое; условия в разделе специалиста — возвращённые в шаге 38). Первые два задания (предметы или фигуры) ответьте верно. На третьем задании — первые цветные круги — коснитесь круга сверху, <b>запомните его цвет</b> и внизу нажмите не тот цвет. Дальше отвечайте верно.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Сразу следующий показ — <b>с тем же цветом сверху</b>: внизу светлая только верная плитка, соседние цвета могут быть другими. После ответа — квадрат «принято», жетона нет. Потом одно задание-отвлечение (предметы или фигуры), после него квадрат «принято». Потом повтор — <b>снова тот же цвет сверху</b>, уже без подсказки, три обычные плитки; за верный ответ «Держи жетон!». В следующих заданиях цвет сверху снова выбирается как обычно. Всего в занятии 13 заданий вместо 10.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>В показе с подсказкой или в повторе сверху другой цвет — дефект (правка 2026-11-23): запишите, какой цвет был в ошибке и какой пришёл. Верная плитка стоит на другом месте или соседние цвета другие — норма.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="55" value="ok"> всё так</label>
+    <label><input type="radio" name="55" value="bad"> проблема</label>
+    <label><input type="radio" name="55" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-55" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="56">
+  <div class="head"><span class="num">56</span> <span class="title">Правка Б: занятие не кончается на ошибке без награды</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Создайте третий профиль «Тест 3», полоса 5–6, и дойдите до занятия как в шаге 39 (согласие, «Кто ведёт», одно знакомство, карточка «перерыв»). <b>Занятие 1:</b> на «Коснись» 5 касаний сразу; из пяти заданий с фигурами четыре верно, в пятом — не ту плитку. <b>Занятие 2:</b> все 5 заданий (предметы, три плитки) верно. <b>Занятие 3:</b> четыре задания с фигурами верно, в пятом — не ту плитку; шестое (предметы, две плитки) верно; в седьмом (предметы, три плитки) — не ту плитку.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Занятие 1: после ошибки одно задание с фигурами, где светлая только верная плитка, затем жетон за участие и игра; всего 6 заданий. Занятие 2: 5 заданий, после пятого жетон за участие и игра 20 секунд. <b>Занятие 3:</b> после ошибок в пятом и седьмом заданиях ничего не происходит (ни жетона, ни квадрата), но занятие после седьмого не заканчивается — приходит <b>восьмое задание</b>: фигуры, светлая только верная плитка. После ответа — жетон за участие (без «Держи жетон!») и игра 20 секунд, затем «Закончили на сегодня». В занятии 3 всего 8 заданий, 1 жетон, 1 игра.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>После седьмого задания сразу «Закончили на сегодня», без жетона и игры — дефект (именно это исправляли 2026-11-23), снимок экрана. Ошиблись только в седьмом (пятое верно) — жетон и игра придут сразу после пятого задания, а занятие кончится после седьмого без восьмого; это прежнее поведение, запишите как наблюдение. Ошиблись только в пятом — восьмого задания нет, в конце две игры; норма. Третий профиль не создаётся — запишите и пройдите этот шаг после выгрузки отчётов на переустановленном приложении.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="56" value="ok"> всё так</label>
+    <label><input type="radio" name="56" value="bad"> проблема</label>
+    <label><input type="radio" name="56" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-56" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+
+</section>
+
+<section id="s13"><h2>Занятие → что увидите</h2>
+<div class="box"><p>Прогон домена, полоса 5–6, все занятия в один день. «З» — задания, «Ж» — жетоны, «И» — игры.</p>
+<div class="scroll"><table><thead><tr><th>Занятие</th><th>Основной маршрут гайда (ошибка на цвете в занятии 2)</th><th>Всё верно</th><th>Неверная плитка на 3-м задании занятия 1</th><th>Экран «Коснись» не пройден (ни одного касания)</th></tr></thead><tbody><tr><td>1</td><td>«Коснись» (5 подряд) + проверка «По форме»: 5 З, 6 Ж, 6 И, ~4 мин</td><td>то же</td><td>«Коснись» + 3 З проверки, обрыв, 1 З с подсказкой; 6 Ж, 6 И</td><td>10 картинок + 2 с сильной подсказкой, 0 З, 0 Ж, ~2,5 мин</td></tr><tr><td>2</td><td>Проверка «По цвету» вперемешку с фигурами: 13 З, 1 Ж (участие), 1 И, ~2 мин</td><td>то же, цвет освоен сразу</td><td>«Проверка: Одинаковые из трёх»: 5 З, 1 Ж, 1 И</td><td>снова «Коснись», сразу с сильной подсказкой; 0 З</td></tr><tr><td>3</td><td>«Учимся: По цвету»: подсказка на 2 заданиях, 8 З, 5 Ж, 5 И, плановый перерыв</td><td><b>Блок «форма + цвет»</b>: 12 З, 2–4 Ж</td><td>Первые попытки «По форме»: 7 З, 2 Ж</td><td>то же; после него в разделе специалиста — «шаг „коснись картинки“ не пройден за три занятия»</td></tr><tr><td>4</td><td>Обучение без подсказок + новые карточки: 9 З, 6 Ж, 6 И, перерыв</td><td>4 З, 1 Ж</td><td>Проверка «По цвету»: 12 З, 1 Ж</td><td>то же</td></tr><tr><td>5</td><td>Доска из 2: 9 З, 7 Ж, 3 И, перерыв</td><td>4 З, 1 Ж</td><td><b>Блок «форма + цвет»</b>: 12 З, 5 Ж, перерыв</td><td>—</td></tr><tr><td>6</td><td>Доска из 2: 9 З, 8 Ж, 4 И → доска 3</td><td>2 З, 0 Ж, «Где мы сейчас» пусто</td><td>2 З, 0 Ж</td><td>—</td></tr><tr><td>7</td><td>Доска из 3, <b>освоенное вперемешку</b>: 10 З, 7 Ж, 1 И (40 с), перерыв</td><td>2 З</td><td>3 З</td><td>—</td></tr><tr><td>8</td><td>то же (при «5 с» и «Нет» — 8 З, паузы 5 с)</td><td>2 З</td><td>2 З</td><td>—</td></tr></tbody></table></div>
+<p>Другие ветки первого занятия:</p>
+<ul><li><b>одно «не нажал»</b> на проверке — 6 заданий вместо 5, дальше как «всё верно»;</li><li><b>два «не нажал»</b> — проверка закрывается; занятие 2 снова начинается с «Коснись» (в «Где мы сейчас»: «Сначала снова потренируем касание картинки сверху…»), дальше как «всё верно» со сдвигом на одно занятие;</li><li><b>«Отказ» на «Коснись»</b> — пауза 30 секунд и конец занятия без заданий; занятие 2 = обычное занятие 1.</li></ul>
+<p>Правки сборки 2026-11-23 на любой ветке: после неверной плитки в обучении показ с подсказкой и повтор идут на той же картинке сверху (шаг 55); занятие-проверка, где ошибка в последнем задании проверки и в последнем задании занятия, не кончается без награды — приходит ещё один показ с полной подсказкой, за ним жетон за участие и игра (шаг 56). Числа заданий, жетонов и игр в таблице от правок не изменились (сверено прогоном на трёх зёрнах).</p>
+<p>Время подсказок на экране «Коснись» (полоса 5–6): значок над картинкой — через 4 с; «нажатие»-модель в центре картинки — через 9 с; картинка сменяется без результата — через 14 с. После двух неудач подряд значок стоит сразу (модель на 5-й секунде, конец на 10-й); ещё после двух — сразу модель (через 0,6 с после картинки, конец на 5,6 с).</p></div>
+
+</section>
+
+<section id="s14"><h2>Что из нового за один вечер не увидеть и почему</h2>
+<div class="box"><ol><li><b>«Освоено» у формы и цвета после блока «форма + цвет»</b> — нужно два блока в разные календарные дни (на втором дне — занятие 4 пути «всё верно», после него «Все задания освоены. Покажите отчёт специалисту.»).</li><li><b>Блок «форма + цвет» и обучение с подсказками на одном профиле</b> — блок приходит только когда оба задания освоены; обучение — только когда на проверке была ошибка. Поэтому два профиля.</li><li><b>Освоение цвета на основном маршруте</b> («учим» → «освоено») — три занятия подряд не ниже 80 % в разные дни; за вечер статус останется «учим» или «почти».</li><li><b>«Освоенное вперемешку» на пути, где ребёнок ошибается во всём</b> — при ошибках на каждой проверке оно появляется только на 11-м занятии (11-й день): сначала нужно освоить «Одинаковые из двух» и вырастить доску до трёх.</li><li><b>Сигнал «шаг „коснись картинки“ не пройден за три занятия»</b> — три занятия подряд без единого самостоятельного касания; можно сделать на третьем профиле, ~8 минут, но в основной маршрут не входит.</li><li><b>«Беспокойство по согласию» на экране «Коснись» и строка в «Отметках»</b> — два занятия подряд с «Отказом» или двумя перерывами на этом экране.</li><li><b>Рука вместо точки-«нажатия»</b> в сильной подсказке — ассета ещё нет, в сборке заглушка (тёмный круг, дважды «вжимается» в центр картинки).</li><li><b>Линия смены условий на графике при нескольких днях</b> — в один день она стоит перед занятиями этого дня, хотя условия менялись между ними (так и задумано: времени суток в файле нет).</li><li><b>Автоудаление файлов выгрузки</b> — файлы стираются при следующей другой выгрузке и при запуске приложения, глазами не проверить.</li><li><b>Голос похвалы и инструкции</b> — записей озвучки нет; знак «принято» и жетоны пока беззвучны (кроме звука жетона).</li></ol></div>
+
+</section>
+
+<section id="send"><h2>Отправить результат</h2>
+<div class="box">Нажмите <b>«Скопировать отчёт»</b> внизу и вставьте в чат со мной. Снимки экрана с проблемами присылайте отдельными картинками (на Android — кнопки «питание + громкость вниз»). Я разберу отчёт и скажу, что чинить.</div>
+</section>
+
+<div class="bar"><textarea id="report-out" hidden readonly style="max-width:900px;margin:0 auto 8px;min-height:120px"></textarea><div><button type="button" id="copy">Скопировать отчёт</button><span id="stat"></span><button type="button" id="reset" style="background:#9a8f85">Очистить отметки</button></div></div>
+
+<script>
+const KEY = 'talentia-phone-test-2026-11-23';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+let state = load();
+const items = [...document.querySelectorAll('.item')];
+function paint() {
+  let ok = 0, bad = 0, skip = 0;
+  for (const el of items) {
+    const v = state[el.dataset.id] || {};
+    el.className = 'item' + (v.mark ? ' ' + v.mark : '');
+    el.querySelectorAll('input').forEach((i) => (i.checked = i.value === v.mark));
+    const ta = el.querySelector('textarea'); if (ta && ta.value !== (v.note || '')) ta.value = v.note || '';
+    if (v.mark === 'ok') ok++; else if (v.mark === 'bad') bad++; else if (v.mark === 'skip') skip++;
+  }
+  document.getElementById('stat').textContent = 'отмечено ' + (ok + bad + skip) + ' из ' + items.length + ' · проблем: ' + bad;
+}
+for (const el of items) {
+  const id = el.dataset.id;
+  el.querySelectorAll('input').forEach((i) => i.addEventListener('change', () => { state[id] = { ...(state[id] || {}), mark: i.value }; save(state); paint(); }));
+  el.querySelector('textarea').addEventListener('input', (e) => { state[id] = { ...(state[id] || {}), note: e.target.value }; save(state); });
+}
+const label = { ok: 'всё так', bad: 'ПРОБЛЕМА', skip: 'пропущено' };
+document.getElementById('copy').addEventListener('click', () => {
+  const lines = ['Отчёт: проверка сборки на телефоне (гайд 2026-11-23, сборка 61fa2f6)'];
+  for (const el of items) {
+    const v = state[el.dataset.id] || {};
+    const title = el.querySelector('.title').textContent.trim();
+    lines.push(el.dataset.id + '. ' + title + ' — ' + (label[v.mark] || 'не отмечено') + (v.note ? ': ' + v.note.trim() : ''));
+  }
+  const text = lines.join('\n'); const b = document.getElementById('copy');
+  const fallback = () => { const o = document.getElementById('report-out'); o.hidden = false; o.value = text; o.focus(); o.select(); b.textContent = 'Выделено — скопируйте'; };
+  try { navigator.clipboard.writeText(text).then(() => { b.textContent = 'Скопировано'; setTimeout(() => (b.textContent = 'Скопировать отчёт'), 1500); }, fallback); } catch { fallback(); }
+});
+{ const r = document.getElementById('reset'); let armed = 0;
+  r.addEventListener('click', () => {
+    if (!armed) { armed = 1; r.textContent = 'Точно очистить?'; setTimeout(() => { armed = 0; r.textContent = 'Очистить отметки'; }, 3000); return; }
+    armed = 0; r.textContent = 'Очистить отметки'; state = {}; save(state); paint();
+  }); }
+document.addEventListener('click', (e) => { const b = e.target.closest('.cp'); if (!b) return; const done = (t) => { b.textContent = t; setTimeout(() => (b.textContent = 'Копировать'), 1500); };
+  try { navigator.clipboard.writeText(b.dataset.copyText).then(() => done('Скопировано'), () => done('Выделите вручную')); } catch { done('Выделите вручную'); } });
+paint();
+</script>
+</body></html>

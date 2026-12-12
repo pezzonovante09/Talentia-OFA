@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Палитра Boto — объяснение</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F6F5; --card:#FFFFFF; --ink:#1E2A2F; --muted:#55656B; --edge:#6F7E84; --hair:#C9D2CF;
+    --teal:#1D6B66; --zone:#E2E8E6; --where:#DDEDE6; --explain:#DCE8F2; --rule:#FBE7D3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Golos Text",system-ui,sans-serif;font-size:16px;line-height:24px;padding:32px 16px 80px}
+  main{max-width:960px;margin:0 auto}
+  h1{font-size:30px;line-height:38px;font-weight:700}
+  h2{font-size:22px;line-height:30px;font-weight:700;margin:40px 0 12px}
+  h3{font-size:17px;line-height:24px;font-weight:600;margin:20px 0 8px}
+  p{margin:8px 0;max-width:780px}
+  .lead{color:var(--muted);margin-top:8px}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:var(--zone);padding:1px 5px;border-radius:5px}
+  .block{border-radius:20px;padding:18px 20px;margin:16px 0}
+  .card{background:var(--card);border:1px solid var(--hair)}
+  .where{background:var(--where)} .explain{background:var(--explain)} .rule{background:var(--rule)}
+  ul{margin:6px 0 6px 22px} li{margin:4px 0}
+  /* полосы долей */
+  .bar{display:flex;height:44px;border-radius:12px;overflow:hidden;border:1.5px solid var(--edge);margin:8px 0 6px}
+  .bar span{display:block;height:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;line-height:20px}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid #2A1A12;vertical-align:-2px;margin-right:6px}
+  /* таблица цветов */
+  table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--hair);margin:10px 0}
+  th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--hair);font-size:15px;line-height:22px}
+  th{background:var(--zone);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  .sw{width:56px;height:56px;border-radius:12px;border:1.5px solid #2A1A12}
+  .hex{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--muted);white-space:nowrap}
+  .lock{display:inline-block;font-size:12px;line-height:18px;font-weight:600;background:#2A1A12;color:#fff;border-radius:6px;padding:0 6px;margin-left:6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:720px){ .grid{grid-template-columns:1fr} th:nth-child(4),td:nth-child(4){display:none} }
+  .pal{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .pal i{width:44px;height:44px;border-radius:10px;border:1.5px solid #2A1A12;display:block}
+  .small{font-size:14px;line-height:20px;color:var(--muted)}
+  .warn{background:#FFF;border:2px solid #BB1E1E;border-radius:16px;padding:14px 18px;margin:16px 0}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Палитра Boto: какая она, сколько какого цвета и почему</h1>
+<p class="lead">Документ для решения владельца: оставляем палитру «Тихий кабинет» или берём новую. Описана палитра, которая сейчас стоит в первой версии (ABA «Со взрослым», светлая тема). Источник значений — код: <code>boto-mobile/src/design/abaTokens.ts</code>, <code>parentTokens.ts</code>; решения — №203 (выбор «Б, тихий кабинет», 2026-11-16) и спецификация <code>docs/design/aba-direction-b-spec-2026-11-16.md</code>. Составлено 2026-12-01; жёлтый и фиолетовый обновлены по №213 (приглушены).</p>
+
+<div class="block where">
+  <h3 style="margin-top:0">Коротко</h3>
+  <ul>
+    <li><b>Идея:</b> спокойный светлый кабинет. Почти весь экран — холодный светло-серый фон и белые поверхности. Яркие цвета есть только там, где они что-то значат.</li>
+    <li><b>Главное правило ABA:</b> цвет никогда не подсказывает ребёнку ответ. У цвета ровно две задачи: показать, куда смотреть (белая плита с предметом), и показать заработанное (жёлтый жетон, фиолетовая награда).</li>
+    <li><b>Пропорция на экране занятия</b> — примерно <b>65 / 25 / 10</b>: 65% фон, около 25% белые плиты и кнопки, около 10% всё остальное, включая картинки, текст и жетоны.</li>
+    <li><b>Пять цветов менять дорого:</b> белая плита, её тёмный контур, жёлтый жетон, фиолетовая награда и сами картинки-стимулы. Жёлтый и фиолетовый приглушены решением №213 (разбор — <code>color-autism-research-2026-12-01.md</code>). Остальное, то есть фон, тон зоны взрослого, кнопку действия и цветные блоки, менять можно свободно.</li>
+  </ul>
+</div>
+
+<!-- ───────────────────────────── -->
+<h2>1. Сколько какого цвета</h2>
+<p>Это оценка по размерам из токенов, а не замер скриншота. Телефон 412×860 pt, крупный тир, задание «сопоставь»: образец 120 и три плиты по 96, две строки инструкции, доска из 5 жетонов (2 заработаны), панель взрослого из 6 кнопок.</p>
+
+<h3>Экран занятия (то, что видит ребёнок)</h3>
+<div class="bar">
+  <span style="width:64%;background:#F4F6F5"></span>
+  <span style="width:18%;background:#FFFFFF"></span>
+  <span style="width:6%;background:repeating-linear-gradient(45deg,#2E7DC8 0 6px,#D93A1E 6px 12px,#3FC08A 12px 18px)"></span>
+  <span style="width:4%;background:#E2E8E6"></span>
+  <span style="width:4%;background:#1E2A2F"></span>
+  <span style="width:1%;background:#6F7E84"></span>
+  <span style="width:2%;background:#E6EBEA"></span>
+  <span style="width:1%;background:#D5B258"></span>
+</div>
+<div class="legend">
+  <span><i style="background:#F4F6F5"></i>фон — 64%</span>
+  <span><i style="background:#FFF"></i>белые плиты, кнопки — 18%</span>
+  <span><i style="background:linear-gradient(90deg,#2E7DC8,#D93A1E,#3FC08A)"></i>картинки на плитах — 6%</span>
+  <span><i style="background:#E2E8E6"></i>лист взрослого — 4%</span>
+  <span><i style="background:#1E2A2F"></i>чернила: текст, контуры — 4%</span>
+  <span><i style="background:#6F7E84"></i>кромки, борт — 1%</span>
+  <span><i style="background:#E6EBEA"></i>пустые слоты жетонов — 2%</span>
+  <span><i style="background:#D5B258"></i>жёлтые жетоны — 1%</span>
+</div>
+<p class="small">Бирюзового и фиолетового на экране пробы нет совсем (0%). Это сделано специально: рядом со стимулом не должно быть ни «кнопки действия», ни «награды».</p>
+
+<h3>Экран взрослого «Занятия ABA» (грубая оценка по спецификации)</h3>
+<div class="bar">
+  <span style="width:50%;background:#F4F6F5"></span>
+  <span style="width:22%;background:#FFFFFF"></span>
+  <span style="width:6%;background:#DDEDE6"></span>
+  <span style="width:5%;background:#DCE8F2"></span>
+  <span style="width:4%;background:#FBE7D3"></span>
+  <span style="width:8%;background:#1E2A2F"></span>
+  <span style="width:4%;background:#1D6B66"></span>
+  <span style="width:1%;background:#C9D2CF"></span>
+</div>
+<div class="legend">
+  <span><i style="background:#F4F6F5"></i>фон — ~50%</span>
+  <span><i style="background:#FFF"></i>белые карточки — ~22%</span>
+  <span><i style="background:#DDEDE6"></i>«где мы» — ~6%</span>
+  <span><i style="background:#DCE8F2"></i>«объяснение» — ~5%</span>
+  <span><i style="background:#FBE7D3"></i>«правило» — ~4%</span>
+  <span><i style="background:#1E2A2F"></i>текст — ~8%</span>
+  <span><i style="background:#1D6B66"></i>бирюзовая кнопка — ~4%</span>
+  <span><i style="background:#C9D2CF"></i>линии — ~1%</span>
+</div>
+
+<h3>Экран награды (грубая оценка)</h3>
+<div class="bar">
+  <span style="width:45%;background:#ECE6F8"></span>
+  <span style="width:25%;background:#F4F6F5"></span>
+  <span style="width:12%;background:#6851A7"></span>
+  <span style="width:8%;background:#FFFFFF"></span>
+  <span style="width:5%;background:#D5B258"></span>
+  <span style="width:5%;background:#2A1A12"></span>
+</div>
+<div class="legend">
+  <span><i style="background:#ECE6F8"></i>лавандовое окно сцены — ~45%</span>
+  <span><i style="background:#F4F6F5"></i>фон — ~25%</span>
+  <span><i style="background:#6851A7"></i>фиолетовый сцены — ~12%</span>
+  <span><i style="background:#FFF"></i>белый, кремовый — ~8%</span>
+  <span><i style="background:#D5B258"></i>крупная доска жетонов — ~5%</span>
+  <span><i style="background:#2A1A12"></i>контуры — ~5%</span>
+</div>
+<p>Смысл распределения: <b>занятие тихое, награда яркая.</b> Контраст между ними и создаёт подкрепление: когда ребёнок видит фиолетовое, он понимает, что сейчас будет приятное.</p>
+
+<!-- ───────────────────────────── -->
+<h2>2. Каждый цвет: где он и почему такой</h2>
+
+<h3>Основа — то, из чего состоит почти весь экран</h3>
+<table>
+<tr><th></th><th>Цвет</th><th>Где</th><th>Почему именно он</th></tr>
+<tr><td><div class="sw" style="background:#F4F6F5"></div></td><td><b>Фон</b><br><span class="hex">#F4F6F5</span></td><td>Фон всех экранов ABA и раздела взрослого</td><td>Холодный, почти белый серо-зелёный. Раньше фон был тёплый бумажный <span class="hex">#FFF3E3</span>, и после теста на телефоне (№199) владелец назвал дизайн «сырым, отталкивает». Нейтральный фон не спорит с картинками и не утомляет глаза детей с сенсорной чувствительностью. Фон одинаковый у ребёнка и у взрослого, поэтому экраны выглядят как одно приложение.</td></tr>
+<tr><td><div class="sw" style="background:#FFFFFF"></div></td><td><b>Белый</b><br><span class="hex">#FFFFFF</span><span class="lock">не менять</span></td><td>Плита с предметом, детские кнопки, карточки взрослого</td><td>Плита — то, на что ребёнок должен смотреть. Белая плита на сером фоне сама притягивает взгляд, и для этого не нужен яркий цвет. Плита белая во всех темах: ребёнок учит конкретный стимул, и картинка на другом фоне для него уже другой стимул.</td></tr>
+<tr><td><div class="sw" style="background:#2A1A12"></div></td><td><b>Контур плиты</b><br><span class="hex">#2A1A12</span><span class="lock">не менять</span></td><td>Контур 3 pt вокруг плит и предметов, контур жетона</td><td>Тёмно-коричневый, тот же, что у всех нарисованных ассетов (Boto, предметы, награды). Белая плита на светлом фоне различается только по контуру (1.09:1 по заливке), а контур даёт 15:1. На этой линии построены подсказки, поэтому в тёмной теме контур тоже остаётся тёмным.</td></tr>
+<tr><td><div class="sw" style="background:#1E2A2F"></div></td><td><b>Чернила</b><br><span class="hex">#1E2A2F</span></td><td>Весь текст, глифы детских кнопок</td><td>Почти чёрный с холодным оттенком, в тон фону. Контраст с фоном 13.5:1, что далеко выше нормы 4.5:1, поэтому текст читается при любом свете. Специально не цветной: цвет текста ничего не должен сообщать ребёнку.</td></tr>
+<tr><td><div class="sw" style="background:#55656B"></div></td><td><b>Вторичный текст</b><br><span class="hex">#55656B</span></td><td>Пояснения, недоступные подписи, пунктир пустого слота</td><td>Тот же тон, только светлее: 5.6:1 к фону, норма соблюдена.</td></tr>
+</table>
+
+<h3>Зона взрослого — чтобы взрослый узнавал «своё», а ребёнок не тянулся</h3>
+<table>
+<tr><th></th><th>Цвет</th><th>Где</th><th>Почему</th></tr>
+<tr><td><div class="sw" style="background:#E2E8E6"></div></td><td><b>Лист взрослого</b><br><span class="hex">#E2E8E6</span></td><td>Панель внизу экрана занятия («Верно», «Ошибка», «Сопротивляется»…), «+ Для взрослых» на первом экране</td><td>Чуть темнее фона. Отделяет зону взрослого, но не зовёт ребёнка нажать: в ней нет ярких цветов и «выпуклых» кнопок.</td></tr>
+<tr><td><div class="sw" style="background:#6F7E84"></div></td><td><b>Кромка</b><br><span class="hex">#6F7E84</span></td><td>Верхний край листа (2 pt), граница взрослых кнопок (1.5 pt)</td><td>Добавлена по проверке UX: без неё лист сливался с фоном. Контраст 3.9:1 к фону и 3.4:1 к листу, норма для границ — 3:1.</td></tr>
+<tr><td><div class="sw" style="background:#1D6B66"></div></td><td><b>Действие</b><br><span class="hex">#1D6B66</span></td><td>Одна залитая кнопка на экране взрослого («Начать занятие»)</td><td>Глубокий бирюзовый. Это не фиолетовый, потому что фиолетовый целиком отдан награде, и не жёлтый, потому что жёлтый — это жетон. Цвет «взрослый, серьёзный», ребёнку он неинтересен. Белый текст на нём даёт 6.3:1.</td></tr>
+<tr><td><div class="sw" style="background:#DDEDE6"></div></td><td><b>Блок «где мы»</b><br><span class="hex">#DDEDE6</span> шалфей</td><td>Карточка этапа ребёнка</td><td rowspan="3">Каждый смысл получил свой мягкий блок, поэтому экран взрослого выглядит как несколько понятных карточек, а не как анкета. Тона бледные, чтобы текст на них читался с контрастом 11.8–12.2:1.</td></tr>
+<tr><td><div class="sw" style="background:#DCE8F2"></div></td><td><b>Блок «объяснение»</b><br><span class="hex">#DCE8F2</span> небо</td><td>Пояснения взрослому, круг за Boto на первом экране</td></tr>
+<tr><td><div class="sw" style="background:#FBE7D3"></div></td><td><b>Блок «правило»</b><br><span class="hex">#FBE7D3</span> абрикос</td><td>«Что делает взрослый» во введении</td></tr>
+<tr><td><div class="sw" style="background:#BB1E1E"></div></td><td><b>Ошибка</b><br><span class="hex">#BB1E1E</span></td><td>Только экраны взрослого: ошибки ввода, опасные действия</td><td>Ребёнку красный не показывается никогда. Если ребёнок видит красное после ответа, это уже подсказка или наказание.</td></tr>
+</table>
+
+<h3>Награда — единственное яркое место</h3>
+<table>
+<tr><th></th><th>Цвет</th><th>Где</th><th>Почему</th></tr>
+<tr><td><div class="sw" style="background:#D5B258"></div></td><td><b>Жёлтый жетон</b><br><span class="hex">#D5B258</span><span class="lock">дорого менять</span></td><td>Только заработанный жетон на доске</td><td>Жёлтый в приложении есть только здесь. Ребёнок связывает «жёлтый кружок = я заработал», это <b>выученный подкрепитель</b>. Если сменить цвет, ребёнку придётся учиться заново. Сам по себе жёлтый на светлом фоне почти не виден (1.87:1), поэтому у жетона всегда тёмный контур.</td></tr>
+<tr><td><div class="sw" style="background:#E6EBEA"></div></td><td><b>Пустой слот</b><br><span class="hex">#E6EBEA</span></td><td>Слот жетона, который ещё не заработан</td><td>Слегка «утоплен» цветом и обведён пунктиром. Пунктир в ABA значит только «здесь пусто».</td></tr>
+<tr><td><div class="sw" style="background:#6851A7"></div></td><td><b>Фиолетовый</b><br><span class="hex">#6851A7</span><span class="lock">дорого менять</span></td><td>Сцены наград (пузыри, калейдоскоп, танец Boto…), метки касаний в сцене. Внутри сцены кроме него ещё средний фиолетовый <span class="hex">#9C86C6</span> и кремовый <span class="hex">#FFE6C7</span> из детской палитры</td><td>Фиолетовый — это только награда, и он никогда не стоит рядом со стимулом. Он не совпадает с цветами предметов в заданиях (синий, красный, зелёный), поэтому награда не путается с заданием.</td></tr>
+<tr><td><div class="sw" style="background:#ECE6F8"></div></td><td><b>Лаванда</b><br><span class="hex">#ECE6F8</span></td><td>Окно сцены награды, выбор награды</td><td>Светлая версия фиолетового. Целый экран окрашивается в «награду», а текст на ней остаётся читаемым (12:1).</td></tr>
+</table>
+
+<h3>Служебные</h3>
+<table>
+<tr><th></th><th>Цвет</th><th>Где</th><th>Почему</th></tr>
+<tr><td><div class="sw" style="background:#C7D0CD"></div></td><td><b>Борт кнопки</b><br><span class="hex">#C7D0CD</span></td><td>Серый уступ 4 pt под детскими кнопками («выход», «перерыв»)</td><td>Показывает «это можно нажать» без яркого цвета. Раньше на этом месте была чёрная «подушка», и она была слишком заметной.</td></tr>
+<tr><td><div class="sw" style="background:repeating-linear-gradient(45deg,#B5A08C 0 3px,#FFF 3px 9px)"></div></td><td><b>Штриховка</b><br><span class="hex">#B5A08C</span></td><td>Неактивная плита</td><td>Нарочно слабая (2.5:1). Частая контрастная решётка может вызывать дискомфорт у детей с РАС (pattern glare).</td></tr>
+</table>
+
+<!-- ───────────────────────────── -->
+<h2>3. Что зафиксировано при любой палитре</h2>
+<div class="block rule">
+<p style="margin-top:0">Эти цвета принадлежат не стилю, а методике. Новая палитра меняет всё <b>вокруг</b> них:</p>
+<ul>
+  <li><b>Белая плита + тёмный контур <span class="hex">#2A1A12</span></b>: на них построены стимулы и подсказки.</li>
+  <li><b>Жёлтый жетон <span class="hex">#D5B258</span></b>: выученный подкрепитель. Приглушён с <span class="hex">#FFC42E</span> решением №213 (детей на прежних сборках не было). Жёлтого не может быть больше нигде.</li>
+  <li><b>Фиолетовый <span class="hex">#6851A7</span> и лаванда</b> — только награда, «кнопкой действия» их не делаем. Приглушён с <span class="hex">#5A34C4</span> решением №213.</li>
+  <li><b>Картинки-стимулы</b> не перекрашиваются.</li>
+  <li><b>Без красного и зелёного у ребёнка</b> для «верно / неверно», без градиентов, без цветов регионов. Это проверяет тест <code>abaTokens.test.ts</code>.</li>
+</ul>
+</div>
+<p>Значит, по-настоящему выбирать можно только из этого: <b>фон</b> (тёплый или холодный), <b>тон зоны взрослого</b>, <b>цвет кнопки действия</b> и <b>цветные блоки взрослого</b>. На экране занятия это примерно 70% площади (фон и лист), поэтому даже такая замена сильно меняет впечатление.</p>
+
+<!-- ───────────────────────────── -->
+<h2>4. Сильные и слабые стороны текущей палитры</h2>
+<div class="grid">
+  <div class="block where" style="margin:0">
+    <h3 style="margin-top:0">За то, чтобы оставить</h3>
+    <ul>
+      <li>Тихо: на экране пробы нет ни одного цвета, который отвлекает от плиты.</li>
+      <li>Все контрасты текста — с запасом выше нормы (11–14:1 для основного текста).</li>
+      <li>Роли цветов не пересекаются: бирюзовый означает «взрослый, нажми», фиолетовый — «награда», жёлтый — «заработал».</li>
+      <li>Выглядит серьёзно для специалистов центра и родителей.</li>
+      <li>Уже сделано, проверено <code>child-ux-specialist</code> и покрыто тестами. Если оставить, работы ноль.</li>
+    </ul>
+  </div>
+  <div class="block rule" style="margin:0">
+    <h3 style="margin-top:0">Против — честно</h3>
+    <ul>
+      <li><b>Холодный фон и тёплые ассеты.</b> Boto, предметы и награды нарисованы в тёплом коричневом контуре для старого бумажного фона. На холодном сером они выглядят как наклейки. Об этом предупреждал <code>design-lead</code>, когда рекомендовал направление А.</li>
+      <li>Два почти чёрных цвета: <span class="hex">#1E2A2F</span> у текста и <span class="hex">#2A1A12</span> у контуров. Глаз этого почти не видит, но система из-за этого сложнее.</li>
+      <li>Для детей 6–10 лет экран может выглядеть «медицинским» и скучным. Яркость есть только в награде.</li>
+      <li>Тёмная тема для этой палитры не рассчитана (см. ниже).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="warn">
+  <h3 style="margin-top:0">Важно перед решением: проверьте тему телефона</h3>
+  <p>В <code>app.json</code> стоит <code>userInterfaceStyle: "automatic"</code>, и тема берётся из системы (<code>src/design/index.tsx</code>). Если на телефоне включена <b>тёмная тема</b>, ABA показывает <b>старую тёмную «гуашь»</b> (коричневый фон <span class="hex">#1B1410</span>), а не «Тихий кабинет». Тёмную тему для новой палитры не считали (заморожена, №197). Закрепить светлую тему в сборке ABA спецификация предлагала (п. «в»), но в коде этого нет.</p>
+  <p>Если вам не нравится то, что вы видели на телефоне, сначала проверьте, в какой теме был телефон. Возможно, вы оценивали не эту палитру.</p>
+</div>
+
+<!-- ───────────────────────────── -->
+<h2>5. Если берём новую: что это будет стоить</h2>
+<ul>
+  <li><b>Код:</b> правятся только литералы в <code>parentTokens.ts</code> (светлая) и <code>abaColors.light</code> в <code>abaTokens.ts</code>. Детский <code>tokens.ts</code> и разметку экранов трогать не нужно. Это около 15 значений и пересчёт контрастов в тестах. Немного.</li>
+  <li><b>Ассеты</b> не переделываются: контур <span class="hex">#2A1A12</span> и стимулы остаются.</li>
+  <li><b>Порядок по правилам проекта:</b> сначала вы называете, что именно не так на телефоне (по №199 у задачи нужен реальный источник, например «фон холодный», «кнопки взрослого серые», «скучно ребёнку»). Затем <code>design-lead</code> даёт 2 варианта макетом, потом <code>child-ux-specialist</code> проверяет, потом вы выбираете на телефоне.</li>
+  <li><b>Самый дешёвый вариант посередине:</b> оставить роли и правила, но сделать фон тёплым, например <span class="hex">#F7F4EF</span> вместо <span class="hex">#F4F6F5</span>. Тогда пропадёт главный минус, расхождение с тёплыми ассетами. Это одна-две строки, плюс пересчёт контрастов.</li>
+</ul>
+
+<h3>Для сравнения: прежнее направление А «Бумажная мастерская»</h3>
+<div class="pal">
+  <i style="background:#FFF3E3" title="фон"></i><i style="background:#FFFFFF" title="карточка"></i><i style="background:#FFE6C7" title="реплика Boto"></i><i style="background:#EBDCC6" title="зона взрослого"></i><i style="background:#2A1A12" title="чернила"></i><i style="background:#5A34C4" title="действие"></i><i style="background:#FFC42E" title="жетон"></i>
+</div>
+<p class="small">Тёплая бумага, крафтовая зона взрослого, фиолетовая кнопка действия. Подходит к ассетам, но фиолетовый в нём одновременно и «кнопка», и «награда». Макеты обоих направлений: <code>docs/design/screens/aba-directions-2026-11-16/index.html</code>.</p>
+
+<h3>Текущая «Тихий кабинет» одной строкой</h3>
+<div class="pal">
+  <i style="background:#F4F6F5"></i><i style="background:#FFFFFF"></i><i style="background:#E2E8E6"></i><i style="background:#DDEDE6"></i><i style="background:#DCE8F2"></i><i style="background:#FBE7D3"></i><i style="background:#1E2A2F"></i><i style="background:#1D6B66"></i><i style="background:#D5B258"></i><i style="background:#6851A7"></i><i style="background:#ECE6F8"></i>
+</div>
+
+<!-- ───────────────────────────── -->
+<h2>6. Как решить за 5 минут</h2>
+<div class="block explain">
+<ol style="margin-left:22px">
+  <li>Откройте сборку на телефоне в <b>светлой</b> теме системы.</li>
+  <li>Пройдите одно занятие и откройте один экран взрослого.</li>
+  <li>Ответьте на три вопроса:
+    <ul>
+      <li>Мешает ли что-то смотреть на плиту с предметом? Если да, это проблема раскладки, а не палитры.</li>
+      <li>Выглядят ли Boto и картинки чужими на сером фоне? Если да, поможет тёплый фон (вариант посередине).</li>
+      <li>Нравится ли вам общее настроение экрана? Если нет и дело не в фоне, нужна новая палитра через <code>design-lead</code>.</li>
+    </ul>
+  </li>
+</ol>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Короткая проверка сборки</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}#report-out{display:block}body{margin:0;background:#FFF3E3;color:#2A1A12;font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,section{max-width:900px;margin:auto;padding:18px 20px 6px}h1{font-size:24px;margin:0 0 6px;text-wrap:balance}h2{font-size:19px;margin:18px 0 8px;text-wrap:balance}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:#FFF3E3f2;padding:8px 20px;border-bottom:1px solid #e0d8cd}nav div{max-width:900px;margin:auto;display:flex;gap:6px 14px;flex-wrap:wrap}nav a{color:#5A34C4;font-weight:600;text-decoration:none;font-size:14px}
+.box{background:#fff;border:1px solid #e0d8cd;border-radius:12px;padding:10px 14px;margin:0 0 12px}.warn{border-color:#D93A1E;background:#FFF0EC}
+.box p,.row p{margin:0 0 6px}.row p:last-child,.box p:last-child{margin-bottom:0}ul,ol{margin:4px 0 6px;padding-left:22px}li{margin:0 0 4px}
+code{font:13px Consolas,monospace;background:#fff;border:1px solid #e8dfd3;border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
+.cmd{display:flex;gap:8px;align-items:center;background:#FAF6F0;border:1px solid #ece4d8;border-radius:10px;padding:8px 10px;margin:6px 0}.cmd code{flex:1;min-width:0;border:0;background:none}
+button{all:unset;cursor:pointer;background:#5A34C4;color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0E8FBF;outline-offset:2px}
+.item{background:#fff;border:1px solid #e0d8cd;border-radius:12px;padding:10px 14px;margin:0 0 10px}.item.ok{border-color:#12855A;background:#F1FBF5}.item.bad{border-color:#D93A1E;background:#FFF3F0}.item.skip{opacity:.7}
+.head{font-weight:700;margin-bottom:6px}.num{display:inline-block;min-width:28px;color:#5A34C4;font-variant-numeric:tabular-nums}.row{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px;font-size:14px;margin:2px 0}.lbl{color:#6b5a4f}
+.hint{background:#F3EEFF;border-radius:8px;padding:4px 6px}.mark{display:flex;gap:16px;margin:8px 0 6px;font-size:14px;flex-wrap:wrap}textarea{width:100%;min-height:42px;border:1px solid #e0d8cd;border-radius:8px;padding:6px;font:14px inherit;background:#fff;color:#2A1A12}
+.scroll{overflow-x:auto;margin:6px 0 10px}table{border-collapse:collapse;font-size:13px;min-width:560px;background:#fff}th,td{border:1px solid #e0d8cd;padding:5px 8px;text-align:left;vertical-align:top}th{background:#FAF6F0}
+.bar{position:sticky;bottom:0;background:#FFF3E3f2;border-top:1px solid #e0d8cd;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px))}.bar div{max-width:900px;margin:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+@media (max-width:600px){.row{grid-template-columns:1fr}header,section,nav,.bar{padding-left:16px;padding-right:16px}}
+</style>
+</head><body>
+<header><h1>Короткая проверка на телефоне</h1>
+<p>Сборка <code>907e90c</code> от 27 ноября 2026 (versionCode 2; ссылка — в чате), гайд от 27 ноября. 12 отметок, четыре занятия и короткая проверка выхода, один профиль. Примерно 35–45 минут.</p>
+<div class="box warn"><b>Старую сборку <code>61fa2f6</code> этим гайдом не проверяйте</b> — числа в нём для новой. Перед установкой удалите старое приложение вместе с данными: прежние занятия собьют проверку.</div>
+<div class="box warn"><b>Открывайте в Chrome или Edge на компьютере</b> (двойной клик по файлу <code>docs/audit/phone-test-guide-short-2026-11-24.html</code>). Отметки сохраняются только в этом браузере; во встроенном просмотрщике Claude они могут не работать.</div></header>
+<nav><div><a href="#intro">Сначала прочтите</a><a href="#prep">Установка</a><a href="#s1">Занятие 1</a><a href="#s2">Занятие 2</a><a href="#s3">Занятие 3</a><a href="#s4">Занятие 4</a><a href="#rep">Отчёт</a><a href="#s6">Выход</a><a href="#never">Не должно быть</a><a href="#later">Отложено</a></div></nav>
+<section id="intro"><h2>Сначала прочтите</h2>
+<div class="box"><p><b>Понадобится:</b> бумага для PIN, калькулятор, часы с секундами и мессенджер на телефоне.</p>
+<p><b>Как отвечать.</b> Сначала картинка сверху, потом такая же внизу. На каждое касание — 5 секунд (на экране «Коснись» — 4), торопиться не нужно. Не успели — над картинкой появится значок-подсказка: ответ засчитан как подсказанный, жетона нет. Кнопка «Назад» в занятии не работает, выход — удержанием стрелки слева вверху.</p>
+<p><b>Где нарочно ошибаться:</b> только на первых цветных кругах занятий 2 и 4. Лишняя ошибка не поломка, но числа сдвинутся — смотрите «Если пошло иначе».</p>
+<p><b>Слова.</b> Задание — один показ «найди такую же». «Знакомое» — предметы или фигуры, которые ребёнок уже умеет. Жетон — звёздочка в ячейке сверху. «Принято» — тёмный квадрат вверху на секунду: ответ засчитан, жетона нет.</p></div></section>
+<section id="prep"><h2>Установка и знакомство</h2>
+<div class="box"><b>Установочный файл</b> — ссылку пришлю в чате (в гайде её нет: репозиторий публичный). Перешлите её себе на телефон и откройте там.</div>
+<div class="item" data-id="1">
+  <div class="head"><span class="num">1</span> <span class="title">Установка и значок</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Удалите все старые Talentia, скачайте и установите файл (на предупреждение — «Всё равно установить»). Откройте.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>На значке зелёный динозавр Tali с очками на лбу, голова не срезана. При открытии на секунду — заставка с Tali (на тёмной теме телефона — тёмная).</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Старый значок на рабочем столе — перезагрузите телефон.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="1" value="ok"> всё так</label>
+    <label><input type="radio" name="1" value="bad"> проблема</label>
+    <label><input type="radio" name="1" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-1" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="box"><b>По дороге</b> (отмечать не нужно; если что-то не так — напишите в ближайшей карточке)<ol><li>«Для взрослых» → пример на калькуляторе → PIN из 6 цифр (запишите) два раза → «Даю согласие».</li><li>Имя «Тест», полоса <b>5–6</b> (с другой числа ниже не совпадут), «Создать профиль».</li><li>Смахните приложение из недавних и откройте. <b>Карточки «Тест» нет — дальше не идите.</b></li><li>«Тест» → PIN → «Прочитать согласие» → «Даю согласие».</li><li>«Начать знакомство» → введение «Как проходят занятия»: три раза «Дальше», затем «Понятно» (вернёт на экран занятий).</li><li>Снова «Начать знакомство» → в листе «Кто ведёт занятие?» — «Родитель», включите «Обучение у специалиста пройдено», «Готово».</li><li>Ещё раз «Начать знакомство» (третье нажатие): 4 круга, около 3 минут. В каждом коснитесь картинки и 10 секунд ничего не нажимайте.</li><li>«Тест» → PIN → тихая строка под кнопкой «Знакомство с жетонами уже пройдено». Статус станет «Можно начинать».</li></ol></div>
+</section>
+<section id="s1"><h2>Занятие 1 — экран «Коснись» и первая проверка</h2>
+<div class="box"><b>По дороге</b> (отмечать не нужно; если что-то не так — напишите в ближайшей карточке)<ol><li>«Начать занятие». Обучение карточке «перерыв»: три раза коснитесь квадрата с двумя полосками справа вверху, каждый раз — «Возвращаемся». <b>В третий раз коснитесь в первые 10 секунд</b>, не дожидаясь подсказки. «Пропустить» не нажимайте.</li><li><b>Сначала прочтите карточки 2–4</b> — на экране «Коснись» время идёт. Потом выберите награду.</li></ol></div>
+<div class="item" data-id="4">
+  <div class="head"><span class="num">2</span> <span class="title">«Коснись»: значок и рука</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Ничего не нажимайте 9 секунд, следите за секундами. Когда появится рука — коснитесь картинки прямо по пальцу руки (можно и по руке чуть ниже края картинки).</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Одна картинка сверху, нижних плиток нет. В панели «Была подсказка» и «Отказ». Через 4 секунды над картинкой — значок-подсказка. Через 9 — рука снизу справа дважды подходит пальцем к центру картинки (меньше 2 секунд) и гаснет; часть руки выходит за край — так задумано. Рука пропала — коснитесь картинки, засчитается так же. Если в телефоне выключены анимации, рука не движется и видна около секунды — норма. Касание по руке засчитано: тёмный квадрат «принято», жетона нет, рука исчезает сразу.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p><b>Норма:</b> не успели, и через 14 секунд картинка сменилась — коснитесь по руке на новой. Тогда на следующих двух картинках значок будет сразу, а касание даст «принято» без жетона: подсказка поднялась и снимется сама. Пять «сам» в карточке 4 считайте после этого. <b>Дефект:</b> сразу три плитки внизу; рука идёт сверху вниз или закрывает картинку целиком; касание по руке не сработало. В заметке: заметили ли руку сразу, понятно ли по ней, что надо коснуться.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="4" value="ok"> всё так</label>
+    <label><input type="radio" name="4" value="bad"> проблема</label>
+    <label><input type="radio" name="4" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-4" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="5">
+  <div class="head"><span class="num">3</span> <span class="title">«Коснись»: касание значка</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Когда значок появился, коснитесь <b>значка</b>, а не картинки.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Касание засчитано, жетона нет. Вверху на 1 секунду тёмный квадрат «принято», через 2 секунды — новая картинка.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Не сработало или упал жетон — дефект.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="5" value="ok"> всё так</label>
+    <label><input type="radio" name="5" value="bad"> проблема</label>
+    <label><input type="radio" name="5" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-5" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="6">
+  <div class="head"><span class="num">4</span> <span class="title">«Коснись»: смазанное касание и второй палец</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Дальше пять картинок подряд — касания «сам», каждое в первые 3 секунды: <b>1-я</b> обычно; <b>2-я</b> — положите палец, проведите на сантиметр и отпустите на ней же; <b>3-я</b> — одним пальцем держите пустое место экрана, вторым коснитесь картинки; <b>4-я и 5-я</b> обычно.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Каждое касание засчитано: жетон и игра 20 секунд (пять раз подряд). После пятой игры приходят фигуры.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Касание молча не сработало и через 4 секунды вышел значок — дефект. Отпустили палец мимо картинки — не засчитано, норма: счёт пяти подряд начнётся заново (всего картинок до 10). Если к 10-й картинке пяти «сам» подряд не набралось, фигуры не придут и занятие закончится — остановитесь и напишите мне.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="6" value="ok"> всё так</label>
+    <label><input type="radio" name="6" value="bad"> проблема</label>
+    <label><input type="radio" name="6" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-6" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="7">
+  <div class="head"><span class="num">5</span> <span class="title">Первая проверка: фигуры</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>5 заданий: коснитесь картинки сверху, потом такой же внизу. Отвечайте верно.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Пока не нажата верхняя, нижние в штриховку. Фигуры хорошо различимы. После ответа ничего не происходит, через 2 секунды — следующее. После пятого — жетон (без «Держи жетон!»), игра 20 секунд, «Закончили на сегодня».</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Нажали не ту — проверка обрывается, следующие занятия пойдут иначе: остановитесь и напишите мне, либо удалите профиль и начните заново. Один раз не коснулись верхней картинки — заданий 6, норма. Верхней коснулись, а внизу не успели — проверка обрывается, как от ошибки.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="7" value="ok"> всё так</label>
+    <label><input type="radio" name="7" value="bad"> проблема</label>
+    <label><input type="radio" name="7" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-7" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="s2"><h2>Занятие 2 — нарочная ошибка на цвете</h2>
+<div class="box"><b>По дороге</b> (отмечать не нужно; если что-то не так — напишите в ближайшей карточке)<ol><li>После каждого занятия: «Готово» → первый экран → «Тест» → PIN → «Начать занятие».</li><li>Выберите награду. Первые два задания (фигуры) — верно.</li><li>Третье задание — первые цветные круги: коснитесь круга сверху, внизу нажмите <b>не тот</b> цвет. Приложение ничего не говорит, занятие идёт дальше — так и надо: теперь оно будет учить цвету.</li><li>Остальное верно. Всего 13 заданий, после последнего цвета — жетон и игра. Иногда второй жетон с игрой приходит в самом конце — тоже норма.</li></ol></div>
+</section>
+<section id="s3"><h2>Занятие 3 — подсказка, жетоны, перерыв (без ошибок)</h2>
+<div class="item" data-id="9">
+  <div class="head"><span class="num">6</span> <span class="title">Подсказка и жетоны</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Где мы сейчас» пишет «Учимся: „По цвету“». Начните занятие, выберите награду, отвечайте верно.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Два задания с предметами — квадрат «принято». Дальше пять с цветом: на первых двух над кругом сверху значок-подсказка, на трёх последних его нет. После каждого цвета — «Держи жетон!», жетон в ячейку, игра 20 секунд. После пятой игры <b>экрана перерыва нет</b>: эта игра и есть перерыв из строки «В середине занятия — перерыв до минуты» в «Где мы сейчас», сразу следующее задание.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p><b>Норма:</b> на последних трёх появился значок и жетона нет — вы не уложились в 5 секунд; напишите, сколько раз. Если так вышло на пятом цвете, пятой игры нет, и после задания придёт обычный экран перерыва (кольцо, расписание, «Возвращаемся») — «Назад» из карточки 7 нажмите на нём. «Повторяем освоенное» вместо «Учимся» — в занятии 2 ошибки на цвете не было: дальше числа гайда не совпадут, остановитесь и напишите мне. Ошиблись на цвете здесь — заданий 11 вместо 8; на первых двух повтор идёт со значком, норма.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="9" value="ok"> всё так</label>
+    <label><input type="radio" name="9" value="bad"> проблема</label>
+    <label><input type="radio" name="9" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-9" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="10">
+  <div class="head"><span class="num">7</span> <span class="title">Перерыв по карточке, «Назад»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Во время пятой игры по разу нажмите системную «Назад». Потом на последнем задании занятия (фигуры) коснитесь карточки «перерыв» — квадрат с двумя полосками справа вверху, когда картинки уже на экране. На экране перерыва тоже нажмите «Назад».</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>«Назад» ничего не делает ни в игре, ни в перерыве. Перерыв: полоски в убывающем кольце, под кольцом расписание картинками (не кнопка). Через минуту у «Возвращаемся» толстая рамка. После «Возвращаемся» — одно знакомое задание («принято»), затем снова то же задание с фигурами.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p><b>Норма:</b> знакомое задание — с предметами; заданий на два больше. <b>Дефект:</b> нет расписания; «Назад» закрыла занятие или игру; перерыв не начался.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="10" value="ok"> всё так</label>
+    <label><input type="radio" name="10" value="bad"> проблема</label>
+    <label><input type="radio" name="10" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-10" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="box"><b>По дороге</b> (отмечать не нужно; если что-то не так — напишите в ближайшей карточке)<ol><li>Последнее задание (фигуры) → «Закончили на сегодня». Всего 8 заданий (10 с перерывом по карточке), 5–6 жетонов, 5–6 игр.</li></ol></div>
+</section>
+<section id="s4"><h2>Занятие 4 — исправление ошибки</h2>
+<div class="item" data-id="12">
+  <div class="head"><span class="num">8</span> <span class="title">Ошибка исправляется на той же картинке</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Начните занятие, выберите награду. Первые два задания верно. На третьем — первые цветные круги — <b>запомните цвет сверху</b> и внизу нажмите не тот. Дальше отвечайте верно.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Сразу снова <b>тот же цвет сверху</b>, внизу светлая только верная плитка; после ответа «принято», жетона нет. Потом одно знакомое задание («принято»). Потом <b>опять тот же цвет сверху</b>, без подсказки — «Держи жетон!» и игра. Дальше ещё четыре цвета с жетоном и игрой (последняя игра — вместо планового перерыва, экрана перерыва нет), цветные <b>квадраты</b> (жетон, игра), предметы. Всего 12 заданий, 6–7 жетонов, 6–7 игр.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p><b>Норма:</b> значок и нет жетона на верном ответе — не уложились в 5 секунд; нижние плитки в повторе другие. Ошибок было больше или меньше одной — напишите, сколько вышло заданий. <b>Норма:</b> если на последнем из четырёх цветов был значок и жетона не было, вместо игры придёт обычный экран перерыва с «Возвращаемся». <b>Дефект:</b> в исправлении или повторе сверху другой цвет — запишите оба.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="12" value="ok"> всё так</label>
+    <label><input type="radio" name="12" value="bad"> проблема</label>
+    <label><input type="radio" name="12" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-12" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="rep"><h2>Отчёт</h2>
+<div class="item" data-id="15">
+  <div class="head"><span class="num">9</span> <span class="title">«Отчёт специалисту»</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>«Тест» → PIN → прокрутите вниз до карточки «Для специалиста» → строка «Отчёт специалисту» → отправьте себе в мессенджер.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>PIN (могут не спросить, если вводили в последние 5 минут), «Готовится…», окно «Поделиться». Пришёл файл <code>talentia-aba-…html</code>. После возврата в приложение снова спросит PIN — так и задумано; подпись «Файл передан…» вы, скорее всего, не застанете.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Файл не пришёл, пришёл пустым или видно «Не удалось собрать файл» — дефект. После PIN оказались не на экране занятий — вернитесь на первый экран → «Тест».</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="15" value="ok"> всё так</label>
+    <label><input type="radio" name="15" value="bad"> проблема</label>
+    <label><input type="radio" name="15" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-15" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+<div class="item" data-id="17">
+  <div class="head"><span class="num">10</span> <span class="title">Читается ли отчёт</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Откройте <code>.html</code> на телефоне или компьютере.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Обычный текст с таблицами и графиками, а не код в скобках. «Ребёнок: Р1», слова «Тест» нет. Четыре занятия, раздел «Задания» со столбиками. В «Изменениях условий» две строки: обучение наблюдателя и знакомство с жетонами — у обеих в столбце «Было» «нет», в «Стало» «да». Даты без часов и минут. <b>Напишите: понял бы это специалист.</b></p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Сырой код, английские ключи, время суток — дефект, пришлите кусок.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="17" value="ok"> всё так</label>
+    <label><input type="radio" name="17" value="bad"> проблема</label>
+    <label><input type="radio" name="17" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-17" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="s6"><h2>Проверка выхода</h2>
+<div class="box"><b>Сначала прочтите карточку 11</b> — на задании время идёт. Потом начните пятое занятие и выберите награду. Его не проходим: как появится первое задание, сразу делайте карточку.</div>
+<div class="item" data-id="21">
+  <div class="head"><span class="num">11</span> <span class="title">Выход удержанием</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>На первом задании нажмите системную «Назад» и проведите от края экрана. Потом <b>коротко</b> коснитесь стрелки слева вверху. Потом <b>держите</b>: почти сразу вокруг стрелки появится кольцо — <b>не отпускайте</b>, пока экран не сменится (1,5 секунды).</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>«Назад» и жест ничего не делают. Короткое касание — значок пальца («держите»). Удержание — сразу выход на «Позови взрослого», без «Закончили на сегодня»; продолжить это занятие нельзя, так и задумано.</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Пока вы не отвечаете, через 5 секунд может появиться значок-подсказка, а примерно через 10 задание сменится само — это не от «Назад», норма; продолжайте на следующем. Занятие закрылось от «Назад» или короткого касания — дефект. Не поняли, как выйти, — напишите: это важно.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="21" value="ok"> всё так</label>
+    <label><input type="radio" name="21" value="bad"> проблема</label>
+    <label><input type="radio" name="21" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-21" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="never"><h2>Чего быть не должно</h2>
+<div class="item" data-id="22">
+  <div class="head"><span class="num">12</span> <span class="title">Общий список и впечатление</span></div>
+  <div class="row"><div class="lbl">Что сделать</div><div><p>Отметьте «проблема», если видели хоть раз. В заметке — что было непонятно или некрасиво.</p></div></div>
+  <div class="row"><div class="lbl">Что должно быть</div><div><p>Не должно быть: слова «неверно», красного цвета, звука ошибки; отнятых жетонов; «Держи жетон!» в занятии 1; синего и голубого круга в одном задании; яблока с грушей или варежки с носком в одном задании; одной и той же тройки плиток два раза подряд у одного вида заданий (показ сразу после ошибки не в счёт); заданий «Похожие предметы» (в занятиях 1–5 их ещё нет — они откроются только после формы, цвета и смешанной проверки «форма + цвет»); английского текста; обрыва занятия без «Закончили на сегодня» (кроме вашего выхода удержанием в карточке 11).</p></div></div>
+  <div class="row hint"><div class="lbl">Если пошло иначе</div><div><p>Звука в сборке нет — тишина это норма.</p></div></div>
+  <div class="mark">
+    <label><input type="radio" name="22" value="ok"> всё так</label>
+    <label><input type="radio" name="22" value="bad"> проблема</label>
+    <label><input type="radio" name="22" value="skip"> пропущено</label>
+  </div>
+  <textarea id="note-22" placeholder="Что я увидел (необязательно, но при «проблема» — опишите)"></textarea>
+</div>
+</section>
+<section id="later"><h2>Что отложено</h2>
+<div class="box"><p>Номера шагов — по <a href="phone-test-guide-2026-11-23.html">полному гайду</a>; сегодня их проходить не нужно.</p>
+<ul><li><b>До первой семьи — на этой сборке ещё не проверяли на телефоне:</b> введение для родителя (шаг 8; по дороге его проходите, содержание сегодня не проверяем), раздел специалиста и «Награда от взрослого» (26–30), доска из двух ячеек (32), спокойный режим (54), освоенное вперемешку (34), блок «форма + цвет» (43), занятие не кончается на ошибке без награды (56).</li>
+<li><b>15 ноября на сборке <code>daba386</code> было всё так:</b> перезагрузка (19), свернуть и вернуться (51), смахнуть посреди занятия (52).</li>
+<li><b>По желанию:</b> тёмная тема на первом экране (2), файл данных (46), 14, 22, 36–38, 40.</li>
+<li><b>Убраны</b> — доказаны кодом и тестами или уже записаны: 35, 41, 44, 48, 49.</li></ul>
+<p>Числа заданий, жетонов и игр — прогон на 30 вариантах случайного порядка, полоса 5–6, по занятию в день (27 ноября, новая сборка).</p></div></section>
+<section id="send"><h2>Отправить результат</h2>
+<div class="box">Нажмите <b>«Скопировать отчёт»</b> внизу и вставьте в чат со мной. Снимки экрана с проблемами — отдельными картинками.</div></section>
+
+<div class="bar"><textarea id="report-out" hidden readonly style="max-width:900px;margin:0 auto 8px;min-height:120px"></textarea><div><button type="button" id="copy">Скопировать отчёт</button><span id="stat"></span><button type="button" id="reset" style="background:#9a8f85">Очистить отметки</button></div></div>
+<script>
+const KEY = 'talentia-phone-test-short-2026-11-27';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+let state = load();
+const items = [...document.querySelectorAll('.item')];
+function paint() {
+  let ok = 0, bad = 0, skip = 0;
+  for (const el of items) {
+    const v = state[el.dataset.id] || {};
+    el.className = 'item' + (v.mark ? ' ' + v.mark : '');
+    el.querySelectorAll('input').forEach((i) => (i.checked = i.value === v.mark));
+    const ta = el.querySelector('textarea'); if (ta && ta.value !== (v.note || '')) ta.value = v.note || '';
+    if (v.mark === 'ok') ok++; else if (v.mark === 'bad') bad++; else if (v.mark === 'skip') skip++;
+  }
+  document.getElementById('stat').textContent = 'отмечено ' + (ok + bad + skip) + ' из ' + items.length + ' · проблем: ' + bad;
+}
+for (const el of items) {
+  const id = el.dataset.id;
+  el.querySelectorAll('input').forEach((i) => i.addEventListener('change', () => { state[id] = { ...(state[id] || {}), mark: i.value }; save(state); paint(); }));
+  el.querySelector('textarea').addEventListener('input', (e) => { state[id] = { ...(state[id] || {}), note: e.target.value }; save(state); });
+}
+const label = { ok: 'всё так', bad: 'ПРОБЛЕМА', skip: 'пропущено' };
+document.getElementById('copy').addEventListener('click', () => {
+  const lines = ['Отчёт: проверка сборки на телефоне (короткий гайд 2026-11-27, 12 отметок, новая сборка)'];
+  for (const el of items) {
+    const v = state[el.dataset.id] || {};
+    const title = el.querySelector('.title').textContent.trim();
+    lines.push(el.querySelector('.num').textContent + '. ' + title + ' — ' + (label[v.mark] || 'не отмечено') + (v.note ? ': ' + v.note.trim() : ''));
+  }
+  const text = lines.join('\n'); const b = document.getElementById('copy');
+  const fallback = () => { const o = document.getElementById('report-out'); o.hidden = false; o.value = text; o.focus(); o.select(); b.textContent = 'Выделено — скопируйте'; };
+  try { navigator.clipboard.writeText(text).then(() => { b.textContent = 'Скопировано'; setTimeout(() => (b.textContent = 'Скопировать отчёт'), 1500); }, fallback); } catch { fallback(); }
+});
+{ const r = document.getElementById('reset'); let armed = 0;
+  r.addEventListener('click', () => {
+    if (!armed) { armed = 1; r.textContent = 'Точно очистить?'; setTimeout(() => { armed = 0; r.textContent = 'Очистить отметки'; }, 3000); return; }
+    armed = 0; r.textContent = 'Очистить отметки'; state = {}; save(state); paint();
+  }); }
+document.addEventListener('click', (e) => { const b = e.target.closest('.cp'); if (!b) return; const done = (t) => { b.textContent = t; setTimeout(() => (b.textContent = 'Копировать'), 1500); };
+  try { navigator.clipboard.writeText(b.dataset.copyText).then(() => done('Скопировано'), () => done('Выделите вручную')); } catch { done('Выделите вручную'); } });
+paint();
+</script>
+</body></html>

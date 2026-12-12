@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Ф0. Силуэты игр-наград в ч/б — лист для печати (2026-12-11)</title>
+<style>
+  @page { size: A4 portrait; margin: 10mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 7pt/1.3 Arial, "Helvetica Neue", sans-serif; color: #111; }
+  .page { width: 190mm; }
+  @media screen {
+    body { background: #d6d6d6; }
+    .page { background: #fff; width: 210mm; min-height: 297mm; margin: 8mm auto; padding: 10mm; }
+  }
+  h1 { font-size: 11pt; margin: 0 0 1mm; }
+  h2 { font-size: 8.5pt; margin: 1.8mm 0 1mm; padding-top: 1mm; border-top: 0.3mm solid #999; }
+  p { margin: 0 0 1mm; }
+  .muted { color: #444; }
+  .row { display: flex; align-items: flex-end; gap: 3.5mm; }
+  .cell { display: flex; flex-direction: column; align-items: center; }
+  .cap { font-size: 5.8pt; line-height: 1.2; color: #222; text-align: center; margin-top: 0.8mm; max-width: 27mm; }
+  .sep { width: 0; align-self: stretch; border-left: 0.3mm dashed #888; margin: 0 1mm; }
+  .grid13 { display: grid; grid-template-columns: repeat(13, 13.6mm); column-gap: 0.9mm; align-items: end; justify-items: center; }
+  .grid13 .cap { max-width: 13.6mm; }
+  .tag { font-size: 5.8pt; color: #333; }
+  .two { display: flex; gap: 4mm; align-items: flex-start; }
+  .notes { font-size: 6.6pt; line-height: 1.3; }
+  .notes ol, .notes ul { margin: 0; padding-left: 4mm; }
+  .notes li { margin-bottom: 0.6mm; }
+  .calib { display: flex; align-items: center; gap: 2mm; font-size: 6pt; color: #333; margin-top: 0.8mm; }
+  .calib i { display: block; width: 50mm; height: 1.6mm; border: 0.25mm solid #000; border-top: none; }
+  svg { display: block; overflow: visible; }
+  .page + .page { break-before: page; page-break-before: always; }
+  .pl text { font-family: Arial, sans-serif; fill: #111; }
+  .pl .n { font-size: 17px; font-weight: 700; text-anchor: middle; }
+  .pl .k { font-size: 12px; text-anchor: middle; }
+  .pl .m { font-size: 13px; fill: #333; }
+  .pl .b { font-size: 13px; text-anchor: middle; }
+  .pl .v { fill: #5C5C5C; stroke: #1F1F1F; stroke-width: 3; }
+  .pl .l { fill: #8F8F8F; stroke: #1F1F1F; stroke-width: 3; }
+  .pl .floor { stroke: #1F1F1F; stroke-width: 3; stroke-linecap: round; }
+  .pl .bound { stroke: #777; stroke-width: 1; stroke-dasharray: 4 4; }
+  .pl .inset { fill: none; stroke: #999; stroke-width: 1; stroke-dasharray: 2 4; }
+  .pl .brk { fill: none; stroke: #333; stroke-width: 1.5; }
+  .pl .edge { fill: none; stroke: #1F1F1F; stroke-width: 3; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 55mm) 1fr; column-gap: 4mm; row-gap: 2mm; align-items: start; }
+  .verdict { border: 0.5mm solid #000; padding: 1.5mm 2mm; font-size: 7.5pt; margin: 2mm 0; }
+</style>
+</head>
+<body>
+
+<!-- Символы. Серые — по яркости цветов приложения (sRGB, 0.2126 R + 0.7152 G + 0.0722 B):
+     чернила #2A1A12 → #1F1F1F, violet #6851A7 → #5C5C5C, lavender #9C86C6 → #8F8F8F, cream #FFE6C7 → #E8E8E8,
+     окно награды #ECE6F8 → #E9E9E9, борт #C7D0CD → #CECECE, жетон #D5B258 → #B3B3B3, слот #E6EBEA → #E9E9E9,
+     пунктир слота #55656B → #626262, заливка фигур цели #7A4E2D → #555555. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- завиток: stroke задаёт тот, кто вставляет -->
+    <symbol id="curl" viewBox="0 0 20 20"><path d="M5 11c0-5 7-7 9-3c1.6 3.2-1.6 5.6-4 4" fill="none" stroke-width="2.6" stroke-linecap="round"/></symbol>
+
+    <!-- СИЛУЭТЫ 24 (новые; один path, заливку задаёт вставка) -->
+    <symbol id="sil-top" viewBox="0 0 24 24"><path d="M10.5 3a1.5 1.5 0 0 1 3 0V6.2C18.3 6.6 21.5 8.6 21.5 11.4C21.5 14 17.6 16.2 14.4 19.6L12 22.5L9.6 19.6C6.4 16.2 2.5 14 2.5 11.4C2.5 8.6 5.7 6.6 10.5 6.2Z"/></symbol>
+    <symbol id="sil-column" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 1.5H18A1.5 1.5 0 0 1 19.5 3V4A1.5 1.5 0 0 1 18 5.5H17V19H18.5A1.5 1.5 0 0 1 20 20.5V21A1.5 1.5 0 0 1 18.5 22.5H5.5A1.5 1.5 0 0 1 4 21V20.5A1.5 1.5 0 0 1 5.5 19H7V5.5H6A1.5 1.5 0 0 1 4.5 4V3A1.5 1.5 0 0 1 6 1.5ZM9.2 15a2 2 0 1 0 4 0a2 2 0 1 0-4 0ZM11.1 9.3a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0Z"/></symbol>
+    <!-- домино: зазор 2 pt между наклонной и стоячей (UX: касание читалось как «шатёр» / «А») -->
+    <symbol id="sil-domino" viewBox="0 0 24 24"><path d="M8 22L1.7 19L7.7 6.4L14 9.4ZM17 9H21.5A1 1 0 0 1 22.5 10V21A1 1 0 0 1 21.5 22H17A1 1 0 0 1 16 21V10A1 1 0 0 1 17 9Z"/></symbol>
+    <!-- колонна без вырезов-пузырьков — только для проверки «узнаётся ли без них» -->
+    <symbol id="sil-column-solid" viewBox="0 0 24 24"><path d="M6 1.5H18A1.5 1.5 0 0 1 19.5 3V4A1.5 1.5 0 0 1 18 5.5H17V19H18.5A1.5 1.5 0 0 1 20 20.5V21A1.5 1.5 0 0 1 18.5 22.5H5.5A1.5 1.5 0 0 1 4 21V20.5A1.5 1.5 0 0 1 5.5 19H7V5.5H6A1.5 1.5 0 0 1 4.5 4V3A1.5 1.5 0 0 1 6 1.5Z"/></symbol>
+    <symbol id="sil-spring" viewBox="0 0 24 24"><path d="M5 3H19A1.5 1.5 0 0 1 20.5 4.5V6A1.5 1.5 0 0 1 19 7.5H17.8L20.3 9.8L16.5 12.2L20.3 14.6L16.5 17L20.3 19.4L18.3 22H5.7L3.7 19.4L7.5 17L3.7 14.6L7.5 12.2L3.7 9.8L6.2 7.5H5A1.5 1.5 0 0 1 3.5 6V4.5A1.5 1.5 0 0 1 5 3Z"/></symbol>
+
+    <!-- СИЛУЭТЫ готовых наград: REWARD_ICONS (ui-reward-*.svg, 32), при color = ink оба слоя тёмные — сплошное пятно -->
+    <symbol id="sil-pinwheel" viewBox="0 0 32 32"><path d="M22.54 4.93c1.1-.07 2.4.05 3.51.14.05 0 .21.07.25.1.3.22.4.55.3.9-.4 1.29-.87 2.920-1.77 3.95q-.33.37-.73.67c-.36.26-.84.51-1.24.73l-1.7.95c-.32.18-.7.37-1 .56a8.2 8.2 0 0 1 4.5 2.87 9 9 0 0 1 2.03 6.18c-.03.41.07.91-.3 1.2-.24.2-.5.18-.78.14q-.73-.07-1.440-.21c-.83-.18-1.7-.35-2.48-.72a5 5 0 0 1-.97-.63c-.45-.4-.7-.8-1.07-1.26l-2.2-2.78c-.07.42-.15.7-.3 1.1-.08.2-.31.62-.36.78v8.45c0 .17 0 .52-.03.68a1 1 0 0 1-.16.3c-.42.46-1.2.25-1.3-.38-.04-.2-.02-.5-.02-.7v-6.7q-.45.4-.96.74c-2.6 1.71-5.32 1.6-8.3 1.37-.18-.02-.4-.2-.5-.36-.2-.34-.03-.73.04-1.1.37-1.44.95-3.07 2.15-4.04.35-.28.9-.55 1.3-.78.94-.55 1.93-1.07 2.86-1.63A9 9 0 0 1 7.1 12.1a9.2 9.2 0 0 1-1.63-6.48c.02-.2.15-.4.3-.5q.17-.12.37-.13c.22-.02 1.2.12 1.47.17 1.38.22 2.96.54 3.97 1.57q.3.32.56.7.32.38.64.8l1.17 1.48.69.87Q15.1 9 16.2 7.78a8.7 8.7 0 0 1 6.01-2.83z"/></symbol>
+    <symbol id="sil-bubbles" viewBox="0 0 32 32"><path d="M19.3 3.44a6.45 6.45 0 0 1 6.31 4.34 6.2 6.2 0 0 1-.12 4.33c-.13.33-.25.53-.4.83l.58.2a4.5 4.5 0 0 1-.15 8.36 4.5 4.5 0 0 1-3.46-.05q-.14.37-.3.73-.45 1.05-1.18 1.96a9.080 9.080 0 0 1-13.56.77 8.77 8.77 0 0 1 0-12.53 8.5 8.5 0 0 1 6-2.59c.02-.3.02-.51.07-.82a6.3 6.3 0 0 1 1.65-3.45 6.4 6.4 0 0 1 4.55-2.08"/></symbol>
+
+    <!-- ЖЕТОН 48 (TokenCell): заработан — жёлтый, контур 3, сплошная звезда; пустой — слот и пунктир 6/5 -->
+    <symbol id="token-earned" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" fill="#B3B3B3" stroke="#1F1F1F" stroke-width="3"/><path fill="#1F1F1F" d="M24 10.8L27.39 19.34L36.55 19.92L29.48 25.78L31.76 34.68L24 29.76L16.24 34.68L18.52 25.78L11.45 19.92L20.61 19.34Z"/></symbol>
+    <symbol id="token-empty" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" fill="#E9E9E9" stroke="#626262" stroke-width="3" stroke-dasharray="6 5"/></symbol>
+
+    <!-- ФИГУРЫ ЦЕЛИ — как StimulusPlate: площадь 0.22 поля, ромб 60° (не повёрнутый квадрат), кольцо 0.5; поле 100 -->
+    <symbol id="shp-circle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="26.46"/></symbol>
+    <symbol id="shp-square" viewBox="0 0 100 100"><rect x="26.55" y="26.55" width="46.9" height="46.9"/></symbol>
+    <symbol id="shp-triangle" viewBox="0 0 100 100"><polygon points="50,20.34 87.08,79.66 12.92,79.66"/></symbol>
+    <symbol id="shp-rhombus" viewBox="0 0 100 100"><polygon points="50,6.35 75.2,50 50,93.65 24.8,50"/></symbol>
+    <symbol id="shp-ring" viewBox="0 0 100 100"><path fill-rule="evenodd" d="M19.44 50a30.56 30.56 0 1 0 61.12 0a30.56 30.56 0 1 0-61.12 0ZM34.72 50a15.28 15.28 0 1 0 30.56 0a15.28 15.28 0 1 0-30.56 0Z"/></symbol>
+
+    <!-- КАРТИНКИ КАРТОЧЕК (кадр варианта 1), поле 100 = win.art карточки 160 -->
+    <!-- главный предмет крупнее (UX): волчок ×1.15 — высота 92 из 100 -->
+    <symbol id="art-top" viewBox="0 0 100 100">
+      <line x1="3" y1="95" x2="97" y2="95" stroke="#1F1F1F" stroke-width="3" stroke-linecap="round"/>
+      <g transform="translate(50 95) scale(1.15) translate(-50 -92)">
+        <path d="M44 18a6 6 0 0 1 12 0V34H44Z" fill="#8F8F8F" stroke="#1F1F1F" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M50 27C72 28 86 36 86 48C86 59 70 68 60 80L50 92L40 80C30 68 14 59 14 48C14 36 28 28 50 27Z" fill="#5C5C5C" stroke="#1F1F1F" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M30 50c0-7 9-9 12-4c2.5 4-1.5 8-5 6" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </symbol>
+    <symbol id="art-column" viewBox="0 0 100 100">
+      <line x1="6" y1="92" x2="94" y2="92" stroke="#1F1F1F" stroke-width="3" stroke-linecap="round"/>
+      <rect x="30" y="18" width="40" height="64" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="3"/>
+      <rect x="31.5" y="30" width="37" height="50" fill="#E8E8E8"/>
+      <rect x="36.5" y="74.5" width="4" height="6" fill="#1F1F1F"/><rect x="48" y="74.5" width="4" height="6" fill="#1F1F1F"/><rect x="59.5" y="74.5" width="4" height="6" fill="#1F1F1F"/>
+      <circle cx="38.5" cy="69.5" r="4.6" fill="#8F8F8F" stroke="#1F1F1F" stroke-width="1.5"/>
+      <circle cx="50" cy="69.5" r="4.6" fill="#8F8F8F" stroke="#1F1F1F" stroke-width="1.5"/>
+      <circle cx="61.5" cy="69.5" r="4.6" fill="#8F8F8F" stroke="#1F1F1F" stroke-width="1.5"/>
+      <path d="M36.3 68.3a2.6 2.6 0 0 1 2.2-1.6M47.8 68.3a2.6 2.6 0 0 1 2.2-1.6M59.3 68.3a2.6 2.6 0 0 1 2.2-1.6" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+      <rect x="24" y="9" width="52" height="12" rx="4" fill="#5C5C5C" stroke="#1F1F1F" stroke-width="2.5"/>
+      <rect x="22" y="80" width="56" height="12" rx="4" fill="#5C5C5C" stroke="#1F1F1F" stroke-width="2.5"/>
+    </symbol>
+    <!-- домино (UX): бруски 36×72, пара ≈ 94×80; наклон 20° вокруг правого нижнего угла -->
+    <symbol id="art-domino" viewBox="0 0 100 100">
+      <line x1="3" y1="95" x2="97" y2="95" stroke="#1F1F1F" stroke-width="3" stroke-linecap="round"/>
+      <rect x="60" y="23" width="36" height="72" rx="5" fill="#8F8F8F" stroke="#1F1F1F" stroke-width="3"/>
+      <use href="#curl" x="67" y="48" width="22" height="22" stroke="#1F1F1F"/>
+      <g transform="rotate(20 35.4 95)">
+        <rect x="-0.6" y="23" width="36" height="72" rx="5" fill="#5C5C5C" stroke="#1F1F1F" stroke-width="3"/>
+        <use href="#curl" x="6.4" y="48" width="22" height="22" stroke="#FFFFFF"/>
+      </g>
+    </symbol>
+    <!-- пружинка варианта 1 без пола: тело violet, витки зубчатым контуром (3), крышка lavender -->
+    <symbol id="spring-obj" viewBox="20 18 60 72" preserveAspectRatio="none" overflow="visible">
+      <path d="M28 31L22 42L36 53L22 64L36 75L22 86L24 90H76L78 86L64 75L78 64L64 53L78 42L72 31Z" fill="#5C5C5C" stroke="#1F1F1F" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="20" y="18" width="60" height="13" rx="4" fill="#8F8F8F" stroke="#1F1F1F" stroke-width="2.5"/>
+    </symbol>
+    <!-- пружинка ×1.26 — высота 91 из 100 -->
+    <symbol id="art-spring" viewBox="0 0 100 100">
+      <line x1="3" y1="95" x2="97" y2="95" stroke="#1F1F1F" stroke-width="3" stroke-linecap="round"/>
+      <use href="#spring-obj" x="12.2" y="4.3" width="75.6" height="90.7"/>
+    </symbol>
+    <!-- REWARD_ART: aba-reward-pinwheel.svg и aba-reward-bubbles.svg, цвета переведены в серые -->
+    <symbol id="art-pinwheel" viewBox="0 0 512 512"><path fill="#1F1F1F" d="M125 14.8c11.4-1 14.4 3.7 20.8 12l7.9 10 42 51.9 18.2-13.6 32-24 15.5-11.7c5.4-4 10.3-8 16.4-11.3 9-5 19-8 29.3-9.2 12.2-1.3 30.9.3 43.6 1.1q23.4 1.6 46.8 2.7c6.5.4 11.5.8 16 5.9a16 16 0 0 1-1.6 23.2l-6.4 5.3-16.1 13.1-23 18.6c-9.1 7.4-19.4 15.4-28.2 23.2l37.6 48.2 12.3 15.8 8.1 10.5a81 81 0 0 1 14.5 59.6q-.7 5.2-1.1 10.3l-3 29.7-2.2 22.3c-.3 3.5-.6 7.9-1.4 11.3-.7 3.2-3.1 7-5.6 9.2-3.4 3-7.8 4.8-12.5 4.4-8.1-.4-12.3-6.6-17-12.4l-9.6-12-27-33.4c-4.4-5.5-9.4-12.2-14-17.4L300 272c-6.2 5-12.9 9.8-19.1 14.6q-4.6 3.3-9 6.8v182c0 5.2-1 9-4.5 13-8.9 9.8-25.7 4-27-9-.6-5.6-.3-12.2-.3-18v-145c-27 15-42.3 13-72 12l-54.3-2.5c-6.1-.3-10.4-.8-14.7-5.6-3-3.3-4.5-7.700-4.3-12 .5-8.7 5.3-11.5 11.3-16.5l12.7-10.5L156 251c6.5-5.2 14-11 20.2-16.5-2-3-7.7-9.7-10.3-12.8l-31.6-39.6c-6.7-8.3-15.8-19-21-28q-5.1-9-7.7-19a84 84 0 0 1-2.5-20.7c0-5.8.9-11.5 1.5-17.2l3.3-31 2.3-23.6c1-12.2.3-24.3 15-27.9"/><path fill="#8F8F8F" d="M297.2 176.6c26-1.2 59.4 6.2 79.3 23.9a75 75 0 0 1 24.5 52.2c.5 4.9-.6 13.3-1.1 18.3l-2.1 20.6-1.6 16.1c-.2 2.7-.5 6.9-1 9.3q-.6 2.9-2.6 5c-4 4.4-9.2 4.2-13.3.2-7.4-9.7-16-20-23.7-29.6a4238 4238 0 0 0-69-84.4c-5-6.2-10-12-14.8-18.4 4-3.5 5.7-7 7.1-12q9-1 18.3-1.2"/><path fill="#5C5C5C" d="M242.1 190.7c.3 0 2.4 1.3 2.8 1.5 2.8 1.5 4.3 2 7.3 2.8 3.5 35 .5 78.8-26.7 104.8-13.8 13.2-36.3 19.8-55.1 20.2-7 .2-15-.3-22.1-.6l-32-1.3c-6.2-.2-14-1-13.4-9.7.4-5 8.1-10.2 12-13.3l13.5-10.8 40.2-33A1864 1864 0 0 0 207 220c11.4-9.6 23.6-20 35.2-29.3M127.4 22.8q4.4 0 7.3 3.3 6.7 8.1 13.3 16.5l31.5 39 39.8 49.5 12.4 15.5c2.7 3.3 6 7 8.3 10.6a21 21 0 0 0-6.4 13.2l-7.3.2c-26 1.4-57.7-2.7-80-17a70 70 0 0 1-30.5-44.3c-3.7-17.1-1-30.7.7-47.6l1.8-19.6q.4-5.6 1.1-11.3 1-6.9 8-8"/><path fill="#8F8F8F" d="M339.9 28.9c5.9-.6 18.4.4 24.6.7l36.4 1.7c4.9.2 9 3.7 8.6 9 0 1.600-1 3.5-2.2 4.7q-5.5 4.8-11.3 9.4l-20.6 16.7q-36.3 29.1-72 58.7-16.1 13-32 26.1a20 20 0 0 0-11.4-5.4l-1-11.7c-1.9-28.6 5-64 24.5-86.1 14.6-16.8 35-22.5 56.4-23.8"/><path fill="#FFFFFF" d="M331.5 117.2c.9.6 5.7 7 6.7 8.2l15.3 19.6q17.2 21.8 34.3 44a74 74 0 0 1 14.2 30.7c-1.5-2-3.9-6.8-5.4-9.3a72 72 0 0 0-20.2-21.1 142 142 0 0 0-97-19.5c-.6-3-1.4-5-2.5-7.8 3.3-2.9 8-6.4 11.6-9.3l18.9-15.5c8-6.5 16-13.6 24.1-20M112 125.5c.3.2 5.1 9.5 6.1 11q6 9.5 14.3 17c26.5 23.3 68 26.9 101.6 24.7a24 24 0 0 0 2.5 6.5l-24.3 20.1-29.8 24.6c-1.1-1.9-3.6-4.7-5-6.5l-8.6-10.6-25.1-31.3a631 631 0 0 1-14.3-18 68 68 0 0 1-17.4-37.6M264.3 194c.1 0 43 52.3 47.9 57.8-22 17.7-45.9 35.7-68.4 52.7a86 86 0 0 1-33 14.7 78 78 0 0 0 25.8-19c15.8-18.5 23.3-46.1 24.6-70 .5-11.3-.2-23.9-1-35zM201 95.3c4.2-3.9 10.7-8.3 15.4-11.9L242 64.3l22-16.6c14.7-11 21.5-16.2 40.3-20.3l.3.6a79 79 0 0 0-30 22.4c-21.5 28.1-26.5 66-22.7 100.1l-5.3 1.5c-1.9-2-4.4-5.2-6.2-7.5l-10.2-12.8c-9.5-11.8-20-24.4-29-36.4"/><path fill="#E8E8E8" d="M263.4 299.7c.5 1 .3 10.1.3 12v164.1c0 7.3-6.3 12-12.9 7.4-1.1-1.2-2.4-2.9-2.5-4.6-.2-5.8-.1-12-.1-17.7V311.3c5-3.6 10.3-7.8 15.2-11.6m-9-141.4a14.7 14.7 0 1 1 4 29.1 14.7 14.7 0 0 1-4-29"/></symbol>
+    <symbol id="art-bubbles" viewBox="0 0 512 512"><path fill="#1F1F1F" d="M314.4 67.6a130 130 0 0 1 116.2 60.5 129 129 0 0 1 16 97.8 130 130 0 0 1-59.9 81c-.4 23-6.5 45.6-17.7 65.8a144 144 0 0 1-249 5.4 138 138 0 0 1-18.8-96.2c.9-5.2 2.1-10 3.4-15.2a76 76 0 0 1-33.7-26.9 74 74 0 0 1-12.3-56.4 80 80 0 0 1 33-50.7 78 78 0 0 1 58.8-12.7 81 81 0 0 1 53 34.9 121 121 0 0 1 111-87.3"/><path fill="#8F8F8F" d="M239.4 181.1a112 112 0 0 1 54.2 12 74 74 0 0 1 14.8 12.8c38.1 44 28.3 108-14 145.6a112 112 0 0 1-98.6 25.8c-18.7-4.3-36-13.4-50.1-26.4a83 83 0 0 1-24.3-38.5c-.8-3.3-2.1-7.5-2-11a122 122 0 0 1 120-120.3"/><path fill="#1F1F1F" d="M227.3 199.6c3-.1 6.5-.2 9.3.5 11.6 2.5 13.2 19 1.5 22.7-3.3 1.1-7.4.3-11 .4-24.6 1-47 17.3-54.7 40.9-1.3 3.8-2.2 7.8-4 11.4-.6 1.5-2.8 3-4.1 3.8-1.9.8-2.8 1.2-4.9 1.400q-5 .4-8.9-2.8a13 13 0 0 1-4.2-8.9c-.2-3.4 1-7.1 2-10.3 4-12 10.4-23 19-32.2a82 82 0 0 1 60-26.9"/><path fill="#FFFFFF" d="M225 202.6c4-.2 10.2-.7 13.7 1.5 4.4 2.8 6 8.3 2.8 12.7-3.9 5.3-9 3.3-14.5 3.5a63 63 0 0 0-57.7 43.6c-1.1 3.5-1.7 7.4-3.8 10.5l-.3.3c-3.3 3.5-8.3 4.5-12.3 1.3a10 10 0 0 1-3.6-7c-.7-6.7 7-22.4 10.8-28.4a79 79 0 0 1 64.8-38"/><path fill="#E8E8E8" d="M305.5 198.8a123 123 0 0 1 54.5 66.5 120 120 0 0 1-5.7 91 123.7 123.7 0 0 1-165.8 57.1 128 128 0 0 1-51.3-47.4 118 118 0 0 1-16.3-43.8l.8-.3a71 71 0 0 0 5.8 11.3 108 108 0 0 0 65.5 46.4c29.5 7.2 60.7 2.3 86.6-13.5 50.4-31.4 72-95.3 41.3-148l-3-5c-4.6-5.7-7.2-9-12.4-14.3"/><path fill="#8F8F8F" d="M305.5 198.8a123 123 0 0 1 54.5 66.5 120 120 0 0 1-5.7 91 123.7 123.7 0 0 1-165.8 57.1 128 128 0 0 1-51.3-47.4c1.5.8 4.3 4.8 5.6 6.4 19.4 22.5 45 37 74.3 41a118 118 0 0 0 88-22.6c26-19.8 43.1-49 47.6-81.5 4-29.8-4.2-59.6-22.7-83.2-1.8-2.2-10-12.8-12.2-13-4.5-5.7-7-9-12.3-14.3"/><path fill="#8F8F8F" d="M314.6 88.4A103 103 0 0 1 367.8 99c2.6 1.3 7 5.6 9.1 7.8a91 91 0 0 1 23 63c-1 26.4-12 47.8-31 65.7a149 149 0 0 0-93.5-70.7c-1.5-.3-8.4-1.6-9.3-2.3l.2-.4c1.4-2.1 1.7-4.8 2.4-7.3 1.2-4.3 2.8-7.7 5.5-11.2 7.3-9.5 18-16 29.8-17.9 2.8-.5 6.8-.1 9.2-.7q3.1-.7 5.4-3 3.4-3.6 3.2-8.6c-.6-9-8.4-12.1-16.4-11a76 76 0 0 0-48.3 26.6c-6.9 8.7-13 20.5-11.8 31.8-9.4-.1-13.6.2-23 1.3q6.2-20.3 20-36.5a101 101 0 0 1 72.3-37.2m-182.5 51.2a61 61 0 0 1 29.3 5.2 53 53 0 0 1 21 28.5 142 142 0 0 0-63.6 58.7A53 53 0 0 1 90 220.6C67.9 204 79.6 172 96 155.8c9.9-9.6 22.6-15 36.1-16.2"/><path fill="#1F1F1F" d="M126.6 145.6c5.4-.9 11 1 13.3 6.2a10 10 0 0 1 .1 7.9c-3.1 7.7-9.8 5.8-15.7 8.4-6.7 2.9-9.6 7.8-11.8 14.3-1 3-4 5-6.9 6.2-3.1.7-7.4.1-9.9-1.9-8.3-6.8-2.7-19.2 2.5-25.7 7-8.7 17.3-14.2 28.4-15.4"/><path fill="#FFFFFF" d="M127.6 148.4c10.8-1.7 14.4 12.4 3.6 15-2.3.5-5.1.6-7.3 1.6-4.8 2-9.7 5.900-12 10.7-2 4.6-1.7 8-7.1 10h-.7c-3.7.8-8-1-9.2-4.8-2-6.3 1.9-13.6 5.8-18.4a39 39 0 0 1 27-14.1"/><path fill="#E8E8E8" d="M388.6 117.3c-3.9-5.4-5.700-8.3-10.6-13.3 23.2 12.8 41 37.9 48 63.2 7.6 27.3 4 57.1-9.6 81.8a105 105 0 0 1-31.4 35 163 163 0 0 0-14.8-45.8A98 98 0 0 0 399 193c7.7-27 3-51.3-10.5-75.6"/><path fill="#8F8F8F" d="M388.6 117.3c-3.9-5.4-5.7-8.3-10.6-13.3 23.2 12.8 41 37.9 48 63.2 7.6 27.3 4 57.1-9.6 81.8a105 105 0 0 1-31.4 35c-.6-4-1.8-11-3-14.6a105 105 0 0 0 36.2-64c3.9-27-3-54.3-19.4-76-1.4-2-8.5-11.7-10.3-12"/><path fill="#FFFFFF" d="M307.9 105.1c8-1 14 7 9.4 14-3 4.6-9 3-13.6 3.7a48 48 0 0 0-36.5 27c-2.3 5.1-1.2 8-4.5 12.5l-3.2-.5q-5.2-.6-10.6-.9c-3.5-9.6 6-24.7 12-31.7a72 72 0 0 1 47-24.1"/><path fill="#E8E8E8" d="M82.6 217a52 52 0 0 0 34.8 17.6c-2.6 5-4.2 8.7-6.4 13.7a58 58 0 0 1-28.8-30.2z"/><path fill="#8F8F8F" d="M171.4 149.4c5 1.3 15.4 12.2 18 17 1.3 2.3 2.8 2.8.5 3.7l-4.9 2a49 49 0 0 0-13.6-22.7"/></symbol>
+
+    <!-- КАРТОЧКА ВЫБОРА 160 (ReinforcerCard): борт 4, белая, контур 3, радиус 28; окно 140×116 радиус 18; картинка 100; подпись 24 -->
+    <symbol id="card-frame" viewBox="0 0 160 164">
+      <rect x="0" y="4" width="160" height="160" rx="28" fill="#CECECE"/>
+      <rect x="1.5" y="1.5" width="157" height="157" rx="26.5" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="3"/>
+      <rect x="10" y="10" width="140" height="116" rx="18" fill="#E9E9E9"/>
+    </symbol>
+    <!-- КАРТОЧКА 136 (360×640: abaReinforcerCardSize): окно 116×92, картинка 76, подпись 24 -->
+    <symbol id="card136-frame" viewBox="0 0 136 140">
+      <rect x="0" y="4" width="136" height="136" rx="28" fill="#CECECE"/>
+      <rect x="1.5" y="1.5" width="133" height="133" rx="26.5" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="3"/>
+      <rect x="10" y="10" width="116" height="92" rx="18" fill="#E9E9E9"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <h1>Ф0, лист 1. Силуэты новых игр-наград в ч/б — для печати</h1>
+  <p class="muted">2026-12-11 · по <b>reward-games-cards-2026-12-09.md</b> §1.2, §3.1–§3.4 · «Тихий кабинет» (№203). Всё в масштабе телефона: <b>1 pt = 1/160 дюйма ≈ 0.159 мм</b> (Android dp) — карточка 160 = 25.4 мм, силуэт 24 = 3.8 мм. Увеличен только один ряд, он подписан. Серые — по яркости цветов приложения (sRGB, 0.2126 R + 0.7152 G + 0.0722 B): violet 36 %, lavender 56 %, cream 91 %, жёлтый жетона 70 %, <b>заливка фигур цели #7A4E2D — 33 %</b>, чернила 12 %.</p>
+  <div class="calib"><i></i> 50 мм — печатать A4 в масштабе 100 % (не «по размеру страницы»); если линия не 50 мм, масштаб неверный.</div>
+
+  <h2>1. Карточки выбора 160 pt — натуральная величина (крупный экран; главный предмет новых — большая сторона ≥ 90 % картинки 100, у колонны высота прежняя)</h2>
+  <div class="row">
+    <div class="cell"><svg viewBox="0 0 160 164" style="width:25.4mm;height:26.03mm"><use href="#card-frame" width="160" height="164"/><use href="#art-top" x="30" y="18" width="100" height="100"/><text x="80" y="143" text-anchor="middle" font-size="14" font-weight="600" font-family="Golos Text, Arial, sans-serif" fill="#1F1F1F">Волчок</text></svg><div class="cap">§3.1</div></div>
+    <div class="cell"><svg viewBox="0 0 160 164" style="width:25.4mm;height:26.03mm"><use href="#card-frame" width="160" height="164"/><use href="#art-column" x="30" y="18" width="100" height="100"/><text x="80" y="143" text-anchor="middle" font-size="14" font-weight="600" font-family="Golos Text, Arial, sans-serif" fill="#1F1F1F">Колонна</text></svg><div class="cap">§3.2</div></div>
+    <div class="cell"><svg viewBox="0 0 160 164" style="width:25.4mm;height:26.03mm"><use href="#card-frame" width="160" height="164"/><use href="#art-domino" x="30" y="18" width="100" height="100"/><text x="80" y="143" text-anchor="middle" font-size="14" font-weight="600" font-family="Golos Text, Arial, sans-serif" fill="#1F1F1F">Домино</text></svg><div class="cap">§3.3</div></div>
+    <div class="cell"><svg viewBox="0 0 160 164" style="width:25.4mm;height:26.03mm"><use href="#card-frame" width="160" height="164"/><use href="#art-spring" x="30" y="18" width="100" height="100"/><text x="80" y="143" text-anchor="middle" font-size="14" font-weight="600" font-family="Golos Text, Arial, sans-serif" fill="#1F1F1F">Пружинки</text></svg><div class="cap">§3.4</div></div>
+    <div class="sep"></div>
+    <div class="cell"><svg viewBox="0 0 160 164" style="width:25.4mm;height:26.03mm"><use href="#card-frame" width="160" height="164"/><use href="#art-pinwheel" x="30" y="18" width="100" height="100"/><text x="80" y="143" text-anchor="middle" font-size="14" font-weight="600" font-family="Golos Text, Arial, sans-serif" fill="#1F1F1F">Вертушка</text></svg><div class="cap">готовая</div></div>
+    <div class="cell"><svg viewBox="0 0 160 164" style="width:25.4mm;height:26.03mm"><use href="#card-frame" width="160" height="164"/><use href="#art-bubbles" x="30" y="18" width="100" height="100"/><text x="80" y="143" text-anchor="middle" font-size="14" font-weight="600" font-family="Golos Text, Arial, sans-serif" fill="#1F1F1F">Пузыри</text></svg><div class="cap">готовая</div></div>
+  </div>
+  <div class="row" style="margin-top:2.5mm">
+    <div class="cell"><svg viewBox="0 0 48 48" style="width:7.62mm;height:7.62mm"><use href="#token-earned" width="48" height="48"/></svg><div class="cap">жетон 48<br>заработан</div></div>
+    <div class="cell"><svg viewBox="0 0 48 48" style="width:7.62mm;height:7.62mm"><use href="#token-empty" width="48" height="48"/></svg><div class="cap">жетон 48<br>пустой</div></div>
+    <div class="sep"></div>
+    <div class="cell"><svg viewBox="-2 -2 104 104" style="width:16.51mm;height:16.51mm"><rect x="0" y="0" width="100" height="100" rx="16" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="3"/><use href="#shp-circle" width="100" height="100" fill="#555555" stroke="#1F1F1F" stroke-width="2"/></svg><div class="cap">круг</div></div>
+    <div class="cell"><svg viewBox="-2 -2 104 104" style="width:16.51mm;height:16.51mm"><rect x="0" y="0" width="100" height="100" rx="16" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="3"/><use href="#shp-square" width="100" height="100" fill="#555555" stroke="#1F1F1F" stroke-width="2"/></svg><div class="cap">квадрат</div></div>
+    <div class="cell"><svg viewBox="-2 -2 104 104" style="width:16.51mm;height:16.51mm"><rect x="0" y="0" width="100" height="100" rx="16" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="3"/><use href="#shp-triangle" width="100" height="100" fill="#555555" stroke="#1F1F1F" stroke-width="2"/></svg><div class="cap">треугольник</div></div>
+    <div class="cell"><svg viewBox="-2 -2 104 104" style="width:16.51mm;height:16.51mm"><rect x="0" y="0" width="100" height="100" rx="16" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="3"/><use href="#shp-rhombus" width="100" height="100" fill="#555555" stroke="#1F1F1F" stroke-width="2"/></svg><div class="cap">ромб 60°</div></div>
+    <div class="cell"><svg viewBox="-2 -2 104 104" style="width:16.51mm;height:16.51mm"><rect x="0" y="0" width="100" height="100" rx="16" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="3"/><use href="#shp-ring" width="100" height="100" fill="#555555" stroke="#1F1F1F" stroke-width="2"/></svg><div class="cap">кольцо (тоже в целях)</div></div>
+    <div class="notes" style="flex:1; align-self:center; padding-left:1mm">Фигуры — как StimulusPlate, в поле 100 = картинка карточки. В ч/б violet и заливка фигур — <b>один тон</b>: различает только силуэт.</div>
+  </div>
+
+  <h2>1б. Экран выбора 360×640: карточка 136 pt (abaReinforcerCardSize), 2 в ряд и 1 под ними, зазор 16 — натуральная величина</h2>
+  <div class="row" style="gap:10mm">
+    <div class="cell">
+      <svg viewBox="0 0 288 292" style="width:45.72mm;height:46.36mm">
+        <g><use href="#card136-frame" width="136" height="140"/><use href="#art-top" x="30" y="18" width="76" height="76"/><text x="68" y="119" text-anchor="middle" font-size="14" font-weight="600" font-family="Golos Text, Arial, sans-serif" fill="#1F1F1F">Волчок</text></g>
+        <g transform="translate(152 0)"><use href="#card136-frame" width="136" height="140"/><use href="#art-pinwheel" x="30" y="18" width="76" height="76"/><text x="68" y="119" text-anchor="middle" font-size="14" font-weight="600" font-family="Golos Text, Arial, sans-serif" fill="#1F1F1F">Вертушка</text></g>
+        <g transform="translate(76 152)"><use href="#card136-frame" width="136" height="140"/><use href="#art-column" x="30" y="18" width="76" height="76"/><text x="68" y="119" text-anchor="middle" font-size="14" font-weight="600" font-family="Golos Text, Arial, sans-serif" fill="#1F1F1F">Колонна</text></g>
+      </svg>
+      <div class="cap" style="max-width:46mm">тройка «волчок, вертушка, колонна»</div>
+    </div>
+    <div class="cell">
+      <svg viewBox="0 0 288 292" style="width:45.72mm;height:46.36mm">
+        <g><use href="#card136-frame" width="136" height="140"/><use href="#art-spring" x="30" y="18" width="76" height="76"/><text x="68" y="119" text-anchor="middle" font-size="14" font-weight="600" font-family="Golos Text, Arial, sans-serif" fill="#1F1F1F">Пружинки</text></g>
+        <g transform="translate(152 0)"><use href="#card136-frame" width="136" height="140"/><use href="#art-bubbles" x="30" y="18" width="76" height="76"/><text x="68" y="119" text-anchor="middle" font-size="14" font-weight="600" font-family="Golos Text, Arial, sans-serif" fill="#1F1F1F">Пузыри</text></g>
+        <g transform="translate(76 152)"><use href="#card136-frame" width="136" height="140"/><use href="#art-domino" x="30" y="18" width="76" height="76"/><text x="68" y="119" text-anchor="middle" font-size="14" font-weight="600" font-family="Golos Text, Arial, sans-serif" fill="#1F1F1F">Домино</text></g>
+      </svg>
+      <div class="cap" style="max-width:46mm">тройка «пружинка, пузыри, домино»</div>
+    </div>
+    <div class="notes" style="flex:1; align-self:center">Карточка 136 = min(160, (328 − 16) / 2, (568 − 296) / 2): окно 116×92, картинка 76 pt (12 мм). Это самый мелкий размер, в котором ребёнок выбирает игру. Сравнивать карточки внутри тройки: различимы ли с расстояния руки без подписей.</div>
+  </div>
+
+  <h2>2. Силуэты 24 pt (REWARD_ICONS, чернилами одним цветом) рядом с жетоном и фигурами</h2>
+  <div class="grid13">
+    <svg viewBox="0 0 24 24" style="width:3.81mm;height:3.81mm"><use href="#sil-top" width="24" height="24" fill="#1F1F1F"/></svg>
+    <svg viewBox="0 0 24 24" style="width:3.81mm;height:3.81mm"><use href="#sil-column" width="24" height="24" fill="#1F1F1F"/></svg>
+    <svg viewBox="0 0 24 24" style="width:3.81mm;height:3.81mm"><use href="#sil-domino" width="24" height="24" fill="#1F1F1F"/></svg>
+    <svg viewBox="0 0 24 24" style="width:3.81mm;height:3.81mm"><use href="#sil-spring" width="24" height="24" fill="#1F1F1F"/></svg>
+    <svg viewBox="0 0 32 32" style="width:3.81mm;height:3.81mm"><use href="#sil-pinwheel" width="32" height="32" fill="#1F1F1F"/></svg>
+    <svg viewBox="0 0 32 32" style="width:3.81mm;height:3.81mm"><use href="#sil-bubbles" width="32" height="32" fill="#1F1F1F"/></svg>
+    <svg viewBox="0 0 48 48" style="width:3.81mm;height:3.81mm"><use href="#token-earned" width="48" height="48"/></svg>
+    <svg viewBox="0 0 48 48" style="width:3.81mm;height:3.81mm"><use href="#token-empty" width="48" height="48"/></svg>
+    <svg viewBox="0 0 100 100" style="width:3.81mm;height:3.81mm"><use href="#shp-circle" width="100" height="100" fill="#1F1F1F"/></svg>
+    <svg viewBox="0 0 100 100" style="width:3.81mm;height:3.81mm"><use href="#shp-square" width="100" height="100" fill="#1F1F1F"/></svg>
+    <svg viewBox="0 0 100 100" style="width:3.81mm;height:3.81mm"><use href="#shp-triangle" width="100" height="100" fill="#1F1F1F"/></svg>
+    <svg viewBox="0 0 100 100" style="width:3.81mm;height:3.81mm"><use href="#shp-rhombus" width="100" height="100" fill="#1F1F1F"/></svg>
+    <svg viewBox="0 0 100 100" style="width:3.81mm;height:3.81mm"><use href="#shp-ring" width="100" height="100" fill="#1F1F1F"/></svg>
+  </div>
+  <p class="tag" style="margin:0.6mm 0 1.2mm">↑ натуральная величина 24 pt (3.8 мм) — главная проверка. ↓ тот же ряд <b>×3</b> (только чтобы разглядеть форму).</p>
+  <div class="grid13">
+    <div class="cell"><svg viewBox="0 0 24 24" style="width:11.43mm;height:11.43mm"><use href="#sil-top" width="24" height="24" fill="#1F1F1F"/></svg><div class="cap">волчок</div></div>
+    <div class="cell"><svg viewBox="0 0 24 24" style="width:11.43mm;height:11.43mm"><use href="#sil-column" width="24" height="24" fill="#1F1F1F"/></svg><div class="cap">колонна</div></div>
+    <div class="cell"><svg viewBox="0 0 24 24" style="width:11.43mm;height:11.43mm"><use href="#sil-domino" width="24" height="24" fill="#1F1F1F"/></svg><div class="cap">домино</div></div>
+    <div class="cell"><svg viewBox="0 0 24 24" style="width:11.43mm;height:11.43mm"><use href="#sil-spring" width="24" height="24" fill="#1F1F1F"/></svg><div class="cap">пружинки</div></div>
+    <div class="cell"><svg viewBox="0 0 32 32" style="width:11.43mm;height:11.43mm"><use href="#sil-pinwheel" width="32" height="32" fill="#1F1F1F"/></svg><div class="cap">вертушка</div></div>
+    <div class="cell"><svg viewBox="0 0 32 32" style="width:11.43mm;height:11.43mm"><use href="#sil-bubbles" width="32" height="32" fill="#1F1F1F"/></svg><div class="cap">пузыри</div></div>
+    <div class="cell"><svg viewBox="0 0 48 48" style="width:11.43mm;height:11.43mm"><use href="#token-earned" width="48" height="48"/></svg><div class="cap">жетон</div></div>
+    <div class="cell"><svg viewBox="0 0 48 48" style="width:11.43mm;height:11.43mm"><use href="#token-empty" width="48" height="48"/></svg><div class="cap">слот</div></div>
+    <div class="cell"><svg viewBox="0 0 100 100" style="width:11.43mm;height:11.43mm"><use href="#shp-circle" width="100" height="100" fill="#1F1F1F"/></svg><div class="cap">круг</div></div>
+    <div class="cell"><svg viewBox="0 0 100 100" style="width:11.43mm;height:11.43mm"><use href="#shp-square" width="100" height="100" fill="#1F1F1F"/></svg><div class="cap">квадрат</div></div>
+    <div class="cell"><svg viewBox="0 0 100 100" style="width:11.43mm;height:11.43mm"><use href="#shp-triangle" width="100" height="100" fill="#1F1F1F"/></svg><div class="cap">треугольник</div></div>
+    <div class="cell"><svg viewBox="0 0 100 100" style="width:11.43mm;height:11.43mm"><use href="#shp-rhombus" width="100" height="100" fill="#1F1F1F"/></svg><div class="cap">ромб 60°</div></div>
+    <div class="cell"><svg viewBox="0 0 100 100" style="width:11.43mm;height:11.43mm"><use href="#shp-ring" width="100" height="100" fill="#1F1F1F"/></svg><div class="cap">кольцо</div></div>
+  </div>
+  <p class="tag" style="margin:1.2mm 0 0.8mm">Где силуэт встречается на деле (натуральная величина): полоса «работаю за…» — силуэт 40 + жетоны 48; кольцо доступа 56 с силуэтом 24 внутри.</p>
+  <div class="row" style="gap:2.6mm">
+    <div class="cell"><svg viewBox="0 0 152 48" style="width:24.13mm;height:7.62mm"><use href="#sil-top" x="0" y="4" width="40" height="40" fill="#1F1F1F"/><use href="#token-earned" x="48" width="48" height="48"/><use href="#token-empty" x="104" width="48" height="48"/></svg><div class="cap">волчок</div></div>
+    <div class="cell"><svg viewBox="0 0 152 48" style="width:24.13mm;height:7.62mm"><use href="#sil-column" x="0" y="4" width="40" height="40" fill="#1F1F1F"/><use href="#token-earned" x="48" width="48" height="48"/><use href="#token-empty" x="104" width="48" height="48"/></svg><div class="cap">колонна</div></div>
+    <div class="cell"><svg viewBox="0 0 152 48" style="width:24.13mm;height:7.62mm"><use href="#sil-domino" x="0" y="4" width="40" height="40" fill="#1F1F1F"/><use href="#token-earned" x="48" width="48" height="48"/><use href="#token-empty" x="104" width="48" height="48"/></svg><div class="cap">домино</div></div>
+    <div class="cell"><svg viewBox="0 0 152 48" style="width:24.13mm;height:7.62mm"><use href="#sil-spring" x="0" y="4" width="40" height="40" fill="#1F1F1F"/><use href="#token-earned" x="48" width="48" height="48"/><use href="#token-empty" x="104" width="48" height="48"/></svg><div class="cap">пружинки</div></div>
+    <div class="sep"></div>
+    <div class="cell"><svg viewBox="0 0 56 56" style="width:8.89mm;height:8.89mm"><circle cx="28" cy="28" r="25" fill="none" stroke="#E9E9E9" stroke-width="6"/><path d="M28 3A25 25 0 1 1 3 28" fill="none" stroke="#5C5C5C" stroke-width="6"/><use href="#sil-top" x="16" y="16" width="24" height="24" fill="#1F1F1F"/></svg><div class="cap">волчок</div></div>
+    <div class="cell"><svg viewBox="0 0 56 56" style="width:8.89mm;height:8.89mm"><circle cx="28" cy="28" r="25" fill="none" stroke="#E9E9E9" stroke-width="6"/><path d="M28 3A25 25 0 1 1 3 28" fill="none" stroke="#5C5C5C" stroke-width="6"/><use href="#sil-column" x="16" y="16" width="24" height="24" fill="#1F1F1F"/></svg><div class="cap">колонна</div></div>
+    <div class="cell"><svg viewBox="0 0 56 56" style="width:8.89mm;height:8.89mm"><circle cx="28" cy="28" r="25" fill="none" stroke="#E9E9E9" stroke-width="6"/><path d="M28 3A25 25 0 1 1 3 28" fill="none" stroke="#5C5C5C" stroke-width="6"/><use href="#sil-domino" x="16" y="16" width="24" height="24" fill="#1F1F1F"/></svg><div class="cap">домино</div></div>
+    <div class="cell"><svg viewBox="0 0 56 56" style="width:8.89mm;height:8.89mm"><circle cx="28" cy="28" r="25" fill="none" stroke="#E9E9E9" stroke-width="6"/><path d="M28 3A25 25 0 1 1 3 28" fill="none" stroke="#5C5C5C" stroke-width="6"/><use href="#sil-spring" x="16" y="16" width="24" height="24" fill="#1F1F1F"/></svg><div class="cap">пружинки</div></div>
+    <div class="cell"><svg viewBox="0 0 56 56" style="width:8.89mm;height:8.89mm"><circle cx="28" cy="28" r="25" fill="none" stroke="#E9E9E9" stroke-width="6"/><path d="M28 3A25 25 0 1 1 3 28" fill="none" stroke="#5C5C5C" stroke-width="6"/><use href="#sil-pinwheel" x="16" y="16" width="24" height="24" fill="#1F1F1F"/></svg><div class="cap">вертушка</div></div>
+    <div class="cell"><svg viewBox="0 0 56 56" style="width:8.89mm;height:8.89mm"><circle cx="28" cy="28" r="25" fill="none" stroke="#E9E9E9" stroke-width="6"/><path d="M28 3A25 25 0 1 1 3 28" fill="none" stroke="#5C5C5C" stroke-width="6"/><use href="#sil-bubbles" x="16" y="16" width="24" height="24" fill="#1F1F1F"/></svg><div class="cap">пузыри</div></div>
+  </div>
+  <div class="notes" style="margin-top:1.5mm">
+    <b>Что сравнивать</b> (закройте подписи, ряд 3.8 мм с вытянутой руки): <b>1)</b> с жетоном — зубцы пружинки не читаются как звезда, новых кругов нет; <b>2)</b> с фигурами — волчок ↔ ромб 60° и треугольник (держат ли ручка и плечи), колонна ↔ квадрат и стакан, наклонённая костяшка ↔ ромб, пружинка ↔ треугольник; <b>3)</b> между собой — волчок ↔ вертушка, колонна ↔ пузыри, <b>колонна ↔ пружинка</b> (обе — «крышка, тело, низ»), домино: не «шатёр» / «А» (зазор 2 pt) на 24 и в полосе 40; каждый из четырёх назвать без подписи.
+    <div class="row" style="gap:3mm; align-items:center; margin-top:1mm">
+      <span><b>4) Узнаётся ли колонна на 24 без вырезов-пузырьков?</b> Без вырезов:</span>
+      <svg viewBox="0 0 24 24" style="width:3.81mm;height:3.81mm"><use href="#sil-column-solid" width="24" height="24" fill="#1F1F1F"/></svg>
+      <svg viewBox="0 0 24 24" style="width:11.43mm;height:11.43mm"><use href="#sil-column-solid" width="24" height="24" fill="#1F1F1F"/></svg>
+      <span>с вырезами:</span>
+      <svg viewBox="0 0 24 24" style="width:3.81mm;height:3.81mm"><use href="#sil-column" width="24" height="24" fill="#1F1F1F"/></svg>
+      <svg viewBox="0 0 24 24" style="width:11.43mm;height:11.43mm"><use href="#sil-column" width="24" height="24" fill="#1F1F1F"/></svg>
+      <span class="muted">(24 и ×3)</span>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <h1>Ф0, лист 2. Раскладки сцен на плитах 328×480 и 288×480 — натуральная величина</h1>
+  <p class="muted">Вместо забракованной раскладки 4 × шаг 56 (колонки 56 &lt; 60). Серые полосы — колонки касания по карточкам (домино: от середины до середины шага, крайние — до края плиты; пружинки: границы на 0.36 и 0.64 ширины). Пунктир — поле 24. Два пола — два момента на одном рисунке; в игре пол один. Допущения листа: ряд по центру, высота пола, позы упавших.</p>
+  <div class="verdict"><b>Вывод child-ux-specialist:</b> если плита сцены на телефоне центра <b>≥ 300 pt</b> — <b>домино 3 × шаг 72, костяшка 36×72</b>; если бывает <b>288</b> — <b>пружинки</b>. Ширину плиты на телефоне центра измерить до выбора.</div>
+
+  <div class="grid3">
+    <!-- ===== 328: Б1 домино 3 × 72, 32×64 ===== -->
+    <div class="cell">
+      <svg class="pl" viewBox="-4 -4 336 488" style="width:53.34mm;height:77.47mm">
+        <defs><clipPath id="c1"><rect width="328" height="480" rx="28"/></clipPath></defs>
+        <g clip-path="url(#c1)"><rect width="328" height="480" fill="#FFFFFF"/><rect x="96" width="72" height="480" fill="#E6E6E6"/></g>
+        <path class="bound" d="M96 0V480M168 0V480"/>
+        <rect class="inset" x="24" y="24" width="280" height="432"/>
+        <text class="n" x="48" y="58">96</text><text class="n" x="132" y="58">72</text><text class="n" x="248" y="58">160</text>
+        <text class="m" x="32" y="140">стоят</text><text class="m" x="32" y="300">после цепочки</text>
+        <line class="floor" x1="24" y1="230" x2="304" y2="230"/><line class="floor" x1="24" y1="420" x2="304" y2="420"/>
+        <rect class="v" x="44" y="166" width="32" height="64" rx="4"/><use href="#curl" x="51" y="189" width="18" height="18" stroke="#FFFFFF"/>
+        <rect class="l" x="116" y="166" width="32" height="64" rx="4"/><use href="#curl" x="123" y="189" width="18" height="18" stroke="#1F1F1F"/>
+        <rect class="v" x="188" y="166" width="32" height="64" rx="4"/><use href="#curl" x="195" y="189" width="18" height="18" stroke="#FFFFFF"/>
+        <g transform="rotate(90 220 420)"><rect class="v" x="188" y="356" width="32" height="64" rx="4"/><use href="#curl" x="195" y="379" width="18" height="18" stroke="#FFFFFF"/></g>
+        <g transform="rotate(90 148 420)"><rect class="l" x="116" y="356" width="32" height="64" rx="4"/><use href="#curl" x="123" y="379" width="18" height="18" stroke="#1F1F1F"/></g>
+        <g transform="rotate(90 76 420)"><rect class="v" x="44" y="356" width="32" height="64" rx="4"/><use href="#curl" x="51" y="379" width="18" height="18" stroke="#FFFFFF"/></g>
+        <path class="brk" d="M44 438V452M284 438V452M44 445H284"/><text class="b" x="164" y="470">2p + w + h = 240 ≤ 280</text>
+        <rect class="edge" width="328" height="480" rx="28"/>
+      </svg>
+      <div class="cap" style="max-width:54mm"><b>Домино 3 × 72, 32×64 · 328</b>: колонки 96 / 72 / 160. Конец — бруски врозь (64 &lt; 72).</div>
+    </div>
+    <!-- ===== 328: Б2 домино 3 × 72, 36×72 ===== -->
+    <div class="cell">
+      <svg class="pl" viewBox="-4 -4 336 488" style="width:53.34mm;height:77.47mm">
+        <defs><clipPath id="c2"><rect width="328" height="480" rx="28"/></clipPath></defs>
+        <g clip-path="url(#c2)"><rect width="328" height="480" fill="#FFFFFF"/><rect x="92" width="72" height="480" fill="#E6E6E6"/></g>
+        <path class="bound" d="M92 0V480M164 0V480"/>
+        <rect class="inset" x="24" y="24" width="280" height="432"/>
+        <text class="n" x="46" y="58">92</text><text class="n" x="128" y="58">72</text><text class="n" x="246" y="58">164</text>
+        <text class="m" x="32" y="140">стоят</text><text class="m" x="32" y="300">после цепочки</text>
+        <line class="floor" x1="24" y1="230" x2="304" y2="230"/><line class="floor" x1="24" y1="420" x2="304" y2="420"/>
+        <rect class="v" x="38" y="158" width="36" height="72" rx="5"/><use href="#curl" x="46" y="184" width="20" height="20" stroke="#FFFFFF"/>
+        <rect class="l" x="110" y="158" width="36" height="72" rx="5"/><use href="#curl" x="118" y="184" width="20" height="20" stroke="#1F1F1F"/>
+        <rect class="v" x="182" y="158" width="36" height="72" rx="5"/><use href="#curl" x="190" y="184" width="20" height="20" stroke="#FFFFFF"/>
+        <g transform="rotate(90 218 420)"><rect class="v" x="182" y="348" width="36" height="72" rx="5"/><use href="#curl" x="190" y="374" width="20" height="20" stroke="#FFFFFF"/></g>
+        <g transform="rotate(90 146 420)"><rect class="l" x="110" y="348" width="36" height="72" rx="5"/><use href="#curl" x="118" y="374" width="20" height="20" stroke="#1F1F1F"/></g>
+        <g transform="rotate(90 74 420)"><rect class="v" x="38" y="348" width="36" height="72" rx="5"/><use href="#curl" x="46" y="374" width="20" height="20" stroke="#FFFFFF"/></g>
+        <path class="brk" d="M38 438V452M290 438V452M38 445H290"/><text class="b" x="164" y="470">2p + w + h = 252 ≤ 280</text>
+        <rect class="edge" width="328" height="480" rx="28"/>
+      </svg>
+      <div class="cap" style="max-width:54mm"><b>Домино 3 × 72, 36×72 · 328</b>: колонки 92 / 72 / 164. Конец — бруски встык (72 = 72).</div>
+    </div>
+    <!-- ===== 328: пружинки §3.4 ===== -->
+    <div class="cell">
+      <svg class="pl" viewBox="-4 -4 336 488" style="width:53.34mm;height:77.47mm">
+        <defs><clipPath id="c3"><rect width="328" height="480" rx="28"/></clipPath></defs>
+        <g clip-path="url(#c3)"><rect width="328" height="480" fill="#FFFFFF"/><rect x="118.1" width="91.8" height="480" fill="#E6E6E6"/></g>
+        <path class="bound" d="M118.1 0V480M209.9 0V480"/>
+        <rect class="inset" x="24" y="24" width="280" height="432"/>
+        <text class="n" x="59" y="58">118</text><text class="n" x="164" y="58">92</text><text class="n" x="269" y="58">118</text>
+        <text class="m" x="32" y="120">стоят</text><text class="m" x="32" y="300">средняя в прыжке</text>
+        <line class="floor" x1="24" y1="230" x2="304" y2="230"/><line class="floor" x1="24" y1="420" x2="304" y2="420"/>
+        <use href="#spring-obj" x="39.4" y="144.7" width="65.6" height="85.3"/><use href="#spring-obj" x="131.2" y="144.7" width="65.6" height="85.3"/><use href="#spring-obj" x="223" y="144.7" width="65.6" height="85.3"/>
+        <use href="#spring-obj" x="39.4" y="334.7" width="65.6" height="85.3"/><use href="#spring-obj" x="131.2" y="249.4" width="65.6" height="85.3"/><use href="#spring-obj" x="223" y="334.7" width="65.6" height="85.3"/>
+        <text class="b" x="164" y="470">пружина 66×85 · от края 39</text>
+        <rect class="edge" width="328" height="480" rx="28"/>
+      </svg>
+      <div class="cap" style="max-width:54mm"><b>Пружинки §3.4 · 328</b>: 0.2 × 0.26 ширины, центры 0.22 / 0.5 / 0.78; колонки 118 / 92 / 118.</div>
+    </div>
+    <!-- шаблон пальца -->
+    <div class="cell" style="align-self:center">
+      <svg viewBox="0 0 76 76" style="width:12.07mm;height:12.07mm"><circle cx="38" cy="38" r="36" fill="none" stroke="#1F1F1F" stroke-width="1.5" stroke-dasharray="3 3"/></svg>
+      <div class="cap">палец 72 pt —<br>положите на каждую колонку</div>
+      <svg viewBox="0 0 64 64" style="width:10.16mm;height:10.16mm; margin-top:3mm"><circle cx="32" cy="32" r="30" fill="none" stroke="#1F1F1F" stroke-width="1.5" stroke-dasharray="3 3"/></svg>
+      <div class="cap">60 pt</div>
+    </div>
+
+    <!-- ===== 288: Б1 домино 3 × 72, 32×64 ===== -->
+    <div class="cell">
+      <svg class="pl" viewBox="-4 -4 296 488" style="width:46.99mm;height:77.47mm">
+        <defs><clipPath id="c4"><rect width="288" height="480" rx="28"/></clipPath></defs>
+        <g clip-path="url(#c4)"><rect width="288" height="480" fill="#FFFFFF"/><rect x="76" width="72" height="480" fill="#E6E6E6"/></g>
+        <path class="bound" d="M76 0V480M148 0V480"/>
+        <rect class="inset" x="24" y="24" width="240" height="432"/>
+        <text class="n" x="38" y="58">76</text><text class="n" x="112" y="58">72</text><text class="n" x="218" y="58">140</text>
+        <text class="m" x="30" y="140">стоят</text><text class="m" x="30" y="300">после цепочки</text>
+        <line class="floor" x1="24" y1="230" x2="264" y2="230"/><line class="floor" x1="24" y1="420" x2="264" y2="420"/>
+        <rect class="v" x="24" y="166" width="32" height="64" rx="4"/><use href="#curl" x="31" y="189" width="18" height="18" stroke="#FFFFFF"/>
+        <rect class="l" x="96" y="166" width="32" height="64" rx="4"/><use href="#curl" x="103" y="189" width="18" height="18" stroke="#1F1F1F"/>
+        <rect class="v" x="168" y="166" width="32" height="64" rx="4"/><use href="#curl" x="175" y="189" width="18" height="18" stroke="#FFFFFF"/>
+        <g transform="rotate(90 200 420)"><rect class="v" x="168" y="356" width="32" height="64" rx="4"/><use href="#curl" x="175" y="379" width="18" height="18" stroke="#FFFFFF"/></g>
+        <g transform="rotate(90 128 420)"><rect class="l" x="96" y="356" width="32" height="64" rx="4"/><use href="#curl" x="103" y="379" width="18" height="18" stroke="#1F1F1F"/></g>
+        <g transform="rotate(90 56 420)"><rect class="v" x="24" y="356" width="32" height="64" rx="4"/><use href="#curl" x="31" y="379" width="18" height="18" stroke="#FFFFFF"/></g>
+        <path class="brk" d="M24 438V452M264 438V452M24 445H264"/><text class="b" x="144" y="470">240 ≤ 240 — запас 0</text>
+        <rect class="edge" width="288" height="480" rx="28"/>
+      </svg>
+      <div class="cap" style="max-width:47mm"><b>Домино 3 × 72, 32×64 · 288</b>: колонки 76 / 72 / 140 — влезает впритык.</div>
+    </div>
+    <!-- ===== 288: Б2 домино 3 × 72, 36×72 — не влезает ===== -->
+    <div class="cell">
+      <svg class="pl" viewBox="-4 -4 296 488" style="width:46.99mm;height:77.47mm">
+        <defs><clipPath id="c5"><rect width="288" height="480" rx="28"/></clipPath></defs>
+        <g clip-path="url(#c5)"><rect width="288" height="480" fill="#FFFFFF"/><rect x="72" width="72" height="480" fill="#E6E6E6"/></g>
+        <path class="bound" d="M72 0V480M144 0V480"/>
+        <rect class="inset" x="24" y="24" width="240" height="432"/>
+        <text class="n" x="36" y="58">72</text><text class="n" x="108" y="58">72</text><text class="n" x="216" y="58">144</text>
+        <text class="m" x="30" y="140">стоят</text><text class="m" x="30" y="300">после цепочки</text>
+        <line class="floor" x1="24" y1="230" x2="264" y2="230"/><line class="floor" x1="24" y1="420" x2="264" y2="420"/>
+        <rect class="v" x="18" y="158" width="36" height="72" rx="5"/><use href="#curl" x="26" y="184" width="20" height="20" stroke="#FFFFFF"/>
+        <rect class="l" x="90" y="158" width="36" height="72" rx="5"/><use href="#curl" x="98" y="184" width="20" height="20" stroke="#1F1F1F"/>
+        <rect class="v" x="162" y="158" width="36" height="72" rx="5"/><use href="#curl" x="170" y="184" width="20" height="20" stroke="#FFFFFF"/>
+        <g transform="rotate(90 198 420)"><rect class="v" x="162" y="348" width="36" height="72" rx="5"/><use href="#curl" x="170" y="374" width="20" height="20" stroke="#FFFFFF"/></g>
+        <g transform="rotate(90 126 420)"><rect class="l" x="90" y="348" width="36" height="72" rx="5"/><use href="#curl" x="98" y="374" width="20" height="20" stroke="#1F1F1F"/></g>
+        <g transform="rotate(90 54 420)"><rect class="v" x="18" y="348" width="36" height="72" rx="5"/><use href="#curl" x="26" y="374" width="20" height="20" stroke="#FFFFFF"/></g>
+        <path class="brk" d="M18 438V452M270 438V452M18 445H270"/><text class="b" x="144" y="470" style="font-weight:700">252 &gt; 240 — НЕ ВЛЕЗАЕТ</text>
+        <rect class="edge" width="288" height="480" rx="28"/>
+      </svg>
+      <div class="cap" style="max-width:47mm"><b>Домино 3 × 72, 36×72 · 288</b>: <b>252 &gt; 240 — не влезает</b>, ряд заходит в поле 24 на 6 pt с каждой стороны.</div>
+    </div>
+    <!-- ===== 288: пружинки §3.4 ===== -->
+    <div class="cell">
+      <svg class="pl" viewBox="-4 -4 296 488" style="width:46.99mm;height:77.47mm">
+        <defs><clipPath id="c6"><rect width="288" height="480" rx="28"/></clipPath></defs>
+        <g clip-path="url(#c6)"><rect width="288" height="480" fill="#FFFFFF"/><rect x="103.7" width="80.6" height="480" fill="#E6E6E6"/></g>
+        <path class="bound" d="M103.7 0V480M184.3 0V480"/>
+        <rect class="inset" x="24" y="24" width="240" height="432"/>
+        <text class="n" x="52" y="58">104</text><text class="n" x="144" y="58">81</text><text class="n" x="236" y="58">104</text>
+        <text class="m" x="30" y="120">стоят</text><text class="m" x="30" y="300">средняя в прыжке</text>
+        <line class="floor" x1="24" y1="230" x2="264" y2="230"/><line class="floor" x1="24" y1="420" x2="264" y2="420"/>
+        <use href="#spring-obj" x="34.6" y="155.1" width="57.6" height="74.9"/><use href="#spring-obj" x="115.2" y="155.1" width="57.6" height="74.9"/><use href="#spring-obj" x="195.8" y="155.1" width="57.6" height="74.9"/>
+        <use href="#spring-obj" x="34.6" y="345.1" width="57.6" height="74.9"/><use href="#spring-obj" x="115.2" y="270.2" width="57.6" height="74.9"/><use href="#spring-obj" x="195.8" y="345.1" width="57.6" height="74.9"/>
+        <text class="b" x="144" y="470">пружина 58×75 · от края 35</text>
+        <rect class="edge" width="288" height="480" rx="28"/>
+      </svg>
+      <div class="cap" style="max-width:47mm"><b>Пружинки §3.4 · 288</b>: колонки 104 / 81 / 104 — все ≥ 72.</div>
+    </div>
+    <div class="notes">
+      <b>Числа.</b> Все колонки трёх раскладок ≥ 72, кроме 36×72 на 288 — там раскладка не помещается.
+      <p style="margin-top:1mm"><b>Конец цепочки.</b> Лечь на соседку нельзя ни в одной: нужно h &gt; p (64 и 72 при шаге 72). 32×64 — бруски врозь через 8, 36×72 — встык.</p>
+      <p><b>Лежащая костяшка</b> по большей части в колонке соседки: колонки не сдвигаются (§3.3).</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
